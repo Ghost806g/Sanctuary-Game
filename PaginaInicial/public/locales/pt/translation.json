@@ -1,0 +1,79 @@
+﻿{
+    "hud":  {
+                "hp":  "Vida",
+                "mp":  "Mana",
+                "stamina":  "Estamina",
+                "fury":  "FÃºria",
+                "hero":  "HerÃ³i",
+                "level":  "Nv."
+            },
+    "ficha":  {
+                  "poderCombate":  "Poder de Combate",
+                  "muralhaDefensiva":  "Muralha Defensiva",
+                  "atributos":  "Atributos e EstatÃ­sticas",
+                  "pontosLivres":  "{{count}} Pontos Livres",
+                  "xpAlma":  "ExperiÃªncia da Alma:",
+                  "morfologia":  "Morfologia de Equipamento",
+                  "arsenal":  "Arsenal e BaÃº Dimensional"
+              },
+    "attr":  {
+                 "forca":  "FORÃ‡A",
+                 "constituicao":  "CONSTITUIÃ‡ÃƒO",
+                 "agilidade":  "AGILIDADE",
+                 "inteligencia":  "INTELIGÃŠNCIA",
+                 "sabedoria":  "SABEDORIA",
+                 "forca_tooltip":  "FOR â€” +1.5 Dano FÃ­sico/pt. Escala: Guerreiro, BÃ¡rbaro, Paladino(Martelo).",
+                 "constituicao_tooltip":  "CON â€” +15 HP MÃ¡x/pt, +0.5 Defesa/pt, +3 Estamina MÃ¡x/pt.",
+                 "agilidade_tooltip":  "AGI â€” +1.5 Dano/pt (Ranger). Afeta evasÃ£o e velocidade.",
+                 "inteligencia_tooltip":  "INT â€” +10 Mana MÃ¡x/pt, +1.5 Dano MÃ¡gico/pt (Arcanista, Necromante).",
+                 "sabedoria_tooltip":  "SAB â€” +1.5 Dano/pt (Paladino). Escala curas e suportes."
+             },
+    "equipment":  {
+                      "capacete":  "Capacete",
+                      "arma":  "Arma Principal",
+                      "luvas":  "Luvas",
+                      "anel1":  "Anel Esquerdo",
+                      "colar1":  "Colar 1",
+                      "armadura":  "Armadura",
+                      "escudo":  "Escudo",
+                      "botas":  "Botas",
+                      "anel2":  "Anel Direito",
+                      "colar2":  "Colar 2"
+                  },
+    "sidebar":  {
+                    "grimorio":  "Grimório [K]",
+                    "nephalem":  "O Nephalem",
+                    "modoSoulslike":  "Ativar Modo Soulslike",
+                    "registros":  "Os Registros",
+                    "jornada":  "A Jornada",
+                    "ficha":  "Ficha \u0026 Baú [I]",
+                    "menu":  "Voltar ao Menu",
+                    "aliados":  "Aliados [C]",
+                    "lore":  "Tomo de Lore",
+                    "refugio":  "O Refúgio",
+                    "audio":  "Áudio",
+                    "tab-dungeon":  "Masmorra [M]",
+                    "tab-quests":  "Caçadas [Q]",
+                    "tab-mina":  "Mina Abissal",
+                    "tab-ficha":  "Ficha \u0026 Baú [I]",
+                    "tab-skills":  "Grimório [K]",
+                    "tab-companheiros":  "Aliados [C]",
+                    "tab-acampamento":  "Acampamento",
+                    "tab-forge":  "Forja \u0026 Loja [F]",
+                    "tab-alquimia":  "Alquimia Maldita [A]",
+                    "tab-panteao":  "O Panteão",
+                    "tab-saves":  "Saves",
+                    "tab-bestiario":  "Bestiário",
+                    "tab-conquistas":  "Conquistas",
+                    "tab-taverna":  "A Taverna"
+                },
+    "combat":  {
+                   "hpVital":  "HP Vital Inimigo:",
+                   "postura":  "Postura",
+                   "subirAndar":  "Subir para Andar Anterior",
+                   "caravana":  "CARAVANA (MUDAR BIOMA)",
+                   "explorarAndar":  "Explorar Andar Atual (Farmar)",
+                   "danoBruto":  "Dano de Impacto Bruto Base:",
+                   "descerEscadarias":  "Descer Escadarias"
+               }
+}

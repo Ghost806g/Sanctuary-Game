@@ -552,6 +552,8 @@
       crossorigin
       href="/assets/aiService-B-YxLtXz.js"
     />
+    <!-- Motor de Idiomas Vanilla (i18n) -->
+    <script type="module" src="/src/i18n.js"></script>
   </head>
   <body>
     <!-- Damage Vignette Overlay -->
@@ -729,13 +731,17 @@
             "
             >☀️ Dia</span
           >
+          <div class="i18n-test-buttons" style="display:inline-block; margin-left: 10px;">
+            <button onclick="window.changeLanguage('pt')" style="background:var(--border-dark); color:white; border:none; padding:2px 5px; cursor:pointer; font-size:10px;">PT</button>
+            <button onclick="window.changeLanguage('en')" style="background:var(--border-dark); color:white; border:none; padding:2px 5px; cursor:pointer; font-size:10px;">EN</button>
+          </div>
         </div>
         <div class="hud-bars" id="hud-bars-wrap">
           <div class="bar-wrap">
             <div class="bar-label">
               <span class="bar-label-left"
                 ><span class="bar-label-icon">❤️</span
-                ><span style="color: #fca5a5">Vida</span></span
+                ><span style="color: #fca5a5" data-i18n="hud.hp">Vida</span></span
               ><span id="hud-txt-hp">100/100</span>
             </div>
             <div class="bar-outer">
@@ -746,7 +752,7 @@
             <div class="bar-label">
               <span class="bar-label-left"
                 ><span class="bar-label-icon">🔮</span
-                ><span style="color: #93c5fd">Mana</span></span
+                ><span style="color: #93c5fd" data-i18n="hud.mp">Mana</span></span
               ><span id="hud-txt-mp">50/50</span>
             </div>
             <div class="bar-outer">
@@ -757,7 +763,7 @@
             <div class="bar-label">
               <span class="bar-label-left"
                 ><span class="bar-label-icon">⚡</span
-                ><span style="color: #6ee7b7">Estamina</span></span
+                ><span style="color: #6ee7b7" data-i18n="hud.stamina">Estamina</span></span
               ><span id="hud-txt-st">100/100</span>
             </div>
             <div class="bar-outer">
@@ -768,7 +774,7 @@
             <div class="bar-label">
               <span class="bar-label-left"
                 ><span class="bar-label-icon">🔥</span
-                ><span id="hud-lbl-fc" style="color: #fb923c">Fúria</span></span
+                ><span id="hud-lbl-fc" style="color: #fb923c" data-i18n="hud.fury">Fúria</span></span
               ><span id="hud-txt-fc">0/100</span>
             </div>
             <div class="bar-outer">
@@ -803,29 +809,25 @@
             class="nav-main-item"
             id="nav-cat-jornada"
             onclick="switchNavCategory('jornada')"
-          >
-            ⚔️ A Jornada
+            ⚔️ <span data-i18n="sidebar.jornada">A Jornada</span>
           </li>
           <li
             class="nav-main-item"
             id="nav-cat-nephalem"
             onclick="switchNavCategory('nephalem')"
-          >
-            🛡️ O Nephalem
+            🛡️ <span data-i18n="sidebar.nephalem">O Nephalem</span>
           </li>
           <li
             class="nav-main-item"
             id="nav-cat-refugio"
             onclick="switchNavCategory('refugio')"
-          >
-            ⛺ O Refúgio
+            ⛺ <span data-i18n="sidebar.refugio">O Refúgio</span>
           </li>
           <li
             class="nav-main-item"
             id="nav-cat-registros"
             onclick="switchNavCategory('registros')"
-          >
-            📜 Os Registros
+            📜 <span data-i18n="sidebar.registros">Os Registros</span>
           </li>
         </ul>
         <!-- Sub-Abas -->
@@ -858,27 +860,23 @@
               style="border-color: #dc2626; color: #fca5a5; margin-bottom: 10px"
               id="btn-toggle-hardmode-sidebar"
               onclick="toggleHardmode()"
-            >
-              🔥 Ativar Modo Soulslike
+              🔥 <span data-i18n="sidebar.modoSoulslike">Ativar Modo Soulslike</span>
             </button>
             <button
               class="btn btn-small"
               onclick="window.location.href = 'MenuPrincipal.html'"
-            >
-              Voltar ao Menu
+              <span data-i18n="sidebar.menu">Voltar ao Menu</span>
             </button>
             <button
               class="btn btn-small"
               onclick="window.location.href = 'Lore.html'"
-            >
-              Tomo de Lore
+              <span data-i18n="sidebar.lore">Tomo de Lore</span>
             </button>
             <button
               onclick="toggleGameAudio()"
               id="game-audio-toggle"
               class="btn btn-small"
-            >
-              🔊 Áudio
+              🔊 <span data-i18n="sidebar.audio">Áudio</span>
             </button>
             <div class="volume-slider-container">
               <input
@@ -1025,6 +1023,7 @@
                       color: var(--text-muted);
                       text-transform: uppercase;
                     "
+                    data-i18n="ficha.poderCombate"
                     >Poder de Combate</span
                   ><br />
                   <strong
@@ -1047,6 +1046,7 @@
                       color: var(--text-muted);
                       text-transform: uppercase;
                     "
+                    data-i18n="ficha.muralhaDefensiva"
                     >Muralha Defensiva</span
                   ><br />
                   <strong
@@ -1076,7 +1076,7 @@
                     color: var(--red-blood);
                   "
                 >
-                  Atributos e Estatísticas
+                  <span data-i18n="ficha.atributos">Atributos e Estatísticas</span>
                 </h3>
                 <span
                   id="sheet-stat-points"
@@ -1115,7 +1115,7 @@
                     margin-bottom: 8px;
                   "
                 >
-                  <strong>Experiência da Alma:</strong>
+                  <strong data-i18n="ficha.xpAlma">Experiência da Alma:</strong>
                   <span id="sheet-txt-xp">0/100</span>
                 </div>
                 <div class="bar-outer" style="height: 6px">
@@ -1134,13 +1134,13 @@
             </div>
 
             <div class="panel">
-              <h2 class="panel-header">Morfologia de Equipamento</h2>
+              <h2 class="panel-header" data-i18n="ficha.morfologia">Morfologia de Equipamento</h2>
               <div class="paperdoll-container" id="paperdoll-slots-mesh"></div>
             </div>
           </div>
 
           <div class="panel">
-            <div class="panel-header">
+            <div class="panel-header" data-i18n="ficha.arsenal">
               Arsenal e Baú Dimensional
               <div style="display: flex; gap: 12px; align-items: center">
                 <select
@@ -1569,17 +1569,17 @@
               "
             >
               <button class="btn btn-secondary" onclick="moveDungeonFloor(-1)">
-                ▲ Subir para Andar Anterior
+                ▲ <span data-i18n="combat.subirAndar">Subir para Andar Anterior</span>
               </button>
               <button class="btn btn-magic" onclick="exploreCurrentFloor()">
-                ⟳ Explorar Andar Atual (Farmar)
+                ⟳ <span data-i18n="combat.explorarAndar">Explorar Andar Atual (Farmar)</span>
               </button>
               <button
                 class="btn"
                 onclick="moveDungeonFloor(1)"
                 id="btn-descend-floor"
               >
-                ▼ Descer Escadarias
+                ▼ <span data-i18n="combat.descerEscadarias">Descer Escadarias</span>
               </button>
             </div>
 
@@ -1604,7 +1604,7 @@
                   background: rgba(0, 0, 0, 0.4);
                 "
               >
-                🗺️ CARAVANA (MUDAR BIOMA)
+                🗺️ <span data-i18n="combat.caravana">CARAVANA (MUDAR BIOMA)</span>
               </button>
             </div>
 
@@ -2088,7 +2088,7 @@
                       font-weight: bold;
                     "
                   >
-                    <span style="color: #eab308">🛡️ Postura</span>
+                    <span style="color: #eab308">🛡️ <span data-i18n="combat.postura">Postura</span></span>
                   </div>
                   <div
                     class="enemy-hp-bar-outer"
@@ -2326,71 +2326,7 @@
                   Comprar Baú Abissal
                 </button>
               </div>
-              <div
-                class="panel"
-                style="
-                  background: rgba(0, 0, 0, 0.6);
-                  border: 1px solid #1e3a8a;
-                "
-              >
-                <h4 style="color: #60a5fa; margin-bottom: 10px">
-                  O Sábio Eremita
-                </h4>
-                <p style="font-size: 0.85rem; color: #9ca3af; min-height: 40px">
-                  Transmuta seu ouro em conhecimento cósmico (Ponto de
-                  Habilidade).
-                </p>
-                <div
-                  id="skill-point-cost-label"
-                  style="
-                    color: var(--gold-glowing);
-                    font-weight: 900;
-                    margin: 10px 0;
-                  "
-                >
-                  Custo: 2000 🪙
-                </div>
-                <button
-                  class="btn btn-secondary"
-                  style="border-color: #3b82f6"
-                  onclick="buySkillPoint()"
-                >
-                  Comprar Iluminação
-                </button>
-              </div>
-              <div
-                class="panel"
-                style="
-                  background: rgba(0, 0, 0, 0.6);
-                  border: 1px solid #064e3b;
-                "
-                id="cartographer-panel"
-              >
-                <h4 style="color: #34d399; margin-bottom: 10px">
-                  O Cartógrafo das Sombras
-                </h4>
-                <p style="font-size: 0.85rem; color: #9ca3af; min-height: 40px">
-                  Vende a localização de uma Masmorra Secreta de altíssima
-                  dificuldade (Permanente).
-                </p>
-                <div
-                  style="
-                    color: var(--gold-glowing);
-                    font-weight: 900;
-                    margin: 10px 0;
-                  "
-                >
-                  Custo: 15000 🪙
-                </div>
-                <button
-                  class="btn btn-secondary"
-                  style="border-color: #059669"
-                  onclick="buySecretMap()"
-                >
-                  Comprar Mapa Secreto
-                </button>
-              </div>
-              
+
               <!-- MENDIGO APOSTADOR (MINI GAME DE DADOS) -->
               <div
                 class="panel"
@@ -2750,6 +2686,39 @@
 
             <h3 class="panel-subtitle">Sua Arca de Matérias-Primas Globais</h3>
             <div class="materials-grid" id="materials-grid-mesh"></div>
+          </div>
+        </div>
+
+        <!-- ====================== TAB TAVERNA DOS EXILADOS (NPCs) ====================== -->
+        <div id="tab-taverna" class="viewport-content hidden page-fade">
+          <div class="panel">
+            <h2 class="panel-header" data-i18n="taverna.title">A Taverna dos Exilados</h2>
+            <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 20px;" data-i18n="taverna.desc">
+              Um lugar seguro para descansar sua mente e interagir com figuras peculiares do Refúgio.
+            </p>
+
+            <div id="taverna-npc-list" class="grid-3" style="margin-bottom: 30px;">
+              <!-- NPC Cards rendered here by JS -->
+            </div>
+
+            <!-- Interface de Diálogo -->
+            <div id="taverna-dialogue-ui" class="hidden panel" style="background: rgba(0,0,0,0.8); border: 2px solid var(--gold-dim); border-radius: 8px; padding: 20px;">
+              <div style="display: flex; gap: 20px; align-items: flex-start;">
+                <!-- Avatar do NPC -->
+                <div id="taverna-npc-avatar" style="width: 150px; height: 150px; background: #333; border: 2px solid var(--gold-glowing); border-radius: 8px; flex-shrink: 0; background-size: cover; background-position: center; font-size: 60px; display: flex; align-items: center; justify-content: center;"></div>
+                
+                <div style="flex-grow: 1;">
+                  <h3 id="taverna-npc-name" style="color: var(--gold-glowing); font-size: 1.5rem; margin-bottom: 10px;">Nome do NPC</h3>
+                  <div id="taverna-npc-text" style="color: #fff; font-size: 1.1rem; line-height: 1.5; min-height: 80px; font-style: italic; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                    "Texto do NPC..."
+                  </div>
+                  
+                  <div id="taverna-npc-options" style="display: flex; flex-direction: column; gap: 10px;">
+                    <!-- Botões de opções -->
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 

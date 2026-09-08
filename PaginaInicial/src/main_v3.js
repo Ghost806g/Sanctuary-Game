@@ -1364,6 +1364,7 @@ const NAV_CATEGORIES = {
   ],
   refugio: [
     { id: "tab-acampamento", label: "Acampamento" },
+    { id: "tab-taverna", label: "A Taverna" },
     { id: "tab-forge", label: "Forja & Loja [F]" },
     { id: "tab-alquimia", label: "Alquimia Maldita [A]" },
     { id: "tab-panteao", label: "O Panteão" },
@@ -1396,7 +1397,8 @@ window.switchNavCategory = function (catName) {
   }
 
   tabs.forEach((tab) => {
-    subContainer.innerHTML += `<li class="nav-sub-item" id="btn-${tab.id}" onclick="navigate('${tab.id}')">${tab.label}</li>`;
+    const labelStr = window.t ? window.t('sidebar.' + tab.id) : tab.label;
+    subContainer.innerHTML += `<li class="nav-sub-item" id="btn-${tab.id}" onclick="navigate('${tab.id}')">${labelStr}</li>`;
   });
 
   navigate(tabs[0].id);
@@ -1471,6 +1473,15 @@ function _doNavigate(tabId, skipCategorySwitch) {
     window.stopGrimoireCanvas();
   }
 
+  // Handle Background Music switching
+  if (window.MusicManager) {
+      if (["tab-dungeon", "tab-quests", "tab-mina"].includes(tabId)) {
+          window.MusicManager.play("dungeon");
+      } else {
+          window.MusicManager.play("refuge");
+      }
+  }
+
   renderAllEngines();
 }
 
@@ -1479,6 +1490,8 @@ function renderAllEngines() {
   const hero = getActiveHero();
   const hud = document.getElementById("persistent-hud");
   const nav = document.getElementById("game-navigation");
+
+  if (window.TavernEngine) window.TavernEngine.renderList();
 
   if (hero) {
     if (typeof hero.xp !== "number" || isNaN(hero.xp) || hero.xp === null)
@@ -1817,6 +1830,11 @@ function renderAllEngines() {
     renderSavesTab();
   } catch (e) {
     console.error("Error in renderSavesTab:", e);
+  }
+  
+  // ================= i18n GATILHO GLOBAL =================
+  if (typeof window.translateDOM === "function") {
+    window.translateDOM();
   }
 }
 
@@ -2299,10 +2317,11 @@ function _buildAttributesHtml(hero) {
 
   let html = "";
   Object.keys(hero.attributes).forEach((attr) => {
-    const tooltip = ATTR_TOOLTIPS[attr] || "";
+    const tooltip = (window.t ? window.t('attr.' + attr + '_tooltip') : ATTR_TOOLTIPS[attr]) || "";
+    const attrName = window.t ? window.t('attr.' + attr) : attr;
     html += `
             <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.4); padding:12px; border-radius:4px; border:1px solid #2a0b0d;" title="${tooltip}">
-                <span style="text-transform:uppercase; font-size:0.9rem; font-weight:bold; color:var(--gold-dim); letter-spacing:1px;">${attr} <span class="attr-tooltip-icon">❓</span></span>
+                <span style="text-transform:uppercase; font-size:0.9rem; font-weight:bold; color:var(--gold-dim); letter-spacing:1px;">${attrName} <span class="attr-tooltip-icon">❓</span></span>
                 <div style="display:flex; align-items:center; gap:15px;">
                     <strong style="font-size:1.4rem; color:#fff; text-shadow:0 0 5px #000;">${hero.attributes[attr]}</strong>
                     ${hero.statPoints > 0 ? `<button class="btn btn-success" style="padding:4px 12px; width:auto; border-radius:12px;" onclick="allocateAttributePoint('${attr}')">+1</button>` : ""}
@@ -2375,7 +2394,9 @@ function _buildPaperdollHtml(hero) {
                 }
             `;
     } else {
-      content = `<span style="color:#555; font-size:0.9rem;">${slot.label} Vazio</span>`;
+      const labelStr = window.t ? window.t('equipment.' + slot.key) : slot.label;
+      const emptyStr = window.t && window.i18next.language === 'en' ? 'Empty' : 'Vazio';
+      content = `<span style="color:#555; font-size:0.9rem;">${labelStr} ${emptyStr}</span>`;
     }
 
     return `
@@ -3251,10 +3272,23 @@ function exploreCompanion(id) {
   }
   
   // 2. Aplica o cooldown
-  c.cooldown = Date.now() + 300000; // 5 minutos (300.000 ms)
+  const TEMPO_COOLDOWN_MS = 300000; // 5 minutos
+  c.cooldown = Date.now() + TEMPO_COOLDOWN_MS;
 
-  // 3. Notificação única com o aviso
+  // 3. Notificação única com o aviso na tela
   triggerToast(msg + " (Retorna em 5 minutos)");
+  
+  // 4. Programa a Notificação do Windows para daqui a 5 minutos
+  if (window.sendDesktopNotification) {
+      setTimeout(() => {
+          // Quando o timer explodir, manda pro Windows
+          window.sendDesktopNotification(
+              "⚔️ Sanctuary: Expedição Concluída!", 
+              `O companheiro ${c.name} descansou e está pronto para explorar novamente.`
+          );
+      }, TEMPO_COOLDOWN_MS);
+  }
+
   triggerScreenShake();
   commitStorage();
   renderAllEngines();
@@ -4578,7 +4612,7 @@ function renderDungeonTab() {
   document.getElementById(MV_ID_ENEMY_NAME).innerText =
     activeCombatInstance.name;
   document.getElementById("enemy-display-hp-text").innerText =
-    `HP Vital Inimigo: ${activeCombatInstance.hp}/${activeCombatInstance.maxHp}`;
+    `${window.t ? window.t("combat.hpVital") : "HP Vital Inimigo:"} ${activeCombatInstance.hp}/${activeCombatInstance.maxHp}`;
   document.getElementById("enemy-display-hp-fill").style.width =
     `${Math.max(0, (activeCombatInstance.hp / activeCombatInstance.maxHp) * 100)}%`;
 
@@ -4597,7 +4631,7 @@ function renderDungeonTab() {
   }
   // =======================================================
   document.getElementById("enemy-stats-meta").innerText =
-    `Dano de Impacto Bruto Base: ${activeCombatInstance.atk}`;
+    `${window.t ? window.t("combat.danoBruto") : "Dano de Impacto Bruto Base:"} ${activeCombatInstance.atk}`;
 
   // Render Status Effect Tray Enemy
   const tray = document.getElementById("enemy-status-tray");
@@ -6745,6 +6779,80 @@ window.exploreCurrentFloor = function () {
 exploreCurrentFloor = window.exploreCurrentFloor;
 
 // =========================================================================
+// =========================================================================
+//  MUSIC MANAGER — Background Tracks
+// =========================================================================
+const MusicManager = {
+  currentTrack: null,
+  audioElement: null,
+  volume: 0.3,
+  muted: false,
+
+  tracks: {
+    menu: "assets/audio/bgm_menu.mp3",
+    dungeon: "assets/audio/bgm_dungeon.mp3",
+    refuge: "assets/audio/bgm_refuge.mp3",
+    combat: "assets/audio/bgm_combat.mp3"
+  },
+
+  init() {
+    this.audioElement = new Audio();
+    this.audioElement.loop = true;
+    this.audioElement.volume = this.muted ? 0 : this.volume;
+  },
+
+  play(trackKey) {
+    if (!this.audioElement) this.init();
+    
+    // Se a track for a mesma que já está tocando, ignora
+    if (this.currentTrack === trackKey) return;
+    
+    const src = this.tracks[trackKey];
+    if (!src) {
+        console.warn(`MusicManager: Track '${trackKey}' não encontrada.`);
+        this.stop();
+        return;
+    }
+
+    this.currentTrack = trackKey;
+    this.audioElement.src = src;
+    
+    if (!this.muted) {
+        this.audioElement.play().catch(e => console.warn("MusicManager play blocked:", e));
+    }
+  },
+
+  stop() {
+    if (this.audioElement) {
+        this.audioElement.pause();
+        this.audioElement.currentTime = 0;
+    }
+    this.currentTrack = null;
+  },
+
+  setVolume(val) {
+    this.volume = parseInt(val) / 100;
+    if (this.audioElement && !this.muted) {
+        this.audioElement.volume = this.volume;
+    }
+  },
+
+  toggleMute() {
+    this.muted = !this.muted;
+    if (this.audioElement) {
+        if (this.muted) {
+            this.audioElement.pause();
+        } else if (this.currentTrack) {
+            this.audioElement.volume = this.volume;
+            this.audioElement.play().catch(e => console.warn("MusicManager play blocked:", e));
+        }
+    }
+  }
+};
+
+window.MusicManager = MusicManager; // Expor globalmente
+
+// =========================================================================
 //  SISTEMA DE ÁUDIO — Web Audio API SFX
 // =========================================================================
 const GameAudio = {
@@ -6888,11 +6996,14 @@ document.addEventListener(
 
 window.toggleGameAudio = function () {
   GameAudio.muted = !GameAudio.muted;
+  if (window.MusicManager) window.MusicManager.toggleMute();
+  
   const btn = document.getElementById("game-audio-toggle");
   btn.textContent = GameAudio.muted ? "🔇 Mudo" : "🔊 Áudio";
 };
 window.setGameVolume = function (val) {
   GameAudio.volume = parseInt(val) / 100;
+  if (window.MusicManager) window.MusicManager.setVolume(val);
 };
 
 // Patch death para tocar som
@@ -8071,6 +8182,7 @@ window.buySecretMap = function() {
   hero.hasSecretMap = true;
   if(window.appendTerminalLog) window.appendTerminalLog("🗺️ O Cartógrafo entrega um pergaminho manchado de sangue. A Masmorra Secreta foi localizada!", "reward");
   triggerToast("Mapa Secreto Adquirido! (Permanente)");
+  if (window.sendDesktopNotification) window.sendDesktopNotification("Sanctuary - Mercado Negro", "O Cartógrafo lhe entregou o Mapa Secreto!");
   commitStorage();
   renderAllEngines();
 };
@@ -8117,6 +8229,7 @@ window.buyGachaBox = function(type) {
   hero.inventory.push(item);
   
   triggerToast(`🎁 Você abriu o baú e encontrou: ${item.name}!`);
+  if (window.sendDesktopNotification) window.sendDesktopNotification("Sanctuary - Relíquia", `Você encontrou: ${item.name} no Baú ${type === 'abyssal' ? 'Abissal' : 'Rústico'}.`);
   if(window.triggerScreenShake) window.triggerScreenShake();
   commitStorage();
   renderAllEngines();
@@ -8156,3 +8269,116 @@ window.eventsVoice = function(event, entityName) {
     }
   }, 4500);
 };
+
+// =========================================================================
+//  NOTIFICAÇÕES DE DESKTOP (WINDOWS NATIVO - Vanilla JS)
+// =========================================================================
+window.sendDesktopNotification = function(title, body) {
+  if (!("Notification" in window)) return;
+  
+  if (Notification.permission === "granted") {
+    new Notification(title, { body: body, icon: '/app-icon.jpg' });
+  } else if (Notification.permission !== "denied") {
+    Notification.requestPermission().then(permission => {
+      if (permission === "granted") {
+        new Notification(title, { body: body, icon: '/app-icon.jpg' });
+      }
+    });
+  }
+};
+
+// =========================================================================
+//  TAVERN ENGINE (NPCs & DIALOGUE)
+// =========================================================================
+const TavernEngine = {
+  npcs: [
+    {
+      id: "eremita",
+      name: "O Sábio Eremita",
+      avatar: "🧙‍♂️",
+      color: "#60a5fa",
+      desc: "Transmuta ouro em conhecimento cósmico.",
+      dialogue: "Ah... mais um exilado em busca da verdade. As estrelas sussurram que seu caminho será tortuoso. O que deseja com o pouco tempo que lhe resta?",
+      options: [
+        {
+          label: "Comprar Iluminação (+1 Ponto de Habilidade) - 2000 🪙",
+          action: () => { window.buySkillPoint(); }
+        },
+        {
+          label: "Apenas vim descansar. (Sair)",
+          action: () => { TavernEngine.closeDialogue(); }
+        }
+      ]
+    },
+    {
+      id: "cartografo",
+      name: "O Cartógrafo das Sombras",
+      avatar: "🗺️",
+      color: "#34d399",
+      desc: "Vende segredos e mapas de lugares esquecidos.",
+      dialogue: "Você sobreviveu tempo o suficiente para me encontrar de novo. Tenho um mapa que leva a um lugar onde nem os deuses ousam pisar. Vai encarar?",
+      options: [
+        {
+          label: "Comprar Mapa Secreto Permanente - 15000 🪙",
+          action: () => { window.buySecretMap(); }
+        },
+        {
+          label: "Ainda não estou pronto. (Sair)",
+          action: () => { TavernEngine.closeDialogue(); }
+        }
+      ]
+    }
+  ],
+
+  renderList() {
+    const list = document.getElementById("taverna-npc-list");
+    if (!list) return;
+    
+    // Só renderiza se estiver vazio para evitar rebinding desnecessário
+    if (list.innerHTML.trim() === "") {
+        list.innerHTML = "";
+        this.npcs.forEach(npc => {
+          list.innerHTML += `
+            <div class="panel" style="background: rgba(0,0,0,0.6); border: 1px solid ${npc.color}; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='rgba(0,0,0,0.6)'" onclick="TavernEngine.openDialogue('${npc.id}')">
+              <div style="font-size: 3rem; text-align: center; margin-bottom: 10px;">${npc.avatar}</div>
+              <h4 style="color: ${npc.color}; text-align: center; margin-bottom: 10px;">${npc.name}</h4>
+              <p style="font-size: 0.85rem; color: #9ca3af; text-align: center;">${npc.desc}</p>
+            </div>
+          `;
+        });
+    }
+  },
+
+  openDialogue(npcId) {
+    const npc = this.npcs.find(n => n.id === npcId);
+    if (!npc) return;
+
+    document.getElementById("taverna-npc-list").classList.add("hidden");
+    const ui = document.getElementById("taverna-dialogue-ui");
+    ui.classList.remove("hidden");
+
+    document.getElementById("taverna-npc-avatar").innerText = npc.avatar;
+    document.getElementById("taverna-npc-avatar").style.borderColor = npc.color;
+    document.getElementById("taverna-npc-name").innerText = npc.name;
+    document.getElementById("taverna-npc-name").style.color = npc.color;
+    document.getElementById("taverna-npc-text").innerText = `"${npc.dialogue}"`;
+
+    const optionsContainer = document.getElementById("taverna-npc-options");
+    optionsContainer.innerHTML = "";
+    
+    npc.options.forEach((opt, index) => {
+      const btn = document.createElement("button");
+      btn.className = "btn btn-secondary";
+      btn.innerText = opt.label;
+      btn.onclick = opt.action;
+      optionsContainer.appendChild(btn);
+    });
+  },
+
+  closeDialogue() {
+    document.getElementById("taverna-dialogue-ui").classList.add("hidden");
+    document.getElementById("taverna-npc-list").classList.remove("hidden");
+  }
+};
+window.TavernEngine = TavernEngine;
+

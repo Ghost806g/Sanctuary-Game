@@ -2364,11 +2364,11 @@ function renderDungeonTab() {
     }
   }
   document.getElementById("enemy-display-hp-text").innerText =
-    `HP Vital Inimigo: ${activeCombatInstance.hp}/${activeCombatInstance.maxHp}`;
+    `${window.t ? window.t("combat.hpVital") : "HP Vital Inimigo:"} ${activeCombatInstance.hp}/${activeCombatInstance.maxHp}`;
   document.getElementById("enemy-display-hp-fill").style.width =
     `${Math.max(0, (activeCombatInstance.hp / activeCombatInstance.maxHp) * 100)}%`;
   document.getElementById("enemy-stats-meta").innerText =
-    `Dano de Impacto Bruto Base: ${activeCombatInstance.atk}`;
+    `${window.t ? window.t("combat.danoBruto") : "Dano de Impacto Bruto Base:"} ${activeCombatInstance.atk}`;
 
   // Render Status Effect Tray Enemy
   const tray = document.getElementById("enemy-status-tray");
