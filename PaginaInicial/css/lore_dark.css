@@ -10,18 +10,11 @@
 }
 
 body {
-  background:
-    radial-gradient(circle at top, rgba(255, 255, 255, 0.05), transparent 25%),
-    radial-gradient(
-      circle at 80% 10%,
-      rgba(59, 130, 246, 0.08),
-      transparent 12%
-    ),
-    linear-gradient(180deg, #0b0b10 0%, #050405 100%);
+  background: linear-gradient(180deg, #090708 0%, #050405 100%);
   color: var(--text-main);
   font-family: "Courier New", Courier, monospace;
   margin: 0;
-  padding: 20px;
+  padding: 0;
   min-height: 100vh;
 }
 
@@ -34,51 +27,150 @@ body::before {
     transparent 1px
   );
   background-size: 70px 70px;
-  opacity: 0.15;
+  opacity: 0.1;
   pointer-events: none;
 }
 
-/* Navegação das Abas */
+/* Navegação Superior Minimalista — Obsidiana & Ouro (50px) */
 .lore-nav {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: 50px;
+  padding: 0 18px;
   display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
-  border-bottom: 2px solid var(--border-dark);
-  padding-bottom: 10px;
-  position: relative;
-  z-index: 1;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  background: linear-gradient(180deg, rgba(12, 9, 8, 0.96) 0%, rgba(8, 6, 6, 0.92) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(201, 169, 98, 0.28);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
   overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--gold-dim) rgba(0, 0, 0, 0.5);
+  scrollbar-width: none;
   white-space: nowrap;
 }
 .lore-nav::-webkit-scrollbar {
-  height: 6px;
-  background: rgba(0, 0, 0, 0.3);
+  display: none;
 }
-.lore-nav::-webkit-scrollbar-thumb {
-  background-color: var(--gold-glowing);
-  border-radius: 3px;
+
+.lore-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 16px;
+  margin-right: 8px;
+  border-right: 1px solid rgba(201, 169, 98, 0.2);
+  font-family: "Cinzel", serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d4b06a;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.lore-brand-diamond {
+  width: 7px;
+  height: 7px;
+  background: #fbbf24;
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+}
+
+.lore-tabs-strip {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
 }
 
 .tab-btn {
-  background: rgba(15, 17, 25, 0.75);
-  color: var(--text-main);
-  border: 1px solid var(--border-dark);
-  padding: 12px 22px;
+  position: relative;
+  height: 100%;
+  background: transparent;
+  color: #a89c8a;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0 13px;
   cursor: pointer;
+  font-family: "Cinzel", serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-weight: bold;
-  transition: 0.25s ease;
-  backdrop-filter: blur(6px);
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.tab-btn:hover,
+.tab-btn:hover {
+  color: #f3e4c3;
+  background: rgba(245, 198, 101, 0.04);
+}
+
 .tab-btn.active {
-  background: rgba(255, 215, 0, 0.08);
-  color: var(--gold-glowing);
-  box-shadow: 0 0 20px rgba(255, 215, 0, 0.18);
-  border-color: rgba(255, 255, 255, 0.12);
+  color: #fbbf24;
+  border-bottom-color: #fbbf24;
+  background: linear-gradient(180deg, transparent 45%, rgba(251, 191, 36, 0.1) 100%);
+  text-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+}
+
+.tab-btn.active::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  background: #fbbf24;
+  transform: rotate(45deg);
+  box-shadow: 0 0 6px #fbbf24;
+}
+
+.lore-nav-actions {
+  margin-left: auto;
+  padding-left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.lore-nav-action {
+  padding: 6px 13px;
+  border-radius: 5px;
+  font-family: "Cinzel", serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: filter 0.15s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.lore-nav-action.action-return {
+  background: linear-gradient(180deg, rgba(146, 64, 14, 0.65), rgba(69, 26, 3, 0.85));
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  color: #fef3c7;
+}
+
+.lore-nav-action.action-return:hover {
+  filter: brightness(1.18);
+  border-color: #fbbf24;
+}
+
+.lore-nav-action.action-menu {
+  background: rgba(18, 14, 13, 0.72);
+  border: 1px solid rgba(201, 169, 98, 0.28);
+  color: #cbbba3;
+}
+
+.lore-nav-action.action-menu:hover {
+  border-color: rgba(245, 198, 101, 0.6);
+  color: #f6e7c6;
+  background: rgba(34, 24, 18, 0.85);
 }
 
 .tab-content {
@@ -86,7 +178,13 @@ body::before {
 }
 .tab-content.active {
   display: block;
-  animation: fadeIn 0.5s ease-in;
+  animation: fadeIn 0.35s ease-out;
+}
+
+#companheiros.tab-content.active,
+#diario.tab-content.active,
+#reliquias.tab-content.active {
+  padding: 22px 26px;
 }
 
 @keyframes fadeIn {

@@ -1,4 +1,6 @@
 /* eslint-disable sonarjs/cognitive-complexity */
+import "./dbService.js";
+import "./engine/AudioEngine.js";
 import {
   initGemini,
   fetchFullMobLore,
@@ -8,16 +10,14 @@ import {
 window.fetchDynamicDiaryEntry = fetchDynamicDiaryEntry;
 window.fetchDynamicFusion = fetchDynamicFusion;
 import {
-  initThreeBook,
-  buildThreeBook,
-  openThreeBook,
-  closeThreeBook,
-  turnThreePage,
-  updatePageTexture,
-} from "./threeBook.js";
+  initBestiaryTome,
+  openTomeBook,
+  closeTomeBook,
+  turnTomePage,
+  goToTomeSpread,
+} from "./bestiaryTome.js";
 
 initGemini(import.meta.env.VITE_GEMINI_API_KEY);
-setTimeout(() => initThreeBook(), 100);
 
 // --- BANCO DE DADOS (Modelo Lógico Simples) ---
 // Aqui você controla todo o conteúdo das 3 abas
@@ -27,77 +27,112 @@ const LORE_DB = {
       id: "catacumbas",
       name: "Catacumbas Sombrias",
       biome: "Catacumbas Sombrias",
-      level: "Nível 1 - 5",
-      x: 20,
-      y: 75,
-      desc: "Labirintos de pedra úmida onde ecos de prisioneiros mortos nunca cessam. Ratos gigantes e guardas esqueléticos vigiam a entrada para as profundezas.",
-      icon: "🪦",
+      level: "Andares 1 – 5",
+      minFloor: 1,
+      maxFloor: 5,
+      x: 24,
+      y: 69,
+      color: "#d4a373",
+      glow: "rgba(212, 163, 115, 0.45)",
+      svg: "/assets/images/icons/skull.svg",
+      banner: "assets/images/biomes/bg_catacumbas.webp",
+      desc: "Labirintos de pedra úmida onde ecos de prisioneiros mortos nunca cessam. Ratos mutantes, guardas esqueléticos e o Lorde Necromante vigiam a entrada para as profundezas.",
       connects: ["pantano"],
     },
     {
       id: "pantano",
       name: "Pântano da Peste",
       biome: "Pântano da Peste",
-      level: "Nível 6 - 10",
-      x: 35,
+      level: "Andares 6 – 10",
+      minFloor: 6,
+      maxFloor: 10,
+      x: 41,
       y: 55,
-      desc: "Águas venenosas e árvores podres abrigam cultistas sombrios e bestas deformadas. A bruxa Vex governa os lodos corrosivos.",
-      icon: "🌲",
+      color: "#4ade80",
+      glow: "rgba(74, 222, 128, 0.42)",
+      svg: "/assets/images/icons/status/poison.svg",
+      banner: "assets/images/biomes/bg_pantano.webp",
+      desc: "Águas venenosas e árvores podres abrigam cultistas sombrios e bestas deformadas. A bruxa Vex governa os lodos corrosivos sob uma neblina perpétua.",
       connects: ["catacumbas", "forja", "floresta"],
     },
     {
       id: "forja",
       name: "Forja Profana do Abismo",
       biome: "Forja Profana do Abismo",
-      level: "Nível 11 - 15",
-      x: 25,
-      y: 30,
-      desc: "O calor derrete armaduras e espadas. Demônios operam forjas alimentadas por magma e ossos para o Senhor da Forja.",
-      icon: "🌋",
+      level: "Andares 11 – 15",
+      minFloor: 11,
+      maxFloor: 15,
+      x: 26,
+      y: 34,
+      color: "#fb923c",
+      glow: "rgba(251, 146, 60, 0.45)",
+      svg: "/assets/images/icons/status/burn.svg",
+      banner: "assets/images/biomes/bg_forja.webp",
+      desc: "O calor derrete armaduras e espadas. Demônios e golens operam fornalhas alimentadas por magma e ossos para o implacável Senhor da Forja.",
       connects: ["pantano", "magma"],
     },
     {
       id: "magma",
       name: "Cavernas de Magma",
       biome: "Cavernas de Magma",
-      level: "Nível 16 - 20",
-      x: 45,
-      y: 15,
-      desc: "O coração incandescente da montanha. Habitado por elementais e protegidos pelo jovem dragão que nunca dorme.",
-      icon: "🐉",
+      level: "Andares 16 – 20",
+      minFloor: 16,
+      maxFloor: 20,
+      x: 47,
+      y: 23,
+      color: "#ef4444",
+      glow: "rgba(239, 68, 68, 0.48)",
+      svg: "/assets/images/icons/attack.svg",
+      banner: "assets/images/biomes/bg_magma.webp",
+      desc: "O coração incandescente da cordilheira vulcânica. Habitado por elementais ardentes e guardado pelo jovem dragão que nunca dorme.",
       connects: ["forja", "cristal"],
     },
     {
       id: "floresta",
       name: "Floresta das Sombras",
       biome: "Floresta das Sombras",
-      level: "Nível 21 - 25",
-      x: 65,
-      y: 65,
-      desc: "Uma floresta negra onde a luz não penetra. Kobolds furtivos armam emboscadas sob o comando do brutal Rei Illfang.",
-      icon: "🌑",
+      level: "Andares 21 – 25",
+      minFloor: 21,
+      maxFloor: 25,
+      x: 62,
+      y: 66,
+      color: "#a78bfa",
+      glow: "rgba(167, 139, 250, 0.45)",
+      svg: "/assets/images/icons/flee.svg",
+      banner: "assets/images/biomes/bg_floresta.webp",
+      desc: "Uma mata primordial onde a luz jamais toca o solo. Kobolds furtivos armam emboscadas sob o comando do brutal Rei Illfang.",
       connects: ["pantano", "eclipse"],
     },
     {
       id: "cristal",
       name: "Abismo de Cristal",
       biome: "Abismo de Cristal",
-      level: "Nível 26 - 30",
-      x: 75,
-      y: 25,
-      desc: "Galerias congeladas de brilho cegante. O frio extremo drena a força vital de quem se aproxima do lar do Dragão Branco.",
-      icon: "💎",
+      level: "Andares 26 – 30",
+      minFloor: 26,
+      maxFloor: 30,
+      x: 70,
+      y: 28,
+      color: "#38bdf8",
+      glow: "rgba(56, 189, 248, 0.48)",
+      svg: "/assets/images/icons/status/freeze.svg",
+      banner: "assets/images/biomes/bg_cristal.webp",
+      desc: "Galerias congeladas de brilho cortante. O frio extremo drena a força vital de quem ousa marchar rumo ao domínio do Dragão Branco.",
       connects: ["magma", "eclipse"],
     },
     {
       id: "eclipse",
       name: "Corredores do Eclipse",
       biome: "Corredores do Eclipse",
-      level: "Nível 31 - 35+",
-      x: 80,
+      level: "Andares 31 – 35+",
+      minFloor: 31,
+      maxFloor: 999,
+      x: 84,
       y: 45,
-      desc: "A antessala do mal supremo. Realidade se distorce enquanto cultistas e cavaleiros corrompidos guardam o portão demoníaco.",
-      icon: "⚔️",
+      color: "#f43f5e",
+      glow: "rgba(244, 63, 94, 0.52)",
+      svg: "/assets/images/icons/status/curse.svg",
+      banner: "assets/images/sanctuary_world_map.jpg",
+      desc: "A cidadela erguida sobre o penhasco final sob um eclipse eterno. A realidade se dobra enquanto cavaleiros corrompidos guardam o portão demoníaco.",
       connects: ["floresta", "cristal"],
     },
   ],
@@ -1845,27 +1880,114 @@ const LORE_DB = {
       fraqueza: { req: 25, texto: "Fraqueza exposta." },
     },
   ],
-  companions: [
-    {
-      id: "kael",
-      name: "Kael, O Desertor",
-      quote:
-        "Eu vi os Portões serem destruídos. Não vou ver essa fogueira apagar também.",
-      affinity: 45, // de 0 a 100
-      passive: "+10% Chance Crítica Global",
-    },
-    {
-      id: "elara",
-      name: "Elara, Sussurro das Sombras",
-      quote:
-        "A escuridão não é inimiga. É apenas um lugar frio para se esconder.",
-      affinity: 15,
-      passive: "+15% Evasão, +5% Dano Venenoso",
-    },
-  ],
 };
 
 const GAME_SAVE_KEY = "SANCTUARY_APEX_V5";
+const BROWSER_HEROES_DB_KEY = "SANCTUARY_BROWSER_HEROES_DB";
+const ACTIVE_PROFILE_ID_KEY = "SANCTUARY_ACTIVE_PROFILE_ID";
+
+function syncHeroToBrowserHeroesDb(hero) {
+  if (!hero) return null;
+  try {
+    const raw = localStorage.getItem(BROWSER_HEROES_DB_KEY);
+    if (!raw) return null;
+    const heroes = JSON.parse(raw);
+    if (!Array.isArray(heroes) || heroes.length === 0) return null;
+
+    const activeProfileId = localStorage.getItem(ACTIVE_PROFILE_ID_KEY);
+    let idx = -1;
+    if (activeProfileId) {
+      idx = heroes.findIndex((h) => String(h.id) === String(activeProfileId));
+    }
+    if (idx === -1 && hero.name) {
+      idx = heroes.findIndex(
+        (h) => h && h.name === hero.name && (!hero.class || h.class === hero.class),
+      );
+    }
+    if (idx === -1) return null;
+
+    const now = new Date().toISOString();
+    const target = heroes[idx];
+    heroes[idx] = {
+      ...target,
+      name: hero.name || target.name,
+      class: hero.class || target.class,
+      race: hero.race || target.race,
+      level: hero.level ?? target.level ?? 1,
+      experience: hero.exp ?? target.experience ?? 0,
+      gold: hero.gold ?? target.gold ?? 0,
+      current_hp: hero.currentHp ?? hero.hp ?? target.current_hp ?? 100,
+      current_mana: hero.currentMana ?? hero.mana ?? target.current_mana ?? 50,
+      save_data: hero,
+      last_played: now,
+    };
+    localStorage.setItem(BROWSER_HEROES_DB_KEY, JSON.stringify(heroes));
+    return target.id;
+  } catch (err) {
+    console.warn("Falha ao sincronizar SANCTUARY_BROWSER_HEROES_DB:", err);
+    return null;
+  }
+}
+
+async function persistLoreState(appState, hero) {
+  if (!appState) return;
+  try {
+    localStorage.setItem(GAME_SAVE_KEY, JSON.stringify(appState));
+  } catch (err) {
+    console.warn("Falha ao salvar SANCTUARY_APEX_V5:", err);
+  }
+
+  const targetHero =
+    hero ||
+    (Array.isArray(appState.slots)
+      ? appState.slots[appState.activeSlotIndex || 0] || appState.slots.find(Boolean)
+      : null);
+  if (!targetHero) return;
+
+  const matchedId = syncHeroToBrowserHeroesDb(targetHero);
+  const profileId = matchedId ?? localStorage.getItem(ACTIVE_PROFILE_ID_KEY);
+
+  if (window.dbService && profileId) {
+    try {
+      await window.dbService.saveHero({
+        id: Number(profileId) || profileId,
+        name: targetHero.name,
+        class: targetHero.class,
+        race: targetHero.race,
+        level: targetHero.level || 1,
+        experience: targetHero.exp || 0,
+        gold: targetHero.gold || 0,
+        save_data: targetHero,
+        current_hp: targetHero.currentHp ?? targetHero.hp ?? 100,
+        current_mana: targetHero.currentMana ?? targetHero.mana ?? 50,
+      });
+    } catch (err) {
+      console.warn("Falha ao persistir Lore no dbService:", err);
+    }
+  }
+}
+
+function hydrateStateFromBrowserHeroesDb() {
+  try {
+    const raw = localStorage.getItem(BROWSER_HEROES_DB_KEY);
+    if (!raw) return null;
+    const heroes = JSON.parse(raw);
+    if (!Array.isArray(heroes) || heroes.length === 0) return null;
+
+    const activeProfileId = localStorage.getItem(ACTIVE_PROFILE_ID_KEY);
+    const chosen =
+      (activeProfileId && heroes.find((h) => String(h.id) === String(activeProfileId))) ||
+      heroes[0];
+    if (!chosen || !chosen.save_data) return null;
+
+    const appState = { slots: [chosen.save_data], activeSlotIndex: 0 };
+    localStorage.setItem(GAME_SAVE_KEY, JSON.stringify(appState));
+    return { appState, hero: chosen.save_data };
+  } catch (err) {
+    console.warn("Falha ao hidratar Lore do banco de perfis:", err);
+    return null;
+  }
+}
 let pendingFragmentToHighlight = null;
 let pendingFragmentLabel = null;
 let currentMemoryFilter = "all";
@@ -1879,7 +2001,7 @@ function getQueryParameter(name) {
 function loadGameState() {
   try {
     const data = localStorage.getItem(GAME_SAVE_KEY);
-    if (!data) return null;
+    if (!data) return hydrateStateFromBrowserHeroesDb();
 
     let appState = JSON.parse(data);
 
@@ -1889,26 +2011,84 @@ function loadGameState() {
       localStorage.setItem(GAME_SAVE_KEY, JSON.stringify(appState));
     }
 
-    if (!appState || !Array.isArray(appState.slots)) return null;
+    if (!appState || !Array.isArray(appState.slots)) {
+      return hydrateStateFromBrowserHeroesDb();
+    }
 
     let hero = null;
     if (typeof appState.activeSlotIndex === "number") {
       hero = appState.slots[appState.activeSlotIndex];
     }
     if (!hero) hero = appState.slots.find((slot) => slot) || null;
+    if (!hero) return hydrateStateFromBrowserHeroesDb();
     return { appState, hero };
   } catch (error) {
     console.warn("Erro ao carregar save do Lore:", error);
-    return null;
+    return hydrateStateFromBrowserHeroesDb();
   }
 }
 
+function normalizeMemoryLookupText(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+const MEMORY_FRAGMENT_ALIASES = [
+  { id: "frag_catacumbas_1", keys: ["o ritual"] },
+  { id: "frag_catacumbas_2", keys: ["a vigilia"] },
+  { id: "frag_catacumbas_3", keys: ["a oracao"] },
+  { id: "frag_pantano_1", keys: ["diario ensanguentado: ve", "bruxa vex", ": vex"] },
+  { id: "frag_pantano_2", keys: ["a nevoa"] },
+  { id: "frag_pantano_3", keys: ["coracao do lodo", "coracao dos lodo"] },
+  { id: "frag_magma_1", keys: [": calor"] },
+  { id: "frag_magma_2", keys: ["o ferreiro"] },
+  { id: "frag_magma_3", keys: ["a lava"] },
+  { id: "frag_cristal_1", keys: ["o dragao"] },
+  { id: "frag_cristal_2", keys: ["os cristais"] },
+  { id: "frag_cristal_3", keys: ["o altar"] },
+];
+
+function resolveMemoryFragmentId(itemOrId) {
+  const knownIds = Object.values(MEMORY_CHAPTERS).flatMap((ch) => ch.fragments);
+  if (!itemOrId) return "";
+
+  const rawCandidates =
+    typeof itemOrId === "string"
+      ? [itemOrId]
+      : [itemOrId.fragmentId, itemOrId.id, itemOrId.name];
+
+  for (const raw of rawCandidates) {
+    if (!raw) continue;
+    const str = String(raw).trim();
+    if (knownIds.includes(str)) return str;
+    const embedded = knownIds.find((kid) => str.includes(kid));
+    if (embedded) return embedded;
+  }
+
+  const nameNorm = normalizeMemoryLookupText(
+    typeof itemOrId === "string" ? itemOrId : itemOrId.name || itemOrId.desc || "",
+  );
+  if (nameNorm) {
+    const aliasHit = MEMORY_FRAGMENT_ALIASES.find((entry) =>
+      entry.keys.some((k) => nameNorm.includes(k)),
+    );
+    if (aliasHit) return aliasHit.id;
+  }
+  return typeof itemOrId === "string" ? itemOrId : String(itemOrId.fragmentId || "");
+}
+
 function handlePendingFragmentFromUrl() {
-  const fragmentId = getQueryParameter("fragment");
-  if (!fragmentId) return;
+  const rawFragmentParam = getQueryParameter("fragment");
+  if (!rawFragmentParam) return;
+  const fragmentId = resolveMemoryFragmentId(rawFragmentParam);
   pendingFragmentToHighlight = fragmentId;
   const fragmentDef = getMemoryFragmentDefinition(fragmentId);
   pendingFragmentLabel = fragmentDef.name || fragmentId;
+  currentMemoryFilter = "all";
+  currentMemoryChapter = "all";
   const memTabButton = document.querySelector('.tab-btn[data-tab="memorias"]');
   openTab("memorias", memTabButton);
 }
@@ -1954,151 +2134,342 @@ function refreshGameBestiary() {
 
 // --- EXPOSIÇÃO GLOBAL (Para uso nos HTMLs) ---
 
-function closeMapPanel() {
-  document.getElementById("map-side-panel").classList.remove("open");
-  document
-    .querySelectorAll(".map-landmark")
-    .forEach((l) => l.classList.remove("active"));
-  document
-    .querySelectorAll(".map-route")
-    .forEach((r) => r.classList.remove("active"));
+// --- ATLAS CARTOGRÁFICO INTERATIVO (PAN, ZOOM, NÉVOA E DOSSIÊ) ---
+const atlasTransform = {
+  scale: 1,
+  x: 0,
+  y: 0,
+  dragging: false,
+  moved: false,
+  startX: 0,
+  startY: 0,
+  bound: false,
+  cartographerVision: false,
+};
+
+function applyAtlasTransform() {
+  const stage = document.getElementById("atlas-stage");
+  const zoomReadout = document.getElementById("atlas-zoom-readout");
+  if (stage) {
+    stage.style.transform = `translate(${atlasTransform.x}px, ${atlasTransform.y}px) scale(${atlasTransform.scale})`;
+  }
+  if (zoomReadout) {
+    zoomReadout.textContent = `${Math.round(atlasTransform.scale * 100)}%`;
+  }
 }
 
-// 1. Renderiza o Mapa
+function clampAtlasPan() {
+  const maxPanX = Math.max(0, (atlasTransform.scale - 1) * 520 + 120);
+  const maxPanY = Math.max(0, (atlasTransform.scale - 1) * 320 + 80);
+  atlasTransform.x = Math.max(-maxPanX, Math.min(maxPanX, atlasTransform.x));
+  atlasTransform.y = Math.max(-maxPanY, Math.min(maxPanY, atlasTransform.y));
+}
+
+function atlasZoomBy(delta) {
+  atlasTransform.scale = Math.max(0.9, Math.min(2.2, Number((atlasTransform.scale + delta).toFixed(2))));
+  if (atlasTransform.scale <= 1) {
+    atlasTransform.x = 0;
+    atlasTransform.y = 0;
+  } else {
+    clampAtlasPan();
+  }
+  applyAtlasTransform();
+}
+
+function atlasResetView() {
+  atlasTransform.scale = 1;
+  atlasTransform.x = 0;
+  atlasTransform.y = 0;
+  applyAtlasTransform();
+}
+
+function toggleCartographerVision() {
+  atlasTransform.cartographerVision = !atlasTransform.cartographerVision;
+  const vp = document.getElementById("map-container");
+  const btn = document.getElementById("atlas-vision-btn");
+  if (vp) vp.classList.toggle("cartographer-vision", atlasTransform.cartographerVision);
+  if (btn) {
+    btn.classList.toggle("is-active", atlasTransform.cartographerVision);
+    btn.textContent = atlasTransform.cartographerVision ? "Ocultar Névoa: ON" : "Visão do Cartógrafo";
+  }
+}
+
+function bindAtlasPanZoom() {
+  if (atlasTransform.bound) return;
+  const vp = document.getElementById("map-container");
+  if (!vp) return;
+  atlasTransform.bound = true;
+
+  vp.addEventListener("mousedown", (e) => {
+    if (e.target.closest(".atlas-pin, .atlas-dossier, .atlas-controls-dock, .atlas-hud-top")) {
+      return;
+    }
+    atlasTransform.dragging = true;
+    atlasTransform.moved = false;
+    atlasTransform.startX = e.clientX - atlasTransform.x;
+    atlasTransform.startY = e.clientY - atlasTransform.y;
+    vp.classList.add("is-dragging");
+  });
+
+  window.addEventListener("mousemove", (e) => {
+    if (!atlasTransform.dragging) return;
+    const nx = e.clientX - atlasTransform.startX;
+    const ny = e.clientY - atlasTransform.startY;
+    if (Math.abs(nx - atlasTransform.x) > 3 || Math.abs(ny - atlasTransform.y) > 3) {
+      atlasTransform.moved = true;
+    }
+    atlasTransform.x = nx;
+    atlasTransform.y = ny;
+    clampAtlasPan();
+    applyAtlasTransform();
+  });
+
+  window.addEventListener("mouseup", () => {
+    if (!atlasTransform.dragging) return;
+    atlasTransform.dragging = false;
+    vp.classList.remove("is-dragging");
+  });
+
+  vp.addEventListener(
+    "wheel",
+    (e) => {
+      if (e.target.closest(".atlas-dossier")) return;
+      e.preventDefault();
+      atlasZoomBy(e.deltaY < 0 ? 0.16 : -0.16);
+    },
+    { passive: false },
+  );
+
+  vp.addEventListener("click", (e) => {
+    if (atlasTransform.moved) return;
+    if (!e.target.closest(".atlas-pin, .atlas-dossier, .atlas-controls-dock, .atlas-hud-top")) {
+      closeMapPanel();
+    }
+  });
+}
+
+function closeMapPanel() {
+  const panel = document.getElementById("map-side-panel");
+  if (panel) panel.classList.remove("open");
+  document.querySelectorAll(".atlas-pin").forEach((l) => l.classList.remove("active"));
+  document.querySelectorAll(".atlas-route-path").forEach((r) => r.classList.remove("active"));
+}
+
+function jumpToBestiaryFromAtlas(mobId = null) {
+  const bestiaryBtn = document.querySelector('.tab-btn[data-tab="bestiario"]');
+  openTab("bestiario", bestiaryBtn);
+  renderBestiary();
+  openTomeBook(mobId);
+}
+
+function buildCurvedRoutePath(a, b) {
+  const x1 = (a.x / 100) * 1000;
+  const y1 = (a.y / 100) * 562.5;
+  const x2 = (b.x / 100) * 1000;
+  const y2 = (b.y / 100) * 562.5;
+  const mx = (x1 + x2) / 2;
+  const my = (y1 + y2) / 2;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  // Curva cartográfica orgânica perpendicular ao trajeto
+  const cx = mx - dy * 0.14;
+  const cy = my + dx * 0.14;
+  return `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+}
+
+function openRegionDossier(loc, ctx) {
+  const panel = document.getElementById("map-side-panel");
+  if (!panel) return;
+
+  document.querySelectorAll(".atlas-pin").forEach((l) => l.classList.remove("active"));
+  document.querySelectorAll(".atlas-route-path").forEach((r) => r.classList.remove("active"));
+
+  const marker = document.getElementById(`marker-${loc.id}`);
+  if (marker) marker.classList.add("active");
+  document.querySelectorAll(`.route-${loc.id}`).forEach((r) => r.classList.add("active"));
+
+  const banner = document.getElementById("atlas-dossier-banner");
+  if (banner) {
+    banner.style.backgroundImage = `url('${loc.banner || "assets/images/sanctuary_world_map.jpg"}')`;
+  }
+  panel.style.setProperty("--dossier-color", loc.color || "#fbbf24");
+
+  const statusTag = document.getElementById("panel-status-tag");
+  if (statusTag) {
+    if (ctx.isCurrent) {
+      statusTag.className = "atlas-dossier-tag tag-here";
+      statusTag.textContent = `Você está aqui · Andar ${ctx.curFloor}`;
+    } else if (ctx.isUnlocked) {
+      statusTag.className = "atlas-dossier-tag";
+      statusTag.textContent = "Região Descoberta";
+    } else {
+      statusTag.className = "atlas-dossier-tag tag-locked";
+      statusTag.textContent = `Território Selado (Andar ${loc.minFloor}+)`;
+    }
+  }
+
+  const levelEl = document.getElementById("panel-level");
+  if (levelEl) levelEl.textContent = loc.level;
+  const titleEl = document.getElementById("panel-title");
+  if (titleEl) titleEl.textContent = loc.name;
+  const descEl = document.getElementById("panel-desc");
+  if (descEl) descEl.textContent = loc.desc;
+
+  const localMobs = LORE_DB.bestiary.filter((m) => m.biome === loc.biome);
+  const savedKills = (ctx.hero && ctx.hero.bestiary) || {};
+
+  let discoveredCount = 0;
+  let totalKills = 0;
+  localMobs.forEach((mob) => {
+    const k = getSavedKillCount(savedKills, mob) || 0;
+    if (k > 0) discoveredCount++;
+    totalKills += k;
+  });
+
+  const masteryPct = localMobs.length > 0 ? Math.round((discoveredCount / localMobs.length) * 100) : 0;
+  const masteryText = document.getElementById("atlas-mastery-text");
+  const masteryFill = document.getElementById("atlas-mastery-fill");
+  if (masteryText) {
+    masteryText.textContent = `${discoveredCount}/${localMobs.length} catalogadas · ${totalKills} abates`;
+  }
+  if (masteryFill) {
+    masteryFill.style.width = `${masteryPct}%`;
+  }
+
+  const monstersList = document.getElementById("panel-monsters");
+  if (monstersList) {
+    if (localMobs.length === 0) {
+      monstersList.innerHTML =
+        '<div style="font-size:0.82rem;color:#8b8173;font-style:italic;">Nenhum registro no bestiário.</div>';
+    } else {
+      monstersList.innerHTML = localMobs
+        .map((mob) => {
+          const kills = getSavedKillCount(savedKills, mob) || 0;
+          const isBoss = mob.category === "boss";
+          const isElite = mob.category === "elite";
+          const typeColor = isBoss ? "#f87171" : isElite ? "#fbbf24" : "#cbd5e1";
+          const typeName = isBoss ? "Chefe" : isElite ? "Elite" : "Comum";
+          return `
+            <div class="atlas-mob-card" style="--mob-color:${typeColor};" onclick="window.jumpToBestiaryFromAtlas('${mob.id}')">
+              <div>
+                <div class="atlas-mob-name">${mob.name}</div>
+                <div class="atlas-mob-stats">HP ${mob.status.hp} · ATK ${mob.status.atk} · DEF ${mob.status.def}</div>
+              </div>
+              <div class="atlas-mob-right">
+                <span class="atlas-mob-tier">${typeName}</span>
+                <span class="atlas-mob-kills">${kills > 0 ? `${kills} abates` : "Não abatido"}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+  }
+
+  panel.classList.add("open");
+}
+
+// 1. Renderiza o Atlas Cartográfico Completo de Sanctuary
 function renderMap() {
   const svgLayer = document.getElementById("map-routes");
   const landmarksLayer = document.getElementById("map-landmarks-layer");
-  const panel = document.getElementById("map-side-panel");
+  const fogLayer = document.getElementById("atlas-fog-layer");
+  if (!svgLayer || !landmarksLayer) return;
+
+  bindAtlasPanZoom();
 
   const state = loadGameState();
   const hero = state ? state.hero : null;
-  const maxLvl =
-    hero && hero.maxDungeonLevel
-      ? hero.maxDungeonLevel
-      : hero
-        ? hero.dungeonLevel
-        : 1;
+  const curFloor = hero && hero.dungeonLevel ? Number(hero.dungeonLevel) : 1;
+  const maxLvl = Math.max(
+    curFloor,
+    hero && hero.maxDungeonLevel ? Number(hero.maxDungeonLevel) : 1,
+  );
 
   svgLayer.innerHTML = "";
   landmarksLayer.innerHTML = "";
+  if (fogLayer) fogLayer.innerHTML = "";
 
-  // Draw SVG Lines first
+  // Atualiza barra superior de progresso global do Atlas
+  const unlockedCount = LORE_DB.locations.filter((l) => maxLvl >= (l.minFloor || 1)).length;
+  const savedKills = (hero && hero.bestiary) || {};
+  const catalogedMobs = LORE_DB.bestiary.filter((m) => (getSavedKillCount(savedKills, m) || 0) > 0).length;
+
+  const statRegions = document.getElementById("atlas-stat-regions");
+  if (statRegions) statRegions.textContent = `${unlockedCount}/${LORE_DB.locations.length}`;
+  const statFloor = document.getElementById("atlas-stat-floor");
+  if (statFloor) statFloor.textContent = `Andar ${maxLvl}`;
+  const statBestiary = document.getElementById("atlas-stat-bestiary");
+  if (statBestiary) statBestiary.textContent = `${catalogedMobs}/${LORE_DB.bestiary.length}`;
+
+  // 1) Desenha rotas curvas cartográficas (todas, estilizando desbloqueadas vs seladas)
+  const drawnPairs = new Set();
   LORE_DB.locations.forEach((loc) => {
-    let minLevelLoc = parseInt(loc.level.match(/\d+/)[0]) || 1;
-    if (maxLvl < minLevelLoc) return;
+    if (!loc.connects) return;
+    loc.connects.forEach((targetId) => {
+      const target = LORE_DB.locations.find((l) => l.id === targetId);
+      if (!target) return;
+      const pairKey = [loc.id, target.id].sort().join("--");
+      if (drawnPairs.has(pairKey)) return;
+      drawnPairs.add(pairKey);
 
-    if (loc.connects) {
-      loc.connects.forEach((targetId) => {
-        const target = LORE_DB.locations.find((l) => l.id === targetId);
-        if (target) {
-          let minLevelTarget = parseInt(target.level.match(/\d+/)[0]) || 1;
-          if (maxLvl < minLevelTarget) return; // Só desenha linha se ambos descobertos
-
-          // Check if line already exists to avoid drawing A->B and B->A twice
-          const lineId1 = `line-${loc.id}-${target.id}`;
-          const lineId2 = `line-${target.id}-${loc.id}`;
-
-          if (
-            !document.getElementById(lineId1) &&
-            !document.getElementById(lineId2)
-          ) {
-            const line = document.createElementNS(
-              "http://www.w3.org/2000/svg",
-              "line",
-            );
-            line.setAttribute("id", lineId1);
-            line.setAttribute(
-              "class",
-              `map-route route-${loc.id} route-${target.id}`,
-            );
-            line.setAttribute("x1", `${loc.x}%`);
-            line.setAttribute("y1", `${loc.y}%`);
-            line.setAttribute("x2", `${target.x}%`);
-            line.setAttribute("y2", `${target.y}%`);
-            svgLayer.appendChild(line);
-          }
-        }
-      });
-    }
+      const bothUnlocked = maxLvl >= (loc.minFloor || 1) && maxLvl >= (target.minFloor || 1);
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("id", `line-${loc.id}-${target.id}`);
+      path.setAttribute(
+        "class",
+        `atlas-route-path route-${loc.id} route-${target.id}${bothUnlocked ? "" : " is-locked"}`,
+      );
+      path.setAttribute("d", buildCurvedRoutePath(loc, target));
+      svgLayer.appendChild(path);
+    });
   });
 
-  // Draw Nodes
+  // 2) Desenha os 7 Medalhões + Nuvens de Névoa sobre territórios ainda inexplorados
   LORE_DB.locations.forEach((loc) => {
-    let minLevelLoc = parseInt(loc.level.match(/\d+/)[0]) || 1;
-    if (maxLvl < minLevelLoc) return; // Oculta pino se não descobriu
+    const isUnlocked = maxLvl >= (loc.minFloor || 1);
+    const isCurrent = curFloor >= (loc.minFloor || 1) && curFloor <= (loc.maxFloor || 999);
+
+    if (!isUnlocked && fogLayer) {
+      const fog = document.createElement("div");
+      fog.className = "atlas-fog-cloud";
+      fog.style.left = `${loc.x}%`;
+      fog.style.top = `${loc.y}%`;
+      fogLayer.appendChild(fog);
+    }
 
     const marker = document.createElement("div");
-    marker.className = "map-landmark pulsing";
+    marker.className = `atlas-pin${isCurrent ? " is-current" : ""}${isUnlocked ? "" : " is-locked"}`;
     marker.id = `marker-${loc.id}`;
     marker.style.left = `${loc.x}%`;
     marker.style.top = `${loc.y}%`;
+    marker.style.setProperty("--pin-color", loc.color || "#fbbf24");
+    marker.style.setProperty("--pin-glow", loc.glow || "rgba(251, 191, 36, 0.4)");
+
+    const beaconHtml = isCurrent
+      ? `<div class="atlas-pin-beacon">Você está aqui · Andar ${curFloor}</div>`
+      : "";
+
     marker.innerHTML = `
-                    <div class="landmark-icon">${loc.icon}</div>
-                    <div class="landmark-name">${loc.name}</div>
-                `;
+      ${beaconHtml}
+      <div class="atlas-pin-medallion">
+        <span class="atlas-svg-icon" style="--map-icon:url('${loc.svg || "/assets/images/icons/skull.svg"}');"></span>
+      </div>
+      <div class="atlas-pin-plate">
+        <span class="atlas-pin-name">${loc.name}</span>
+        <span class="atlas-pin-lvl">${isUnlocked ? loc.level : `Selado · Andar ${loc.minFloor}+`}</span>
+      </div>
+    `;
 
     marker.addEventListener("click", (event) => {
       event.stopPropagation();
-
-      // Cleanup active states
-      document
-        .querySelectorAll(".map-landmark")
-        .forEach((l) => l.classList.remove("active"));
-      document
-        .querySelectorAll(".map-route")
-        .forEach((r) => r.classList.remove("active"));
-
-      // Set active states
-      marker.classList.add("active");
-      document
-        .querySelectorAll(`.route-${loc.id}`)
-        .forEach((r) => r.classList.add("active"));
-
-      // Populate Panel
-      document.getElementById("panel-title").innerText = loc.name;
-      document.getElementById("panel-level").innerText =
-        `Nível de Perigo: ${loc.level}`;
-      document.getElementById("panel-desc").innerText = loc.desc;
-
-      // Populate Monsters from Bestiary
-      const monstersList = document.getElementById("panel-monsters");
-      monstersList.innerHTML = "";
-      const localMobs = LORE_DB.bestiary.filter((m) => m.biome === loc.biome);
-
-      if (localMobs.length > 0) {
-        localMobs.forEach((mob) => {
-          let typeColor =
-            mob.category === "boss"
-              ? "#ef4444"
-              : mob.category === "elite"
-                ? "#f59e0b"
-                : "#9ca3af";
-          let typeName =
-            mob.category === "boss"
-              ? "Chefe"
-              : mob.category === "elite"
-                ? "Elite"
-                : "Comum";
-          monstersList.innerHTML += `
-                                <div class="biome-monster-card">
-                                    <div>
-                                        <strong style="color: ${typeColor};">${mob.name}</strong><br>
-                                        <span style="font-size: 0.75rem; color: #6b7280;">HP: ${mob.status.hp} | ATK: ${mob.status.atk}</span>
-                                    </div>
-                                    <span style="font-size:0.7rem; background:rgba(255,255,255,0.05); padding:3px 8px; border-radius:4px;">${typeName}</span>
-                                </div>
-                            `;
-        });
-      } else {
-        monstersList.innerHTML =
-          '<div style="font-size:0.85rem; color:#6b7280; font-style:italic;">Nenhum registro no bestiário.</div>';
-      }
-
-      panel.classList.add("open");
+      openRegionDossier(loc, { hero, curFloor, maxLvl, isUnlocked, isCurrent });
     });
 
     landmarksLayer.appendChild(marker);
   });
+
+  applyAtlasTransform();
 }
 
 // 2. Renderiza o Bestiário como um Livro Real (Aba 2)
@@ -2106,173 +2477,233 @@ function renderMap() {
 // MOTOR PROCEDURAL DE LORE & AUDIO
 // ==========================================================
 function playPaperSound() {
-  try {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return;
-    const ctx = new AudioContext();
-    const bufferSize = ctx.sampleRate * 0.3;
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(800, ctx.currentTime);
-    filter.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.2);
-
-    const noiseSource = ctx.createBufferSource();
-    noiseSource.buffer = buffer;
-
-    const gainNode = ctx.createGain();
-    gainNode.gain.setValueAtTime(0, ctx.currentTime);
-    gainNode.gain.linearRampToValueAtTime(0.8, ctx.currentTime + 0.05);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
-
-    noiseSource.connect(filter);
-    filter.connect(gainNode);
-    gainNode.connect(ctx.destination);
-    noiseSource.start();
-  } catch (e) {
-    console.warn("Audio não suportado", e);
+  if (window.AudioEngine) {
+    window.AudioEngine.play("page_turn");
   }
 }
 
 function renderBestiary() {
-  const container = document.getElementById("real-book-container");
-  if (!container) return;
-
-  // Desenha a Capa no container offscreen
-  container.innerHTML = `
-                <div class="real-book" id="real-book">
-                    <div class="real-book-back-cover"></div>
-                    <div class="real-book-cover" id="book-cover-element">
-                        <div class="real-book-cover-front">
-                            <div class="cover-title">Enciclopédia<br>de<br>Sanctuary</div>
-                            <p style="color: #b8860b; font-family: 'Georgia', serif; font-style: italic; margin-top: 40px;">Clique para Abrir</p>
-                        </div>
-                        <div class="real-book-cover-back"></div>
-                    </div>
-                </div>
-            `;
-
-  const nav = document.getElementById("real-book-nav");
-  if (nav) nav.style.display = "none";
-
-  // Construir o livro 3D imediatamente com 0 páginas (apenas a capa)
-  setTimeout(() => {
-    buildThreeBook(0);
-    // Garantir que a câmera tem o aspect ratio correto mesmo se a aba não estava ativa antes
-    const canvas = document.getElementById("webgl-book-canvas");
-    if (canvas) {
-      // Atualiza proporções caso a aba Bestiário tenha acabado de abrir
-      window.dispatchEvent(new Event("resize"));
-    }
-  }, 150);
+  const saveInfo = loadGameBestiary();
+  initBestiaryTome({
+    getMobs: () => (LORE_DB && LORE_DB.bestiary) || [],
+    getKills: () => (saveInfo && saveInfo.bestiary) || {},
+    getKillCount: getSavedKillCount,
+    playPaper: playPaperSound,
+    fetchAiLore: fetchFullMobLore,
+  });
 }
 
 // 3. Renderiza Memórias perdidas e capítulos completos
+let currentMemoryChapter = "all";
+
+const MEMORY_CHAPTERS = {
+  catacumbas: {
+    name: "Catacumbas Sombrias",
+    floors: "Andares 1 – 5",
+    color: "#d4a373",
+    glow: "rgba(212, 163, 115, 0.32)",
+    banner: "assets/images/biomes/bg_catacumbas.webp",
+    dropHint: "Dropa em combates nas Catacumbas Sombrias",
+    sealName: "Selo do Ossuário",
+    sealDesc: "+5% Crítico · +10% Dano Crítico",
+    fragments: ["frag_catacumbas_1", "frag_catacumbas_2", "frag_catacumbas_3"],
+  },
+  pantano: {
+    name: "Pântano da Peste",
+    floors: "Andares 6 – 10",
+    color: "#4ade80",
+    glow: "rgba(74, 222, 128, 0.3)",
+    banner: "assets/images/biomes/bg_pantano.webp",
+    dropHint: "Dropa em combates no Pântano da Peste",
+    sealName: "Selo do Antídoto Ancestral",
+    sealDesc: "-25% Veneno/Sangramento · +10% Curas & Poções",
+    fragments: ["frag_pantano_1", "frag_pantano_2", "frag_pantano_3"],
+  },
+  magma: {
+    name: "Cavernas de Magma",
+    floors: "Andares 16 – 20",
+    color: "#fb923c",
+    glow: "rgba(251, 146, 60, 0.32)",
+    banner: "assets/images/biomes/bg_magma.webp",
+    dropHint: "Dropa em combates nas Cavernas de Magma",
+    sealName: "Selo da Bigorna Viva",
+    sealDesc: "+8% Poder de Combate · -20% desgaste de durabilidade",
+    fragments: ["frag_magma_1", "frag_magma_2", "frag_magma_3"],
+  },
+  cristal: {
+    name: "Abismo de Cristal",
+    floors: "Andares 26 – 30",
+    color: "#38bdf8",
+    glow: "rgba(56, 189, 248, 0.32)",
+    banner: "assets/images/biomes/bg_cristal.webp",
+    dropHint: "Dropa em combates no Abismo de Cristal",
+    sealName: "Selo da Lucidez Eterna",
+    sealDesc: "+12% Mana Máx. · +8% Poder das Habilidades · +3% Mana/turno",
+    fragments: ["frag_cristal_1", "frag_cristal_2", "frag_cristal_3"],
+  },
+};
+
+const RUNE_GLYPHS = [
+  "ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ",
+  "ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ",
+  "ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ",
+];
+
+function setMemoryChapter(chapterKey) {
+  currentMemoryChapter = chapterKey;
+  renderMemories();
+}
+
+function openMemoryReaderById(fragmentId) {
+  const def = getMemoryFragmentDefinition(fragmentId);
+  if (!def) return;
+  showLoreStoryReveal(def);
+}
+
 function renderMemories() {
   const saveInfo = loadGameBestiary();
   const hero = saveInfo.hero;
   const container = document.getElementById("memories-container");
   const header = document.getElementById("memories-header");
+  if (!container) return;
+
+  // Preserva foco/cursor se o usuário estiver digitando na busca
+  const wasSearching =
+    document.activeElement && document.activeElement.id === "memory-search-input";
+  const caretPos = wasSearching ? document.activeElement.selectionStart : null;
+
   container.innerHTML = "";
 
   if (!hero) {
     if (header) {
       header.innerHTML = `
-                        <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 12px 16px; color:#cbd5e1; font-size:0.95rem;">
-                            Nenhum personagem carregado. Volte ao jogo e carregue um save para abrir o tomo de memórias.
-                        </div>`;
+        <div class="mem-topbar">
+          <div class="mem-title-block">
+            <div class="mem-sigil">
+              <span class="mem-svg-icon" style="--mem-icon:url('/assets/images/icons/scroll.svg');"></span>
+            </div>
+            <div>
+              <h2>Santuário das Memórias</h2>
+              <div class="mem-title-sub">Nenhum personagem carregado. Volte ao Menu Principal e selecione um perfil.</div>
+            </div>
+          </div>
+        </div>
+      `;
     }
-    container.innerHTML =
-      '<div style="color:#9ca3af; font-style:italic;">Nenhum save carregado. Retorne ao jogo e carregue um personagem para visualizar suas memórias.</div>';
     return;
   }
 
-  const allFragments = (hero.inventory || []).filter(
-    (i) => i.type === "lore_fragment",
-  );
-  const chaptersCompleted = Object.values(hero.loreChapters || {}).filter(
-    (ch) => ch.completed,
-  ).length;
-  const recoveredFragments = new Set([
-    ...allFragments.map((i) => i.fragmentId),
-    ...Object.values(hero.loreChapters || {}).reduce(
-      (acc, ch) => acc.concat(ch.fragments || []),
-      [],
-    ),
-  ]).size;
+  const ownedFragments = (hero.inventory || [])
+    .filter((i) => i && i.type === "lore_fragment")
+    .map((i) => ({ item: i, resolvedId: resolveMemoryFragmentId(i) }));
+  const readChapters = hero.loreChapters || {};
+  const chapterKeys = Object.keys(MEMORY_CHAPTERS);
+
+  let totalFragments = 0;
+  let totalRead = 0;
+  let chaptersCompleted = 0;
+
+  chapterKeys.forEach((chKey) => {
+    const ch = MEMORY_CHAPTERS[chKey];
+    const readList = (readChapters[chKey] && readChapters[chKey].fragments) || [];
+    totalFragments += ch.fragments.length;
+    totalRead += ch.fragments.filter((id) => readList.includes(id)).length;
+    if (ch.fragments.every((id) => readList.includes(id))) chaptersCompleted++;
+  });
+
+  const eraPct = Math.round((chaptersCompleted / chapterKeys.length) * 100);
 
   if (header) {
+    const chapterTabsHtml =
+      `
+      <button type="button" class="mem-chapter-tab${currentMemoryChapter === "all" ? " active" : ""}" style="--ch-color:#fbbf24;--ch-glow:rgba(251,191,36,0.28);" onclick="window.setMemoryChapter('all')">
+        <div class="mem-chapter-tab-top">
+          <span class="mem-chapter-tab-name">Todos os Tomos</span>
+          <span class="mem-chapter-tab-prog">${totalRead}/${totalFragments}</span>
+        </div>
+        <span class="mem-chapter-tab-sub">Visão completa do arquivo</span>
+      </button>
+    ` +
+      chapterKeys
+        .map((chKey) => {
+          const ch = MEMORY_CHAPTERS[chKey];
+          const readList = (readChapters[chKey] && readChapters[chKey].fragments) || [];
+          const count = ch.fragments.filter((id) => readList.includes(id)).length;
+          const done = count >= ch.fragments.length;
+          return `
+            <button type="button" class="mem-chapter-tab${currentMemoryChapter === chKey ? " active" : ""}" style="--ch-color:${ch.color};--ch-glow:${ch.glow};--ch-bg:url('/${ch.banner}');" onclick="window.setMemoryChapter('${chKey}')">
+              <div class="mem-chapter-tab-top">
+                <span class="mem-chapter-tab-name">${ch.name}</span>
+                <span class="mem-chapter-tab-prog">${done ? "Completo" : `${count}/${ch.fragments.length}`}</span>
+              </div>
+              <span class="mem-chapter-tab-sub">${ch.floors}</span>
+            </button>
+          `;
+        })
+        .join("");
+
     header.innerHTML = `
-                    <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 12px 16px; display:flex; flex-wrap: wrap; align-items:center; justify-content:space-between; gap:12px;">
-                        <div style="color:#cbd5e1; font-size:0.95rem;">${getSaveInfoText(saveInfo)}</div>
-                        <div style="display:flex; gap:14px; align-items:center; flex-wrap: wrap; color:#cbd5e1; font-size:0.9rem;">
-                            <span>Fragmentos recuperados: <strong>${recoveredFragments}</strong></span>
-                            <span>Fragmentos no inventário: <strong>${allFragments.length}</strong></span>
-                            <span>Capítulos completos: <strong>${chaptersCompleted}</strong></span>
-                        </div>
-                        <button class="btn" style="width:auto; padding:10px 16px; min-width: 160px;" onclick="refreshMemories()">Atualizar Memórias</button>
-                    </div>
-                    <div style="margin-top: 14px; display:flex; flex-wrap: wrap; gap:10px; align-items:center; justify-content:space-between;">
-                        <div style="display:flex; flex-wrap: wrap; gap:8px; align-items:center;">
-                            <button class="btn btn-small ${currentMemoryFilter === "all" ? "active" : ""}" onclick="setMemoryFilter('all')">Todos</button>
-                            <button class="btn btn-small ${currentMemoryFilter === "available" ? "active" : ""}" onclick="setMemoryFilter('available')">Disponíveis</button>
-                            <button class="btn btn-small ${currentMemoryFilter === "read" ? "active" : ""}" onclick="setMemoryFilter('read')">Lidos</button>
-                            <button class="btn btn-small ${currentMemoryFilter === "lost" ? "active" : ""}" onclick="setMemoryFilter('lost')">Perdidos</button>
-                        </div>
-                        <input id="memory-search-input" type="search" placeholder="Buscar fragmentos..." value="${memorySearchQuery}" oninput="updateMemorySearch(event)" style="padding:10px 14px; border-radius:999px; border:1px solid rgba(148,163,184,0.35); background: rgba(15,23,42,0.9); color:#e2e8f0; min-width:220px; width:240px;" />
-                    </div>
-                    ${pendingFragmentLabel ? `<div style="margin-top: 12px; padding: 12px 16px; border: 1px solid rgba(59,130,246,0.2); border-radius: 14px; background: rgba(59,130,246,0.08); color: #c7d2fe; font-size: 0.92rem;">Fragmento direcionado: <strong>${pendingFragmentLabel}</strong>. Role até ele para encaixar a página.</div>` : ""}
-                `;
+      <div class="mem-topbar">
+        <div class="mem-title-block">
+          <div class="mem-sigil">
+            <span class="mem-svg-icon" style="--mem-icon:url('/assets/images/icons/scroll.svg');"></span>
+          </div>
+          <div>
+            <h2>Santuário das Memórias</h2>
+            <div class="mem-title-sub">Reúna páginas rasgadas nas masmorras e sele cada capítulo no altar para despertar a Era Secreta</div>
+          </div>
+        </div>
+
+        <div class="mem-topbar-right">
+          <div class="mem-stat-pill">Restauradas <strong>${totalRead}/${totalFragments}</strong></div>
+          <div class="mem-stat-pill">No Inventário <strong>${ownedFragments.length}</strong></div>
+          <div class="mem-stat-pill pill-era">Capítulos <strong>${chaptersCompleted}/${chapterKeys.length}</strong></div>
+          ${ownedFragments.length > 0 ? `<button type="button" class="mem-seal-btn" style="padding:8px 14px;font-size:0.78rem;" onclick="window.sealAllInventoryFragments()">Selar Todos (${ownedFragments.length})</button>` : ""}
+          <button type="button" class="mem-sync-btn" onclick="refreshMemories()">Sincronizar</button>
+        </div>
+      </div>
+
+      <div class="mem-era-strip">
+        <div class="mem-era-info">
+          <span class="mem-era-title">${chaptersCompleted >= 4 ? "Era Secreta Despertada na Cronologia!" : "Selos Ancestrais & Era Secreta"}</span>
+          <span class="mem-era-desc">Cada capítulo completo desperta um <strong>Selo Ancestral permanente</strong> na sua Ficha + <strong>1 Ponto de Habilidade</strong>. Complete os 4 para revelar a Era Secreta.</span>
+        </div>
+        <div class="mem-era-bar-wrap">
+          <div class="mem-era-track"><div class="mem-era-fill" style="width:${eraPct}%;"></div></div>
+        </div>
+      </div>
+
+      <div class="mem-chapters-row">${chapterTabsHtml}</div>
+
+      <div class="mem-controls-bar">
+        <div class="mem-filter-group">
+          <button type="button" class="mem-filter-btn${currentMemoryFilter === "all" ? " active" : ""}" onclick="setMemoryFilter('all')">Todos</button>
+          <button type="button" class="mem-filter-btn${currentMemoryFilter === "available" ? " active" : ""}" onclick="setMemoryFilter('available')">Prontos para Selar (${ownedFragments.length})</button>
+          <button type="button" class="mem-filter-btn${currentMemoryFilter === "read" ? " active" : ""}" onclick="setMemoryFilter('read')">Restaurados (${totalRead})</button>
+          <button type="button" class="mem-filter-btn${currentMemoryFilter === "lost" ? " active" : ""}" onclick="setMemoryFilter('lost')">Perdidos</button>
+        </div>
+        <input id="memory-search-input" class="mem-search-input" type="search" placeholder="Buscar título ou passagem..." value="${memorySearchQuery.replace(/"/g, "&quot;")}" oninput="updateMemorySearch(event)" />
+      </div>
+
+      ${pendingFragmentLabel ? `<div class="mem-era-strip" style="border-color:rgba(251,191,36,0.45);"><span class="mem-era-desc" style="color:#fde68a;">Fragmento selecionado no baú: <strong>${pendingFragmentLabel}</strong> — clique em <strong>Selar Memória no Altar</strong> abaixo.</span></div>` : ""}
+    `;
   }
 
-  const chapters = {
-    catacumbas: {
-      name: "Catacumbas Sombrias",
-      fragments: [
-        "frag_catacumbas_1",
-        "frag_catacumbas_2",
-        "frag_catacumbas_3",
-      ],
-    },
-    pantano: {
-      name: "Pântano da Peste",
-      fragments: ["frag_pantano_1", "frag_pantano_2", "frag_pantano_3"],
-    },
-    magma: {
-      name: "Cavernas de Magma",
-      fragments: ["frag_magma_1", "frag_magma_2", "frag_magma_3"],
-    },
-    cristal: {
-      name: "Abismo de Cristal",
-      fragments: ["frag_cristal_1", "frag_cristal_2", "frag_cristal_3"],
-    },
-  };
+  const visibleChapters =
+    currentMemoryChapter === "all" ? chapterKeys : [currentMemoryChapter];
 
-  const ownedFragments = hero
-    ? hero.inventory.filter((i) => i.type === "lore_fragment")
-    : [];
-  const readChapters = hero && hero.loreChapters ? hero.loreChapters : {};
+  visibleChapters.forEach((chKey) => {
+    const chapter = MEMORY_CHAPTERS[chKey];
+    if (!chapter) return;
 
-  const chapterKeys = Object.keys(chapters);
-  if (!hero) {
-    container.innerHTML =
-      '<div style="color:#9ca3af; font-style:italic;">Nenhum save carregado. Retorne ao jogo e carregue um personagem para visualizar suas memórias.</div>';
-    return;
-  }
-  chapterKeys.forEach((chKey) => {
-    const chapter = chapters[chKey];
-    const readList =
-      (readChapters[chKey] && readChapters[chKey].fragments) || [];
-    const isComplete = chapter.fragments.every((f) => readList.includes(f));
-    const progress = `${readList.length}/${chapter.fragments.length}`;
+    const readList = (readChapters[chKey] && readChapters[chKey].fragments) || [];
+    const readCount = chapter.fragments.filter((id) => readList.includes(id)).length;
+    const isComplete = readCount >= chapter.fragments.length;
 
     const filteredFragments = chapter.fragments.filter((fragmentId) => {
       const fragmentDef = getMemoryFragmentDefinition(fragmentId);
       const hasItem = ownedFragments.some(
-        (item) => item.fragmentId === fragmentId,
+        (entry) => entry.resolvedId === fragmentId || entry.item.name === fragmentDef.name,
       );
       const isRead = readList.includes(fragmentId);
 
@@ -2288,61 +2719,123 @@ function renderMemories() {
       return true;
     });
 
-    const fragmentCards = filteredFragments
-      .map((fragmentId) => {
-        const fragmentDef = getMemoryFragmentDefinition(fragmentId);
-        const hasItem = ownedFragments.some(
-          (item) => item.fragmentId === fragmentId,
-        );
-        const isRead = readList.includes(fragmentId);
-        const statusClass = isRead ? "read" : hasItem ? "novel" : "lost";
-        let descText = fragmentDef.desc;
-        if (!isRead && !hasItem) {
-          // Criptografia Rúnica (Embaralha as letras)
-          const chars =
-            "AÀÁÂÃBCÇDEÈÉÊFGHIÍJKLMNOÒÓÔÕPQRSTUÙÚÛVWXYZ1234567890!@#$%&*?";
-          descText = descText
-            .split("")
-            .map((c) =>
-              c === " " ? " " : chars[Math.floor(Math.random() * chars.length)],
-            )
-            .join("");
-          descText = `<span style="font-family: monospace; color: #475569; letter-spacing: 1px;">${descText}</span>`;
-        }
-        const rot = Math.floor(Math.random() * 16) - 8;
-        const tx = Math.floor(Math.random() * 20) - 10;
-        const ty = Math.floor(Math.random() * 20) - 10;
+    if (filteredFragments.length === 0 && currentMemoryChapter === "all") {
+      return;
+    }
 
-        return `
-                        <div class="memory-page ${statusClass}${fragmentId === pendingFragmentToHighlight ? " highlighted-memory" : ""}" style="--rot: ${rot}deg; --tx: ${tx}px; --ty: ${ty}px;">
-                            <h4>${fragmentDef.name}</h4>
-                            <p>${isRead ? fragmentDef.story || fragmentDef.desc : descText}</p>
-                            ${hasItem && !isRead ? `<div style="margin-top: 25px; text-align: center;"><button class="btn btn-small" onclick="readMemoryFragment('${fragmentId}')" style="background: rgba(45, 28, 8, 0.9); border-color: #8b6b4a; box-shadow: 0 0 15px rgba(234, 179, 8, 0.4);">Selar Memória no Altar</button></div>` : ""}
-                        </div>
-                    `;
-      })
-      .join("");
-
-    const emptyNotice =
+    const cardsHtml =
       filteredFragments.length === 0
-        ? `<div style="color:#9ca3af; font-style:italic; padding:12px 0;">Nenhum fragmento corresponde aos filtros atuais neste capítulo.</div>`
-        : "";
+        ? `<div style="grid-column:1/-1;color:#a89db0;font-style:italic;padding:18px;background:rgba(12,9,13,0.6);border-radius:8px;">Nenhum fragmento corresponde aos filtros atuais neste capítulo.</div>`
+        : filteredFragments
+            .map((fragmentId, idx) => {
+              const fragmentDef = getMemoryFragmentDefinition(fragmentId);
+              const hasItem = ownedFragments.some(
+                (entry) => entry.resolvedId === fragmentId || entry.item.name === fragmentDef.name,
+              );
+              const isRead = readList.includes(fragmentId);
+              const stateCls = isRead
+                ? "state-read"
+                : hasItem
+                  ? "state-ready"
+                  : "state-lost";
+              const hlCls =
+                fragmentId === pendingFragmentToHighlight
+                  ? " highlighted-memory"
+                  : "";
+
+              const statusChip = isRead
+                ? `<span class="mem-status-chip chip-read">Restaurada</span>`
+                : hasItem
+                  ? `<span class="mem-status-chip chip-ready">No Inventário</span>`
+                  : `<span class="mem-status-chip chip-lost">Perdida</span>`;
+
+              let bodyHtml = "";
+              let footHtml = "";
+
+              if (isRead) {
+                bodyHtml = `<p class="mem-card-excerpt">"${fragmentDef.story || fragmentDef.desc}"</p>`;
+                footHtml = `
+                  <div class="mem-card-foot">
+                    <span class="mem-card-biome-tag">${chapter.name}</span>
+                    <button type="button" class="mem-open-btn" onclick="event.stopPropagation(); window.openMemoryReaderById('${fragmentId}')">Abrir Pergaminho</button>
+                  </div>
+                `;
+              } else if (hasItem) {
+                bodyHtml = `<p class="mem-card-excerpt">${fragmentDef.desc}</p>`;
+                footHtml = `
+                  <div class="mem-card-foot" style="border-top:none;padding-top:4px;">
+                    <button type="button" class="mem-seal-btn" onclick="event.stopPropagation(); readMemoryFragment('${fragmentId}')">Selar Memória no Altar</button>
+                  </div>
+                `;
+              } else {
+                const runeLine = RUNE_GLYPHS[idx % RUNE_GLYPHS.length];
+                bodyHtml = `
+                  <div class="mem-runes-veil">
+                    <div class="mem-runes-glyphs">${runeLine}</div>
+                    <div class="mem-drop-hint">${chapter.dropHint}</div>
+                  </div>
+                `;
+                footHtml = `
+                  <div class="mem-card-foot">
+                    <span class="mem-card-biome-tag">${chapter.floors}</span>
+                    <span class="mem-card-biome-tag">Selo Intacto</span>
+                  </div>
+                `;
+              }
+
+              const cardClick = isRead
+                ? ` onclick="window.openMemoryReaderById('${fragmentId}')"`
+                : "";
+
+              return `
+                <article class="mem-scroll-card memory-page ${stateCls}${hlCls}"${cardClick}>
+                  <div>
+                    <div class="mem-card-head">
+                      <h4 class="mem-card-title">${fragmentDef.name}</h4>
+                      ${statusChip}
+                    </div>
+                  </div>
+                  ${bodyHtml}
+                  ${footHtml}
+                </article>
+              `;
+            })
+            .join("");
+
+    const chapterRewardText = isComplete
+      ? `✦ ${chapter.sealName} Ativo · ${chapter.sealDesc}`
+      : `${chapter.sealName}: ${chapter.sealDesc} · +1 PH`;
 
     container.innerHTML += `
-                    <div style="margin: 40px 0 20px;">
-                        <h2 style="font-family: 'UnifrakturCook', cursive; color: rgba(250, 204, 21, 0.6); font-size: 2.2rem; margin: 0; letter-spacing: 2px; text-align: center; text-shadow: 0 0 20px rgba(250, 204, 21, 0.1); border: none;">${chapter.name}</h2>
-                        <div style="text-align: center; color: rgba(255,255,255,0.4); margin-bottom: 30px; font-family: 'Georgia', serif; font-style: italic;">
-                            Progresso: ${progress} &nbsp;&mdash;&nbsp; 
-                            ${isComplete ? '<strong style="color:rgba(251, 191, 36, 0.8); text-shadow: 0 0 10px rgba(251,191,36,0.3);">Ritual Completo (+1 Ponto)</strong>' : "Reúna todos os fragmentos"}
-                        </div>
-                        <div class="page-grid">
-                            ${fragmentCards}
-                            ${emptyNotice}
-                        </div>
-                    </div>
-                `;
+      <section class="mem-chapter-section" style="--ch-color:${chapter.color};">
+        <div class="mem-chapter-banner">
+          <div>
+            <h3>${chapter.name}</h3>
+            <span class="mem-title-sub">${chapter.floors} · Progresso ${readCount}/${chapter.fragments.length}</span>
+          </div>
+          <span class="mem-chapter-reward${isComplete ? " is-done" : ""}">
+            ${chapterRewardText}
+          </span>
+        </div>
+        <div class="mem-scroll-grid">${cardsHtml}</div>
+      </section>
+    `;
   });
-  animateMemoryPages();
+
+  if (container.innerHTML.trim() === "") {
+    container.innerHTML =
+      '<div style="color:#c4b6cd;font-style:italic;padding:24px;text-align:center;background:rgba(12,9,13,0.68);border-radius:10px;border:1px solid rgba(201,169,98,0.22);">Nenhum fragmento encontrado com os filtros selecionados.</div>';
+  }
+
+  if (wasSearching) {
+    const newInput = document.getElementById("memory-search-input");
+    if (newInput) {
+      newInput.focus();
+      if (caretPos !== null) {
+        newInput.setSelectionRange(caretPos, caretPos);
+      }
+    }
+  }
 }
 
 function getMemoryFragmentDefinition(id) {
@@ -2461,34 +2954,10 @@ function updateMemorySearch(event) {
 }
 
 let typeWriterTimeout = null;
-let currentAudioCtx = null;
 
 function playScratch() {
-  try {
-    if (!currentAudioCtx)
-      currentAudioCtx = new (
-        window.AudioContext || window.webkitAudioContext
-      )();
-    if (currentAudioCtx.state === "suspended") currentAudioCtx.resume();
-    const osc = currentAudioCtx.createOscillator();
-    const gain = currentAudioCtx.createGain();
-    osc.type = "square";
-    osc.frequency.setValueAtTime(150, currentAudioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(
-      40,
-      currentAudioCtx.currentTime + 0.02,
-    );
-    gain.gain.setValueAtTime(0.04, currentAudioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(
-      0.001,
-      currentAudioCtx.currentTime + 0.02,
-    );
-    osc.connect(gain);
-    gain.connect(currentAudioCtx.destination);
-    osc.start();
-    osc.stop(currentAudioCtx.currentTime + 0.02);
-  } catch (e) {
-    console.error(e);
+  if (window.AudioEngine) {
+    window.AudioEngine.play("writing", { volume: 0.45 });
   }
 }
 
@@ -2496,31 +2965,54 @@ function showLoreStoryReveal(fragmentDef) {
   const overlay = document.getElementById("lore-story-overlay");
   if (!overlay) return;
 
-  const fullText = fragmentDef.story || fragmentDef.desc;
+  const fullText = fragmentDef.story || fragmentDef.desc || "";
+  const chKey = fragmentDef.id ? fragmentDef.id.split("_")[1] : "";
+  const chInfo = MEMORY_CHAPTERS[chKey];
+  const bannerUrl = chInfo ? chInfo.banner : "assets/images/memories_bg.jpg";
+  const kicker = chInfo ? `Memória Restaurada · ${chInfo.name}` : "Memória Despertada";
 
   overlay.innerHTML = `
-                <div class="lore-story-card bloody-parchment" onclick="event.stopPropagation()">
-                    <div class="lore-story-title">Memória Despertada</div>
-                    <h2>${fragmentDef.name}</h2>
-                    <p id="typewriter-text"></p>
-                    <button class="btn btn-secondary" onclick="closeLoreStoryOverlay()" style="margin-top: 15px;">Fechar Fragmento</button>
-                </div>
-            `;
+    <div class="mem-reader-card" onclick="event.stopPropagation()">
+      <div class="mem-reader-banner" style="background-image:url('${bannerUrl}');">
+        <div class="mem-reader-kicker">${kicker}</div>
+        <h2 class="mem-reader-title">${fragmentDef.name}</h2>
+      </div>
+      <div class="mem-reader-body">
+        <p id="typewriter-text" class="mem-reader-text"></p>
+        <div class="mem-reader-foot">
+          <button type="button" class="mem-open-btn" id="mem-skip-type-btn">Revelar Tudo</button>
+          <button type="button" class="mem-sync-btn" onclick="closeLoreStoryOverlay()">Fechar Pergaminho</button>
+        </div>
+      </div>
+    </div>
+  `;
   overlay.classList.add("visible");
 
   const textElement = document.getElementById("typewriter-text");
+  const skipBtn = document.getElementById("mem-skip-type-btn");
   let i = 0;
   if (typeWriterTimeout) clearTimeout(typeWriterTimeout);
 
+  if (skipBtn) {
+    skipBtn.addEventListener("click", () => {
+      if (typeWriterTimeout) clearTimeout(typeWriterTimeout);
+      if (textElement) textElement.textContent = fullText;
+      skipBtn.style.display = "none";
+    });
+  }
+
   function typeWriter() {
+    if (!textElement) return;
     if (i < fullText.length) {
-      textElement.innerHTML += fullText.charAt(i);
-      if (fullText.charAt(i) !== " " && Math.random() < 0.6) playScratch();
+      textElement.textContent += fullText.charAt(i);
+      if (fullText.charAt(i) !== " " && Math.random() < 0.35) playScratch();
       i++;
-      typeWriterTimeout = setTimeout(typeWriter, 35);
+      typeWriterTimeout = setTimeout(typeWriter, 22);
+    } else if (skipBtn) {
+      skipBtn.style.display = "none";
     }
   }
-  setTimeout(typeWriter, 400); // Aguarda a animação de popup terminar
+  typeWriterTimeout = setTimeout(typeWriter, 220);
 }
 
 function closeLoreStoryOverlay() {
@@ -2547,31 +3039,54 @@ function showLoreActivation(message) {
 function refreshMemories() {
   renderBestiary();
   renderMemories();
-  renderCompanions();
+  renderDiaryFeed();
   renderRelics();
   showLoreActivation(
-    "Memórias atualizadas e sincronizadas com o progresso do jogo.",
+    "Memórias e Diário sincronizados com o progresso do jogo.",
   );
 }
 
-function readMemoryFragment(fragmentId) {
+async function readMemoryFragment(rawFragmentId) {
   const state = loadGameState();
   if (!state || !state.hero || !state.appState) return;
   const { appState, hero } = state;
 
+  const fragmentId = resolveMemoryFragmentId(rawFragmentId);
+  if (!Array.isArray(hero.inventory)) hero.inventory = [];
   if (!hero.loreChapters) hero.loreChapters = {};
   const fragmentDef = getMemoryFragmentDefinition(fragmentId);
-  const fragmentItemIndex = hero.inventory.findIndex(
-    (i) => i.type === "lore_fragment" && i.fragmentId === fragmentId,
-  );
-  if (fragmentItemIndex === -1)
-    return alert("Esse fragmento não está no inventário ou já foi lido.");
-
-  hero.inventory.splice(fragmentItemIndex, 1);
-  const chapter = fragmentDef.id.split("_")[1];
-  if (!hero.loreChapters[chapter])
+  const chapter = fragmentDef.id.split("_")[1] || "catacumbas";
+  if (!hero.loreChapters[chapter]) {
     hero.loreChapters[chapter] = { fragments: [], completed: false };
-  if (!hero.loreChapters[chapter].fragments.includes(fragmentId)) {
+  }
+  if (!Array.isArray(hero.loreChapters[chapter].fragments)) {
+    hero.loreChapters[chapter].fragments = [];
+  }
+
+  const isMatch = (i) =>
+    i &&
+    i.type === "lore_fragment" &&
+    (resolveMemoryFragmentId(i) === fragmentId ||
+      i.fragmentId === rawFragmentId ||
+      i.id === rawFragmentId ||
+      i.name === fragmentDef.name);
+
+  const hasInInventory = hero.inventory.some(isMatch);
+  const alreadyRead = hero.loreChapters[chapter].fragments.includes(fragmentId);
+
+  if (!hasInInventory) {
+    if (alreadyRead) {
+      showLoreStoryReveal(fragmentDef);
+      return;
+    }
+    showLoreActivation("Esse fragmento não está no inventário ou já foi selado.");
+    return;
+  }
+
+  // Remove todas as cópias desse fragmento do inventário (limpa eventuais duplicatas)
+  hero.inventory = hero.inventory.filter((i) => !isMatch(i));
+
+  if (!alreadyRead) {
     hero.loreChapters[chapter].fragments.push(fragmentId);
   }
 
@@ -2582,20 +3097,33 @@ function readMemoryFragment(fragmentId) {
     cristal: 3,
   };
   const chapterState = hero.loreChapters[chapter];
+  let chapterBonusMsg = "";
   if (
     !chapterState.completed &&
+    chapterDefs[chapter] &&
     chapterState.fragments.length >= chapterDefs[chapter]
   ) {
     chapterState.completed = true;
     hero.skillPoints = (hero.skillPoints || 0) + 1;
-    alert(`Capítulo completo! +1 ponto de habilidade concedido.`);
+    const chMeta = MEMORY_CHAPTERS[chapter];
+    const sealInfo = chMeta ? `${chMeta.sealName} (${chMeta.sealDesc})` : "Selo Ancestral";
+    chapterBonusMsg = ` Capítulo completo! ✦ ${sealInfo} desperto + 1 Ponto de Habilidade!`;
   }
 
-  localStorage.setItem(GAME_SAVE_KEY, JSON.stringify(appState));
+  await persistLoreState(appState, hero);
+  if (window.AudioEngine) {
+    window.AudioEngine.play(chapterBonusMsg ? "levelup" : "memory_seal");
+  }
   pendingFragmentToHighlight = fragmentId;
-  pendingFragmentLabel = fragmentDef.name;
+  pendingFragmentLabel = "";
   renderMemories();
   renderBestiary();
+
+  const completas = Object.values(hero.loreChapters).filter((c) => c && c.completed).length;
+  if (completas >= 4) {
+    const eraSecreta = document.getElementById("era-secreta");
+    if (eraSecreta) eraSecreta.style.display = "block";
+  }
 
   const highlightNode = document.querySelector(
     ".memory-page.highlighted-memory",
@@ -2606,53 +3134,82 @@ function readMemoryFragment(fragmentId) {
     setTimeout(() => highlightNode.classList.remove("pulse-highlight"), 3800);
   }
   showLoreActivation(
-    `Página montada: <strong>${fragmentDef.name}</strong>. História ativada no tomo.`,
+    alreadyRead
+      ? `Memória já restaurada: <strong>${fragmentDef.name}</strong> (cópia duplicada removida do baú).`
+      : `Página selada no Altar: <strong>${fragmentDef.name}</strong>.${chapterBonusMsg}`,
   );
   showLoreStoryReveal(fragmentDef);
 }
 
-// 3. Renderiza Companheiros com Sistema de Afinidade
-function renderCompanions() {
-  const container = document.getElementById("companions-container");
-  container.innerHTML = "";
-  if (!LORE_DB || !LORE_DB.companions) {
-    container.innerHTML =
-      '<div style="color:#9ca3af; font-style:italic;">Nenhum companheiro disponível para exibir.</div>';
+async function sealAllInventoryFragments() {
+  const state = loadGameState();
+  if (!state || !state.hero || !state.appState) return;
+  const { appState, hero } = state;
+  if (!Array.isArray(hero.inventory)) return;
+  if (!hero.loreChapters) hero.loreChapters = {};
+
+  const chapterDefs = { catacumbas: 3, pantano: 3, magma: 3, cristal: 3 };
+  const owned = hero.inventory.filter((i) => i && i.type === "lore_fragment");
+  if (owned.length === 0) {
+    showLoreActivation("Nenhum fragmento de memória no inventário para selar.");
     return;
   }
-  LORE_DB.companions.forEach((comp) => {
-    const card = document.createElement("div");
-    card.className = "card comp-card";
-    card.innerHTML = `
-                    <h3>${comp.name}</h3>
-                    <p style="font-size: 0.85rem; color: #cbd5e1; margin-bottom: 12px; font-style: italic;">"${comp.quote}"</p>
-                    <div style="font-size: 0.8rem; margin-bottom: 10px;">Afinidade: <strong style="color: var(--mana-blue);">${comp.affinity}%</strong></div>
-                    <div class="bar-container">
-                        <div class="affinity-fill" style="width: ${comp.affinity}%;"></div>
-                    </div>
-                    
-                    <div style="background: #1a1a24; padding: 8px; font-size: 0.85rem; border: 1px solid var(--border-dark);">
-                        <strong>Sinergia:</strong> ${comp.passive}
-                    </div>
 
-                    <button class="btn" onclick="increaseAffinity('${comp.id}')">Conversar / Oferecer Item</button>
-                `;
-    container.appendChild(card);
+  let newlySealed = 0;
+  let cleanedDupes = 0;
+  let bonusPoints = 0;
+  let lastSealedDef = null;
+
+  owned.forEach((item) => {
+    const resolvedId = resolveMemoryFragmentId(item);
+    const chapter = resolvedId.split("_")[1];
+    if (!chapterDefs[chapter]) return;
+    if (!hero.loreChapters[chapter]) {
+      hero.loreChapters[chapter] = { fragments: [], completed: false };
+    }
+    if (!Array.isArray(hero.loreChapters[chapter].fragments)) {
+      hero.loreChapters[chapter].fragments = [];
+    }
+    if (hero.loreChapters[chapter].fragments.includes(resolvedId)) {
+      cleanedDupes++;
+    } else {
+      hero.loreChapters[chapter].fragments.push(resolvedId);
+      newlySealed++;
+      lastSealedDef = getMemoryFragmentDefinition(resolvedId);
+    }
+    if (
+      !hero.loreChapters[chapter].completed &&
+      hero.loreChapters[chapter].fragments.length >= chapterDefs[chapter]
+    ) {
+      hero.loreChapters[chapter].completed = true;
+      hero.skillPoints = (hero.skillPoints || 0) + 1;
+      bonusPoints++;
+    }
   });
-}
 
-// Função de interação para aumentar afinidade
-function increaseAffinity(compId) {
-  const comp = LORE_DB.companions.find((c) => c.id === compId);
-  if (comp && comp.affinity < 100) {
-    comp.affinity += 10;
-    if (comp.affinity > 100) comp.affinity = 100;
-    // Alerta ou notificação no jogo
-    console.log(`Afinidade com ${comp.name} aumentou!`);
-    renderCompanions(); // Re-renderiza para atualizar a barra
-  } else {
-    alert(`${comp.name} já tem lealdade máxima a você.`);
+  hero.inventory = hero.inventory.filter((i) => {
+    if (!i || i.type !== "lore_fragment") return true;
+    const ch = resolveMemoryFragmentId(i).split("_")[1];
+    return !chapterDefs[ch];
+  });
+
+  await persistLoreState(appState, hero);
+  pendingFragmentLabel = "";
+  renderMemories();
+  renderBestiary();
+
+  const completas = Object.values(hero.loreChapters).filter((c) => c && c.completed).length;
+  if (completas >= 4) {
+    const eraSecreta = document.getElementById("era-secreta");
+    if (eraSecreta) eraSecreta.style.display = "block";
   }
+
+  const parts = [];
+  if (newlySealed > 0) parts.push(`${newlySealed} página(s) selada(s) no Altar`);
+  if (cleanedDupes > 0) parts.push(`${cleanedDupes} duplicata(s) limpa(s)`);
+  if (bonusPoints > 0) parts.push(`+${bonusPoints} Ponto(s) de Habilidade`);
+  showLoreActivation(parts.join(" · ") || "Memórias sincronizadas!");
+  if (lastSealedDef) showLoreStoryReveal(lastSealedDef);
 }
 
 // 4. Renderiza Relíquias Falantes
@@ -2770,54 +3327,94 @@ function openTab(tabName, button) {
     .querySelectorAll(".tab-btn")
     .forEach((b) => b.classList.remove("active"));
 
-  document.getElementById(tabName).classList.add("active");
+  const target = document.getElementById(tabName);
+  if (target) target.classList.add("active");
   if (button) button.classList.add("active");
+
+  if (tabName === "diario") {
+    renderDiaryFeed();
+  } else if (tabName === "memorias") {
+    renderMemories();
+  }
 }
 
-// Inicialização
-window.onload = () => {
-  renderMap();
-  renderBestiary();
-  handlePendingFragmentFromUrl();
-  renderMemories();
-  renderCompanions();
-  renderRelics();
+// Inicialização segura para módulo ES (disparada ao final do arquivo após todos os bindings/declarações)
+let _lorePageBootstrapped = false;
+function initLorePage() {
+  if (_lorePageBootstrapped) return;
+  _lorePageBootstrapped = true;
 
-  const state = loadGameState();
-  const hero = state ? state.hero : null;
-  if (hero && hero.loreChapters) {
-    const completas = Object.values(hero.loreChapters).filter(
-      (c) => c.completed,
-    ).length;
-    if (completas >= 4) {
-      const eraSecreta = document.getElementById("era-secreta");
-      if (eraSecreta) eraSecreta.style.display = "block"; // Or flex if flex is default
+  const safeRun = (label, fn) => {
+    try {
+      fn();
+    } catch (err) {
+      console.error(`[Lore] Falha em ${label}:`, err);
+    }
+  };
 
-      if (hero.claimedUltimateLore && eraSecreta) {
-        eraSecreta.innerHTML =
-          '<div style="color: #fbbf24; font-size: 1.2rem; text-align:center; padding: 20px;">Você renasceu através do conhecimento. A Chama vive em você.</div>';
+  safeRun("renderMap", renderMap);
+  safeRun("renderBestiary", renderBestiary);
+  safeRun("handlePendingFragmentFromUrl", handlePendingFragmentFromUrl);
+  safeRun("renderMemories", renderMemories);
+  safeRun("renderDiaryFeed", renderDiaryFeed);
+  safeRun("renderRelics", renderRelics);
+
+  safeRun("eraSecreta", () => {
+    const state = loadGameState();
+    const hero = state ? state.hero : null;
+    if (hero && hero.loreChapters) {
+      const completas = Object.values(hero.loreChapters).filter(
+        (c) => c && c.completed,
+      ).length;
+      if (completas >= 4) {
+        const eraSecreta = document.getElementById("era-secreta");
+        if (eraSecreta) eraSecreta.style.display = "block";
+
+        if (hero.claimedUltimateLore && eraSecreta) {
+          eraSecreta.innerHTML =
+            '<div style="color: #fbbf24; font-size: 1.2rem; text-align:center; padding: 20px;">Você renasceu através do conhecimento. A Chama vive em você.</div>';
+        }
       }
     }
-  }
+  });
 
   if (pendingFragmentToHighlight) {
+    const targetFrag = pendingFragmentToHighlight;
     setTimeout(() => {
-      const node = document.querySelector(".memory-page.highlighted-memory");
-      if (node) {
-        node.scrollIntoView({ behavior: "smooth", block: "center" });
-        node.classList.add("pulse-highlight");
-        history.replaceState(null, "", window.location.pathname);
+      // Ao clicar em "Ler Fragmento" no inventário, já sela automaticamente no Altar!
+      const st = loadGameState();
+      const h = st ? st.hero : null;
+      const hasInBag =
+        h &&
+        Array.isArray(h.inventory) &&
+        h.inventory.some(
+          (i) =>
+            i &&
+            i.type === "lore_fragment" &&
+            (resolveMemoryFragmentId(i) === targetFrag ||
+              i.fragmentId === targetFrag ||
+              i.id === targetFrag),
+        );
+      if (hasInBag) {
+        readMemoryFragment(targetFrag);
+      } else {
+        const node = document.querySelector(".memory-page.highlighted-memory");
+        if (node) {
+          node.scrollIntoView({ behavior: "smooth", block: "center" });
+          node.classList.add("pulse-highlight");
+        }
       }
+      history.replaceState(null, "", window.location.pathname);
     }, 120);
   }
-};
+}
 
-window.claimUltimateLoreSecret = function () {
+window.claimUltimateLoreSecret = async function () {
   const state = loadGameState();
   if (!state || !state.hero) return;
   const hero = state.hero;
   if (hero.claimedUltimateLore) {
-    alert("Você já reivindicou a Dádiva dos Primeiros.");
+    showLoreActivation("Você já reivindicou a Dádiva dos Primeiros.");
     return;
   }
 
@@ -2825,7 +3422,8 @@ window.claimUltimateLoreSecret = function () {
   hero.gold = (hero.gold || 0) + 50000;
   hero.skillPoints = (hero.skillPoints || 0) + 5;
 
-  localStorage.setItem(GAME_SAVE_KEY, JSON.stringify(state.appState));
+  await persistLoreState(state.appState, hero);
+  if (window.AudioEngine) window.AudioEngine.play("achieve");
 
   showLoreStoryReveal({
     name: "A Dádiva dos Primeiros",
@@ -2848,86 +3446,569 @@ window.addEventListener("storage", (event) => {
 });
 
 // ==========================================================
-//  DIÁRIO DO AVENTUREIRO (MOTOR AUTO-NARRATIVO)
+//  DIÁRIO DE CAMPANHA DO NEPHALEM 2.0 (CÓDICE VIVO + OLLAMA)
 // ==========================================================
+let currentDiaryFilter = "all";
+let currentDiarySearch = "";
+let currentDiaryMood = "reflexao";
+let isDiaryReflecting = false;
+
+const DIARY_CATEGORY_META = {
+  milestone: { label: "Marco da Jornada", accent: "#f59e0b" },
+  marco: { label: "Marco da Jornada", accent: "#f59e0b" },
+  combat: { label: "Crônica de Batalha", accent: "#ef4444" },
+  batalha: { label: "Crônica de Batalha", accent: "#ef4444" },
+  reflexao: { label: "Reflexão", accent: "#c084fc" },
+  estrategia: { label: "Estratégia", accent: "#38bdf8" },
+  descoberta: { label: "Descoberta", accent: "#34d399" },
+  luto: { label: "Luto & Cicatriz", accent: "#fb7185" },
+  personal: { label: "Nota Pessoal", accent: "#d97706" },
+  pessoal: { label: "Nota Pessoal", accent: "#d97706" },
+};
+
+const DIARY_PATRON_NAMES = {
+  god_war: "Zarok, A Lâmina Eterna",
+  god_shield: "Aegis, A Titã de Aço",
+  god_vampire: "Lilith, A Sanguinária",
+  god_eye: "Oráculo das Sombras",
+  god_greed: "Mammon, O Avarento",
+  god_arcane: "A Tecelã do Vazio",
+};
+
+function escapeDiaryHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function getDiaryBiomeName(floor) {
+  const f = Math.max(1, Number(floor) || 1);
+  if (f <= 5) return "Catacumbas Sombrias";
+  if (f <= 10) return "Pântano da Peste";
+  if (f <= 15) return "Grande Forja Ancestral";
+  if (f <= 20) return "Cavernas de Magma";
+  if (f <= 25) return "Floresta das Sombras";
+  if (f <= 30) return "Abismo de Cristal";
+  return "Corredores do Eclipse";
+}
+
+function getDiaryTotalKills(hero) {
+  if (!hero) return 0;
+  const bestiaryTotal =
+    hero.bestiary && typeof hero.bestiary === "object"
+      ? Object.values(hero.bestiary).reduce(
+          (sum, val) => sum + (Number(val) || 0),
+          0,
+        )
+      : 0;
+  const statKills =
+    (hero.stats && (Number(hero.stats.kills) || Number(hero.stats.monstersKilled))) || 0;
+  return Math.max(bestiaryTotal, statKills);
+}
+
+function normalizeDiaryCategory(entry) {
+  if (!entry) return "personal";
+  if (entry.category && DIARY_CATEGORY_META[entry.category]) {
+    return entry.category;
+  }
+  if (entry.type === "auto") {
+    const txt = String(entry.text || "").toLowerCase();
+    if (
+      txt.includes("nível") ||
+      txt.includes("ascend") ||
+      txt.includes("andar") ||
+      txt.includes("pacto") ||
+      txt.includes("aliado")
+    ) {
+      return "milestone";
+    }
+    return "combat";
+  }
+  return "personal";
+}
+
+function matchesDiaryFilter(entry, filter) {
+  if (filter === "all") return true;
+  if (filter === "pinned") return Boolean(entry.pinned);
+  const cat = normalizeDiaryCategory(entry);
+  if (filter === "milestone") return cat === "milestone" || cat === "marco";
+  if (filter === "combat") return cat === "combat" || cat === "batalha" || cat === "luto";
+  if (filter === "personal") {
+    return (
+      entry.type === "manual" ||
+      cat === "personal" ||
+      cat === "pessoal" ||
+      cat === "reflexao" ||
+      cat === "estrategia" ||
+      cat === "descoberta"
+    );
+  }
+  return true;
+}
+
+function formatDiaryNow() {
+  const d = new Date();
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const hh = String(d.getHours()).padStart(2, "0");
+  const min = String(d.getMinutes()).padStart(2, "0");
+  return `${dd}/${mm} · ${hh}:${min}`;
+}
+
+function ensureDiaryBootstrapped(state) {
+  if (!state || !state.hero) return false;
+  const hero = state.hero;
+  let dirty = false;
+
+  if (!Array.isArray(hero.diaryEntries)) {
+    hero.diaryEntries = [];
+    dirty = true;
+  }
+
+  // Migração única do diário legado (localStorage antigo)
+  const oldDiary = localStorage.getItem("sanctuary_diary");
+  if (oldDiary && oldDiary.trim().length > 0) {
+    hero.diaryEntries.unshift({
+      id: "legacy_" + Date.now(),
+      title: "Folha Solta do Passado",
+      text: oldDiary.trim(),
+      category: "personal",
+      type: "manual",
+      date: "Relato do Passado",
+      floor: 1,
+      level: 1,
+      pinned: false,
+      source: "manual",
+    });
+    localStorage.removeItem("sanctuary_diary");
+    dirty = true;
+  }
+
+  // Limpeza automática de entradas presas no bug antigo de "Desenhando pensamentos..."
+  hero.diaryEntries.forEach((entry) => {
+    if (
+      entry &&
+      typeof entry.text === "string" &&
+      entry.text.includes("Desenhando pensamentos em sangue e tinta")
+    ) {
+      entry.text =
+        "Os selos do combate secaram em cinza e sangue sobre o pergaminho. Mesmo que as palavras daquela hora tenham se perdido na fumaça, a cicatriz permanece gravada em minha jornada.";
+      entry.title = entry.title || "Crônica Recuperada do Combate";
+      entry.category = entry.category || "combat";
+      dirty = true;
+    }
+  });
+
+  // Auto-bootstrap do Prólogo + Marco Retroativo para saves que ainda tinham 0 entradas
+  if (hero.diaryEntries.length === 0) {
+    const heroName = hero.name || "Nephalem";
+    const heroClass = hero.class || "Exilado";
+    const heroRace = hero.race || "Humano";
+    const floor = Math.max(1, Number(hero.dungeonLevel) || 1);
+    const level = Math.max(1, Number(hero.level) || 1);
+    const totalKills = getDiaryTotalKills(hero);
+    const biome = getDiaryBiomeName(floor);
+    const nowStr = formatDiaryNow();
+
+    hero.diaryEntries.push({
+      id: "prologue_" + Date.now().toString(36),
+      title: "Capítulo I — O Despertar nas Cinzas",
+      text: `Eu, ${heroName}, ${heroRace} de linhagem ${heroClass}, abro este códice antes de cruzar os portões das Catacumbas Sombrias. O Eclipse engoliu o sol e os ecos da Primeira Chama já quase não alcançam a superfície. Se eu tombar nas profundezas do Santuário, que estas páginas sobrevivam como prova de que enfrentei a escuridão de olhos abertos.`,
+      category: "milestone",
+      type: "auto",
+      date: "Prólogo",
+      floor: 1,
+      level: 1,
+      pinned: true,
+      source: "chronicle",
+    });
+
+    if (level > 1 || floor > 1 || totalKills > 0) {
+      const alliesCount = Array.isArray(hero.companions) ? hero.companions.length : 0;
+      const patronName = hero.pantheonPatron ? DIARY_PATRON_NAMES[hero.pantheonPatron] : null;
+      const alliesClause =
+        alliesCount > 0
+          ? ` Na Guilda dos Renegados, ${alliesCount} aliado(s) já respondem ao meu estandarte.`
+          : "";
+      const patronClause = patronName
+        ? ` No Panteão, meu juramento permanece selado sob o olhar de ${patronName}.`
+        : "";
+
+      hero.diaryEntries.push({
+        id: "retro_" + (Date.now() + 1).toString(36),
+        title: `Estado da Campanha — ${biome}`,
+        text: `Retomo a pena no Andar ${floor} (${biome}), agora no Nível ${level}, após ${totalKills} abates registrados no Bestiário.${alliesClause}${patronClause} Cada passo adiante exige aço mais firme e mente mais fria.`,
+        category: "milestone",
+        type: "auto",
+        date: nowStr,
+        floor,
+        level,
+        pinned: false,
+        source: "chronicle",
+      });
+    }
+    dirty = true;
+  }
+
+  if (dirty) {
+    persistLoreState(state.appState, state.hero);
+  }
+  return dirty;
+}
+
+function renderDiaryHeroProfile(hero) {
+  const profileEl = document.getElementById("diary-hero-profile");
+  if (!profileEl) return;
+
+  if (!hero) {
+    profileEl.innerHTML = `
+      <div class="diary-empty-state" style="padding:20px 12px;">
+        Nenhum aventureiro ativo encontrado no save.
+      </div>`;
+    return;
+  }
+
+  const floor = Math.max(1, Number(hero.dungeonLevel) || 1);
+  const level = Math.max(1, Number(hero.level) || 1);
+  const totalKills = getDiaryTotalKills(hero);
+  const biome = getDiaryBiomeName(floor);
+  const activeTitle =
+    hero.equippedTitle || hero.activeTitle || hero.title || "Portador das Cinzas";
+  const patronName = hero.pantheonPatron ? DIARY_PATRON_NAMES[hero.pantheonPatron] : null;
+  const subMeta = [hero.race || "Nephalem", hero.class || "Exilado", biome]
+    .filter(Boolean)
+    .join(" · ");
+
+  profileEl.innerHTML = `
+    <div class="diary-hero-head">
+      <div class="diary-hero-crest">
+        <span class="diary-svg-icon" style="--d-icon:url('/assets/images/icons/scroll.svg');"></span>
+      </div>
+      <div>
+        <h3 class="diary-hero-name">${escapeDiaryHtml(hero.name || "Herói Sem Nome")}</h3>
+        <div class="diary-hero-meta">${escapeDiaryHtml(subMeta)}</div>
+        <span class="diary-hero-title-tag">${escapeDiaryHtml(activeTitle)}</span>
+      </div>
+    </div>
+    <div class="diary-stats-grid">
+      <div class="diary-stat-box">
+        <strong>${level}</strong>
+        <span>Nível</span>
+      </div>
+      <div class="diary-stat-box">
+        <strong>${floor}</strong>
+        <span>Andar</span>
+      </div>
+      <div class="diary-stat-box">
+        <strong>${totalKills}</strong>
+        <span>Abates</span>
+      </div>
+    </div>
+    ${
+      patronName
+        ? `<div class="diary-hero-meta" style="margin-top:10px;text-align:center;color:#d8b4fe;">Patrono: <strong style="color:#f3e8ff;">${escapeDiaryHtml(patronName)}</strong></div>`
+        : ""
+    }
+  `;
+}
+
+function updateDiaryFilterUI(entries) {
+  const counts = {
+    all: entries.length,
+    milestone: entries.filter((e) => matchesDiaryFilter(e, "milestone")).length,
+    combat: entries.filter((e) => matchesDiaryFilter(e, "combat")).length,
+    personal: entries.filter((e) => matchesDiaryFilter(e, "personal")).length,
+    pinned: entries.filter((e) => matchesDiaryFilter(e, "pinned")).length,
+  };
+
+  document.querySelectorAll("#diary-filter-tabs .diary-filter-btn").forEach((btn) => {
+    const f = btn.dataset.filter;
+    btn.classList.toggle("active", f === currentDiaryFilter);
+    const baseLabel = btn.dataset.label || btn.textContent;
+    if (f && typeof counts[f] === "number") {
+      btn.textContent = `${baseLabel} (${counts[f]})`;
+    }
+  });
+
+  document.querySelectorAll("#diary-mood-pills .diary-mood-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.mood === currentDiaryMood);
+  });
+}
+
 function renderDiaryFeed() {
   const feed = document.getElementById("diary-feed");
   if (!feed) return;
 
   const state = loadGameState();
   const hero = state ? state.hero : null;
+  renderDiaryHeroProfile(hero);
+
   if (!hero) {
-    feed.innerHTML =
-      '<div style="color:#9ca3af; font-style:italic; text-align:center;">Nenhum personagem carregado. O diário está vazio.</div>';
+    feed.innerHTML = `
+      <div class="diary-empty-state">
+        Nenhum personagem carregado. Inicie ou carregue sua jornada no Santuário para abrir este códice.
+      </div>`;
     return;
   }
 
-  // Migração do diário antigo (se existir)
-  const oldDiary = localStorage.getItem("sanctuary_diary");
-  if (oldDiary && oldDiary.trim().length > 0) {
-    if (!hero.diaryEntries) hero.diaryEntries = [];
-    hero.diaryEntries.unshift({
-      id: "legacy_" + Date.now(),
-      text: oldDiary,
-      type: "manual",
-      date: "Relato do Passado",
+  ensureDiaryBootstrapped(state);
+  const allEntries = Array.isArray(hero.diaryEntries) ? hero.diaryEntries : [];
+  updateDiaryFilterUI(allEntries);
+
+  const q = currentDiarySearch.trim().toLowerCase();
+  const filtered = allEntries
+    .map((entry, idx) => ({ entry, idx }))
+    .filter(({ entry }) => {
+      if (!matchesDiaryFilter(entry, currentDiaryFilter)) return false;
+      if (!q) return true;
+      const catMeta = DIARY_CATEGORY_META[normalizeDiaryCategory(entry)] || DIARY_CATEGORY_META.personal;
+      const hay = `${entry.title || ""} ${entry.text || ""} ${entry.date || ""} ${catMeta.label}`.toLowerCase();
+      return hay.includes(q);
     });
-    localStorage.removeItem("sanctuary_diary");
-    localStorage.setItem(GAME_SAVE_KEY, JSON.stringify(state.appState));
-  }
 
-  const entries = hero.diaryEntries || [];
-  if (entries.length === 0) {
-    feed.innerHTML =
-      '<div style="color:#9ca3af; font-style:italic; text-align:center; padding: 40px 0;">As páginas estão em branco. Suas ações e anotações preencherão este tomo.</div>';
+  // Pinned first, then newest to oldest
+  filtered.sort((a, b) => {
+    const pinDiff = (b.entry.pinned ? 1 : 0) - (a.entry.pinned ? 1 : 0);
+    if (pinDiff !== 0) return pinDiff;
+    return b.idx - a.idx;
+  });
+
+  if (filtered.length === 0) {
+    feed.innerHTML = `
+      <div class="diary-empty-state">
+        Nenhuma crônica encontrada para este filtro. Ajuste a busca ou sele uma nova anotação na escrivaninha.
+      </div>`;
     return;
   }
 
-  feed.innerHTML = "";
-  // Render from newest to oldest
-  const reversedEntries = [...entries].reverse();
-  reversedEntries.forEach((entry) => {
-    const isAuto = entry.type === "auto";
-    // Small random rotation between -1deg and 1.5deg for handwriting realism
-    const randomRot = (Math.random() * 2.5 - 1).toFixed(2);
-    const aiBadge = isAuto
-      ? '<span class="diary-entry-ai-tag">Memória induzida pelas trevas...</span>'
-      : "";
+  feed.innerHTML = filtered
+    .map(({ entry }) => {
+      const catKey = normalizeDiaryCategory(entry);
+      const meta = DIARY_CATEGORY_META[catKey] || DIARY_CATEGORY_META.personal;
+      const isPinned = Boolean(entry.pinned);
+      const canDelete = entry.type === "manual" || entry.deletable === true;
+      const entryIdSafe = escapeDiaryHtml(entry.id || "");
+      const titleText =
+        entry.title && entry.title.trim().length > 0 ? entry.title.trim() : meta.label;
+      const metaPieces = [entry.date || "Sem data"];
+      if (entry.floor) metaPieces.push(`Andar ${entry.floor}`);
+      if (entry.level) metaPieces.push(`Nv. ${entry.level}`);
+      const sourceBadge =
+        entry.source === "ollama"
+          ? `<span class="diary-cat-pill" style="--entry-accent:#c084fc;">Ollama</span>`
+          : "";
 
-    feed.innerHTML += `
-                    <div class="diary-entry-item" style="transform: rotate(${randomRot}deg);">
-                        <div class="diary-entry-date">🩸 [${entry.date}]</div>
-                        ${aiBadge}
-                        <p>${entry.text}</p>
-                    </div>
-                `;
-  });
+      // Strip legacy inline HTML tags from old auto-entries safely while rendering clean prose
+      const cleanBody = String(entry.text || "")
+        .replace(/<[^>]+>/g, "")
+        .trim();
+
+      return `
+        <article class="diary-entry-card${isPinned ? " is-pinned" : ""}" style="--entry-accent:${meta.accent};">
+          <div class="diary-entry-top">
+            <div class="diary-entry-title-wrap">
+              <div class="diary-entry-badges">
+                <span class="diary-cat-pill">${escapeDiaryHtml(meta.label)}</span>
+                ${sourceBadge}
+                <span class="diary-entry-date-meta">${escapeDiaryHtml(metaPieces.join(" · "))}</span>
+              </div>
+              <h4 class="diary-entry-title">${escapeDiaryHtml(titleText)}</h4>
+            </div>
+            <div class="diary-entry-tools">
+              <button
+                type="button"
+                class="diary-tool-btn${isPinned ? " is-active" : ""}"
+                onclick="toggleDiaryPin('${entryIdSafe}')"
+                title="${isPinned ? "Desafixar crônica" : "Fixar nos favoritos"}"
+              >${isPinned ? "★ Fixada" : "☆ Fixar"}</button>
+              ${
+                canDelete
+                  ? `<button
+                      type="button"
+                      class="diary-tool-btn btn-del"
+                      onclick="deleteDiaryEntry('${entryIdSafe}')"
+                      title="Apagar anotação"
+                    >✕</button>`
+                  : ""
+              }
+            </div>
+          </div>
+          <p class="diary-entry-body">${escapeDiaryHtml(cleanBody)}</p>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function setDiaryMood(mood) {
+  if (DIARY_CATEGORY_META[mood]) {
+    currentDiaryMood = mood;
+    document.querySelectorAll("#diary-mood-pills .diary-mood-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.mood === currentDiaryMood);
+    });
+  }
+}
+
+function setDiaryFilter(filter) {
+  currentDiaryFilter = filter || "all";
+  renderDiaryFeed();
+}
+
+function setDiarySearch(query) {
+  currentDiarySearch = String(query || "");
+  renderDiaryFeed();
+}
+
+function toggleDiaryPin(entryId) {
+  const state = loadGameState();
+  if (!state || !state.hero || !Array.isArray(state.hero.diaryEntries)) return;
+  const entry = state.hero.diaryEntries.find((e) => e.id === entryId);
+  if (!entry) return;
+  entry.pinned = !entry.pinned;
+  persistLoreState(state.appState, state.hero);
+  renderDiaryFeed();
+}
+
+function deleteDiaryEntry(entryId) {
+  const state = loadGameState();
+  if (!state || !state.hero || !Array.isArray(state.hero.diaryEntries)) return;
+  const idx = state.hero.diaryEntries.findIndex((e) => e.id === entryId);
+  if (idx === -1) return;
+  const target = state.hero.diaryEntries[idx];
+  if (target.type !== "manual" && target.deletable !== true) return;
+  state.hero.diaryEntries.splice(idx, 1);
+  persistLoreState(state.appState, state.hero);
+  renderDiaryFeed();
+  if (window.AudioEngine) window.AudioEngine.play("paper_tear");
+  showLoreActivation("Anotação removida do Diário de Campanha.");
 }
 
 window.addManualDiaryEntry = function () {
-  const input = document.getElementById("adventure-diary-input");
-  const text = input ? input.value.trim() : "";
-  if (!text) return;
+  const titleInput = document.getElementById("diary-title-input");
+  const bodyInput = document.getElementById("adventure-diary-input");
+  const text = bodyInput ? bodyInput.value.trim() : "";
+  if (!text) {
+    showLoreActivation("Escreva seu relato antes de selar a página.");
+    return;
+  }
 
   const state = loadGameState();
   if (!state || !state.hero) {
-    alert("Nenhum personagem ativo carregado!");
+    showLoreActivation("Nenhum personagem ativo carregado no save.");
     return;
   }
 
   const hero = state.hero;
-  if (!hero.diaryEntries) hero.diaryEntries = [];
+  if (!Array.isArray(hero.diaryEntries)) hero.diaryEntries = [];
 
-  const id = Date.now().toString(36) + Math.random().toString(36).substr(2);
-  const dateObj = new Date();
-  const dateString = `${dateObj.getDate().toString().padStart(2, "0")}/${(dateObj.getMonth() + 1).toString().padStart(2, "0")} - ${dateObj.getHours().toString().padStart(2, "0")}:${dateObj.getMinutes().toString().padStart(2, "0")}`;
+  const meta = DIARY_CATEGORY_META[currentDiaryMood] || DIARY_CATEGORY_META.personal;
+  const customTitle = titleInput ? titleInput.value.trim() : "";
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
-  hero.diaryEntries.push({ id, text, type: "manual", date: dateString });
-  localStorage.setItem(GAME_SAVE_KEY, JSON.stringify(state.appState));
+  hero.diaryEntries.push({
+    id,
+    title: customTitle || `${meta.label} — ${getDiaryBiomeName(hero.dungeonLevel)}`,
+    text,
+    category: currentDiaryMood,
+    type: "manual",
+    date: formatDiaryNow(),
+    floor: Math.max(1, Number(hero.dungeonLevel) || 1),
+    level: Math.max(1, Number(hero.level) || 1),
+    pinned: false,
+    source: "manual",
+    deletable: true,
+  });
 
-  input.value = "";
+  persistLoreState(state.appState, hero);
+
+  if (titleInput) titleInput.value = "";
+  if (bodyInput) bodyInput.value = "";
+  if (currentDiaryFilter !== "all" && currentDiaryFilter !== "personal") {
+    currentDiaryFilter = "all";
+  }
   renderDiaryFeed();
+  if (window.AudioEngine) window.AudioEngine.play("writing");
+  showLoreActivation("Crônica selada no Diário de Campanha.");
 };
+
+async function generateOllamaReflection() {
+  if (isDiaryReflecting) return;
+  const state = loadGameState();
+  if (!state || !state.hero) {
+    showLoreActivation("Nenhum personagem ativo encontrado para gerar reflexão.");
+    return;
+  }
+
+  const btn = document.getElementById("diary-btn-reflect");
+  const originalLabel = btn ? btn.textContent : "";
+  isDiaryReflecting = true;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Consultando o Escriba (Ollama)...";
+  }
+
+  try {
+    const hero = state.hero;
+    const floor = Math.max(1, Number(hero.dungeonLevel) || 1);
+    const biome = getDiaryBiomeName(floor);
+    const totalKills = getDiaryTotalKills(hero);
+    const companionsCount = Array.isArray(hero.companions) ? hero.companions.length : 0;
+    const patronName = hero.pantheonPatron ? DIARY_PATRON_NAMES[hero.pantheonPatron] : "";
+
+    const res = await fetchDynamicDiaryEntry({
+      eventType: "journey_reflection",
+      heroName: hero.name || "Nephalem",
+      heroClass: hero.class || "Exilado",
+      level: hero.level || 1,
+      dungeonLevel: floor,
+      totalKills,
+      companionsCount,
+      patronName,
+    });
+
+    const text = typeof res === "string" ? res : res && res.text ? res.text : "";
+    const source = res && res.source ? res.source : "offline";
+
+    if (text) {
+      if (!Array.isArray(hero.diaryEntries)) hero.diaryEntries = [];
+      hero.diaryEntries.push({
+        id: "refl_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        title: `Reflexão à Luz de Velas — ${biome}`,
+        text,
+        category: currentDiaryMood || "reflexao",
+        type: "auto",
+        date: formatDiaryNow(),
+        floor,
+        level: Math.max(1, Number(hero.level) || 1),
+        pinned: false,
+        source,
+        deletable: true,
+      });
+
+      await persistLoreState(state.appState, hero);
+      if (currentDiaryFilter !== "all") currentDiaryFilter = "all";
+      renderDiaryFeed();
+      if (window.AudioEngine) window.AudioEngine.play("memory_seal");
+      showLoreActivation(
+        source === "ollama"
+          ? "Reflexão escrita pelo Ollama e selada no Diário."
+          : "Ollama offline — crônica escrita pelo Escriba do Santuário.",
+      );
+    }
+  } catch (err) {
+    console.warn("[Sanctuary] Erro ao gerar reflexão do Diário:", err);
+    showLoreActivation("Não foi possível consultar o Escriba agora.");
+  } finally {
+    isDiaryReflecting = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = originalLabel || "Escrever Reflexão (Ollama)";
+    }
+  }
+}
 
 // ==========================================================
 //  FOG OF WAR DINÂMICO
@@ -2947,43 +4028,28 @@ if (mapViewport && fogOfWar) {
 }
 
 // ==========================================================
-// SISTEMA DE ENCICLOPÉDIA DE MONSTROS (LIVRO 3D)
+// SISTEMA DE ENCICLOPÉDIA DE MONSTROS (TOMO 3D GPU 60 FPS)
 // ==========================================================
-let currentBookPage = 0;
-let totalBookPages = 0;
+function openRealBook(mobId = null) {
+  renderBestiary();
+  openTomeBook(mobId);
+}
 
-window.openRealBook = async function () {
-  const bookContainer = document.getElementById("offscreen-book-render");
-  if (bookContainer) bookContainer.classList.add("open");
+function closeRealBook() {
+  closeTomeBook();
+}
 
-  const nav = document.getElementById("real-book-nav");
-  if (nav) nav.style.display = "flex";
+function turnRealPage(direction) {
+  turnTomePage(direction);
+}
 
-  if (typeof playScratch === "function") playScratch();
+function jumpToBookPage(target) {
+  goToTomeSpread(target);
+}
 
-  // Constrói e abre o WebGL
-  buildBookInterior();
-  await buildThreeBook(totalBookPages);
-  openThreeBook();
-  if (typeof updatePageTexture === "function") {
-    updatePageTexture(0, "book-page-0");
-  }
-};
-
-window.closeRealBook = function () {
-  const bookContainer = document.getElementById("offscreen-book-render");
-  if (bookContainer) bookContainer.classList.remove("open");
-
-  const nav = document.getElementById("real-book-nav");
-  if (nav) nav.style.display = "none";
-
-  currentBookPage = 0;
-  closeThreeBook();
-
-  if (typeof loadedMobs !== "undefined") loadedMobs.clear();
-
-  if (typeof playScratch === "function") playScratch();
-};
+function handleBookClick() {
+  // Interações agora são nativas no DOM 3D
+}
 
 function buildBookInterior() {
   const book = document.getElementById("real-book");
@@ -3209,114 +4275,7 @@ async function checkAndLoadDynamicLore(pageIndex) {
   }
 }
 
-let isTurningPage = false;
-function turnRealPage(direction) {
-  if (isTurningPage && !isJumpingPage) return;
-
-  if (direction === 1 && currentBookPage <= totalBookPages) {
-    if (!isJumpingPage) isTurningPage = true;
-    playPaperSound();
-    const targetPageId = currentBookPage;
-
-    const page = document.getElementById(`book-page-${targetPageId}`);
-    if (page) page.classList.add("turned");
-
-    turnThreePage(targetPageId, direction);
-
-    currentBookPage++;
-    if (!isJumpingPage) {
-      setTimeout(() => {
-        checkAndLoadDynamicLore(currentBookPage);
-        isTurningPage = false;
-      }, 800);
-    }
-  } else if (direction === -1 && currentBookPage > 0) {
-    if (!isJumpingPage) isTurningPage = true;
-    playPaperSound();
-    const targetPageId = currentBookPage - 1;
-
-    const page = document.getElementById(`book-page-${targetPageId}`);
-    if (page) page.classList.remove("turned");
-
-    turnThreePage(targetPageId, direction);
-
-    currentBookPage--;
-    if (!isJumpingPage) {
-      setTimeout(() => {
-        checkAndLoadDynamicLore(currentBookPage);
-        isTurningPage = false;
-      }, 800);
-    }
-  }
-}
-
-window.handleBookClick = function (pageIndex, isBack, uv) {
-  const side = isBack ? ".page-back" : ".page-front";
-  const pageEl = document.querySelector(`#book-page-${pageIndex} ${side}`);
-  if (!pageEl) return;
-
-  // UV maps to 680x800 texture (Y is inverted in WebGL)
-  const clickX = uv.x * 680;
-  const clickY = (1 - uv.y) * 800;
-
-  // Helper to get absolute offset relative to the page side container
-  function getOffset(elem, parent) {
-    let top = 0,
-      left = 0;
-    while (elem && elem !== parent && elem !== document.body) {
-      top += elem.offsetTop;
-      left += elem.offsetLeft;
-      elem = elem.offsetParent;
-    }
-    return { top, left };
-  }
-
-  // Find all clickable elements
-  const clickables = pageEl.querySelectorAll("li[onclick], button, .clickable");
-
-  for (let el of clickables) {
-    const offset = getOffset(el, pageEl);
-    const top = offset.top;
-    const bottom = top + el.offsetHeight;
-    const left = offset.left;
-    const right = left + el.offsetWidth;
-
-    // Add 10px padding tolerance for easier clicking
-    if (
-      clickY >= top - 10 &&
-      clickY <= bottom + 10 &&
-      clickX >= left - 10 &&
-      clickX <= right + 10
-    ) {
-      el.click();
-      break; // Stop after first click
-    }
-  }
-};
-
-let isJumpingPage = false;
-function jumpToBookPage(target) {
-  if (target === currentBookPage || isJumpingPage) return;
-
-  isJumpingPage = true;
-  const diff = Math.abs(target - currentBookPage);
-  const direction = target > currentBookPage ? 1 : -1;
-  let delay = 0;
-
-  // override turn lock specifically for programmatic multi-jump
-  for (let i = 0; i < diff; i++) {
-    setTimeout(() => {
-      turnRealPage(direction);
-    }, delay);
-    delay += 120; // Slightly faster jumps for better feel
-  }
-
-  setTimeout(() => {
-    isJumpingPage = false;
-    isTurningPage = false;
-    checkAndLoadDynamicLore(currentBookPage);
-  }, delay + 800);
-}
+// Legacy threeBook page turn replaced by bestiaryTome.js
 // --- MASTERPIECE TIMELINE FEATURES ---
 function setupConstellationFeatures() {
   const map = document.querySelector(".constellation-map");
@@ -3381,6 +4340,10 @@ if (typeof addManualDiaryEntry === "function")
 if (typeof claimUltimateLoreSecret === "function")
   window.claimUltimateLoreSecret = claimUltimateLoreSecret;
 if (typeof closeMapPanel === "function") window.closeMapPanel = closeMapPanel;
+window.atlasZoomBy = atlasZoomBy;
+window.atlasResetView = atlasResetView;
+window.toggleCartographerVision = toggleCartographerVision;
+window.jumpToBestiaryFromAtlas = jumpToBestiaryFromAtlas;
 if (typeof openTab === "function") window.openTab = openTab;
 
 // Substitui o openTab do global.js temporariamente para despachar resize
@@ -3424,15 +4387,19 @@ if (typeof handlePendingFragmentFromUrl === "function")
 if (typeof renderMap === "function") window.renderMap = renderMap;
 if (typeof setMemoryFilter === "function")
   window.setMemoryFilter = setMemoryFilter;
-if (typeof increaseAffinity === "function")
-  window.increaseAffinity = increaseAffinity;
+window.setMemoryChapter = setMemoryChapter;
+window.openMemoryReaderById = openMemoryReaderById;
 if (typeof closeMapPanel === "function") window.closeMapPanel = closeMapPanel;
+window.atlasZoomBy = atlasZoomBy;
+window.atlasResetView = atlasResetView;
+window.toggleCartographerVision = toggleCartographerVision;
+window.jumpToBestiaryFromAtlas = jumpToBestiaryFromAtlas;
 if (typeof readMemoryFragment === "function")
   window.readMemoryFragment = readMemoryFragment;
+if (typeof sealAllInventoryFragments === "function")
+  window.sealAllInventoryFragments = sealAllInventoryFragments;
 if (typeof refreshMemories === "function")
   window.refreshMemories = refreshMemories;
-if (typeof renderCompanions === "function")
-  window.renderCompanions = renderCompanions;
 if (typeof updateMemorySearch === "function")
   window.updateMemorySearch = updateMemorySearch;
 if (typeof closeLoreStoryOverlay === "function")
@@ -3449,6 +4416,12 @@ if (typeof getQueryParameter === "function")
   window.getQueryParameter = getQueryParameter;
 if (typeof renderDiaryFeed === "function")
   window.renderDiaryFeed = renderDiaryFeed;
+window.setDiaryMood = setDiaryMood;
+window.setDiaryFilter = setDiaryFilter;
+window.setDiarySearch = setDiarySearch;
+window.toggleDiaryPin = toggleDiaryPin;
+window.deleteDiaryEntry = deleteDiaryEntry;
+window.generateOllamaReflection = generateOllamaReflection;
 if (typeof renderMemories === "function")
   window.renderMemories = renderMemories;
 if (typeof showLoreActivation === "function")
@@ -3484,4 +4457,21 @@ window.addEventListener("keydown", async (e) => {
       console.warn("Erro ao mudar tela cheia:", err);
     }
   }
-})
+});
+
+// Dispara inicialização apenas após TODAS as variáveis let/const e bindings window.* existirem
+const startLoreAndAudio = () => {
+  initLorePage();
+  if (window.AudioEngine && typeof window.AudioEngine.mountHudControl === "function") {
+    window.AudioEngine.mountHudControl("#hud-audio-slot");
+  }
+  if (window.MusicManager && typeof window.MusicManager.syncContext === "function") {
+    window.MusicManager.syncContext({ page: "lore" });
+  }
+};
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", startLoreAndAudio, { once: true });
+} else {
+  startLoreAndAudio();
+}

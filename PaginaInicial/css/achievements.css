@@ -1,0 +1,569 @@
+/* ==========================================================================
+   SALÃO DAS LENDAS — CONQUISTAS DO NEPHALEM (AAA DARK-FANTASY TELA CHEIA)
+   ========================================================================== */
+
+.panel.achievements-hub-panel {
+  position: relative;
+  overflow: hidden;
+  min-height: calc(100vh - 82px);
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  background-color: #080608;
+  background-image:
+    radial-gradient(circle at 50% 24%, rgba(251, 191, 36, 0.14) 0%, transparent 52%),
+    radial-gradient(circle at 18% 82%, rgba(185, 28, 28, 0.12) 0%, transparent 48%),
+    linear-gradient(180deg, rgba(8, 6, 8, 0.56) 0%, rgba(9, 7, 10, 0.34) 48%, rgba(6, 5, 8, 0.72) 100%),
+    url('/assets/images/achievements_bg.jpg');
+  background-size: cover;
+  background-position: center 38%;
+  background-repeat: no-repeat;
+  padding: 20px 24px 28px;
+}
+
+/* ---------- TOPBAR ---------- */
+.ach-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(251, 191, 36, 0.24);
+}
+
+.ach-title-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ach-sigil {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 35% 30%, rgba(251, 191, 36, 0.28), rgba(14, 10, 8, 0.92));
+  border: 1px solid rgba(251, 191, 36, 0.52);
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fde68a;
+  flex-shrink: 0;
+}
+
+.ach-svg-icon {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  background-color: currentColor;
+  -webkit-mask-image: var(--ach-icon);
+  mask-image: var(--ach-icon);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.ach-title-block h2 {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 1.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fef3c7;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92), 0 0 24px rgba(245, 158, 11, 0.32);
+}
+
+.ach-title-sub {
+  font-size: 0.78rem;
+  color: #c9bfae;
+  margin-top: 2px;
+}
+
+.ach-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ach-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(12, 9, 10, 0.74);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(201, 169, 98, 0.3);
+  font-family: 'Cinzel', serif;
+  font-size: 0.74rem;
+  color: #ebe2d2;
+}
+
+.ach-pill strong {
+  color: #fbbf24;
+}
+
+.ach-pill.pill-claimable {
+  border-color: rgba(251, 191, 36, 0.78);
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.78), rgba(20, 12, 8, 0.85));
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.3);
+  cursor: pointer;
+}
+
+.ach-pill.pill-title {
+  border-color: rgba(220, 38, 38, 0.48);
+  background: linear-gradient(135deg, rgba(69, 10, 10, 0.74), rgba(14, 9, 10, 0.84));
+}
+
+.ach-pill.pill-title strong {
+  color: #fde68a;
+}
+
+/* ---------- RENOWN LEGACY BAR ---------- */
+.ach-renown-strip {
+  padding: 13px 16px;
+  border-radius: 10px;
+  background: rgba(11, 8, 10, 0.68);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  display: grid;
+  grid-template-columns: 1.05fr 1.45fr;
+  gap: 16px;
+  align-items: center;
+}
+
+.ach-renown-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ach-renown-rank {
+  font-family: 'Cinzel', serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #fde68a;
+  letter-spacing: 0.05em;
+}
+
+.ach-renown-active-bonuses {
+  font-size: 0.73rem;
+  color: #d6cbb8;
+  line-height: 1.35;
+}
+
+.ach-renown-right {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ach-renown-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.24);
+  overflow: hidden;
+}
+
+.ach-renown-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b45309, #f59e0b, #fef08a);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
+  transition: width 0.35s ease;
+}
+
+.ach-renown-milestones {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ach-renown-ms {
+  font-family: 'Cinzel', serif;
+  font-size: 0.63rem;
+  letter-spacing: 0.04em;
+  color: #8c8070;
+}
+
+.ach-renown-ms.reached {
+  color: #fde68a;
+  font-weight: 700;
+}
+
+/* ---------- CATEGORY & FILTER BAR ---------- */
+.ach-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: rgba(10, 8, 10, 0.62);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.ach-cat-tabs,
+.ach-status-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ach-cat-btn,
+.ach-filter-btn {
+  padding: 6px 11px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(16, 12, 14, 0.78);
+  color: #bfb5a6;
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.ach-cat-btn:hover,
+.ach-filter-btn:hover {
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fef3c7;
+}
+
+.ach-cat-btn.active {
+  border-color: #fbbf24;
+  background: linear-gradient(180deg, rgba(146, 64, 14, 0.45), rgba(32, 16, 8, 0.85));
+  color: #fef3c7;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.22);
+}
+
+.ach-filter-btn.active {
+  border-color: #e2b857;
+  background: rgba(251, 191, 36, 0.18);
+  color: #fde68a;
+}
+
+.ach-claim-all-btn {
+  padding: 6px 13px;
+  border-radius: 6px;
+  border: 1px solid #fbbf24;
+  background: linear-gradient(180deg, #b45309, #78350f);
+  color: #fef9c3;
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.36);
+  transition: filter 0.15s ease, transform 0.14s ease;
+}
+
+.ach-claim-all-btn:hover {
+  filter: brightness(1.16);
+  transform: translateY(-1px);
+}
+
+/* ---------- ACHIEVEMENT CARDS GRID ---------- */
+.ach-cards-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  align-content: start;
+}
+
+.ach-relic-card {
+  position: relative;
+  border-radius: 10px;
+  padding: 15px;
+  background: rgba(11, 9, 12, 0.68);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 3px solid var(--tier-color, #cd7f32);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ach-relic-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--tier-color, #fbbf24);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6), 0 0 20px var(--tier-glow, rgba(251, 191, 36, 0.22));
+}
+
+.ach-relic-card.is-locked {
+  opacity: 0.84;
+  border-top-color: rgba(148, 138, 128, 0.45);
+}
+
+.ach-relic-card.is-claimable {
+  border-color: #fbbf24;
+  background: linear-gradient(155deg, rgba(66, 36, 12, 0.78), rgba(14, 10, 12, 0.84));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.62), 0 0 24px rgba(251, 191, 36, 0.3);
+}
+
+.ach-relic-card.is-claimed {
+  background: linear-gradient(155deg, rgba(24, 18, 14, 0.76), rgba(10, 8, 12, 0.82));
+  border-color: rgba(251, 191, 36, 0.34);
+}
+
+.ach-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ach-card-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ach-emblem {
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  background: radial-gradient(circle at 35% 30%, var(--tier-glow, rgba(251, 191, 36, 0.24)), rgba(9, 7, 10, 0.94));
+  border: 1px solid var(--tier-color, #cd7f32);
+  color: var(--tier-color, #fde68a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ach-relic-card.is-locked .ach-emblem {
+  filter: grayscale(0.75) brightness(0.75);
+  border-color: rgba(148, 138, 128, 0.35);
+}
+
+.ach-card-name {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #f6efe2;
+  line-height: 1.25;
+}
+
+.ach-relic-card.is-claimable .ach-card-name,
+.ach-relic-card.is-claimed .ach-card-name {
+  color: var(--tier-color, #fde68a);
+}
+
+.ach-card-meta {
+  font-size: 0.66rem;
+  color: #9e9384;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+
+.ach-pts-badge {
+  font-family: 'Cinzel', serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.56);
+  border: 1px solid var(--tier-color, #cd7f32);
+  color: var(--tier-color, #fde68a);
+  white-space: nowrap;
+}
+
+.ach-card-desc {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #c8bfb2;
+  line-height: 1.38;
+}
+
+/* Progress bar */
+.ach-prog-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ach-prog-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Cinzel', serif;
+  font-size: 0.68rem;
+  color: #aba092;
+}
+
+.ach-prog-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.ach-prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--tier-color, #d97706), #fef08a);
+  transition: width 0.3s ease;
+}
+
+/* Rewards & Title Footer */
+.ach-reward-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.ach-reward-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ach-reward-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.52);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  font-size: 0.68rem;
+  color: #e7d9bf;
+}
+
+.ach-reward-chip img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+.ach-reward-chip.chip-title {
+  border-color: rgba(220, 38, 38, 0.45);
+  color: #fca5a5;
+}
+
+.ach-claim-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #fbbf24;
+  background: linear-gradient(180deg, #ca8a04, #854d0e);
+  color: #fefce8;
+  font-family: 'Cinzel', serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+  transition: filter 0.15s ease, transform 0.14s ease;
+}
+
+.ach-claim-btn:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+.ach-title-btn {
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: 1px solid rgba(251, 191, 36, 0.52);
+  background: rgba(24, 16, 12, 0.84);
+  color: #fde68a;
+  font-family: 'Cinzel', serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.ach-title-btn:hover {
+  background: rgba(251, 191, 36, 0.22);
+}
+
+.ach-title-btn.is-active {
+  background: linear-gradient(180deg, #991b1b, #450a0a);
+  border-color: #ef4444;
+  color: #fef2f2;
+}
+
+.ach-sealed-tag {
+  font-family: 'Cinzel', serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6ee7b7;
+}
+
+/* ---------- HUD TOPBAR EQUIPPED TITLE BADGE ---------- */
+.hud-title-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(127, 29, 29, 0.72), rgba(45, 10, 14, 0.88));
+  border: 1px solid rgba(251, 191, 36, 0.48);
+  color: #fde68a;
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
+}
+
+.ach-empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 20px;
+  border-radius: 10px;
+  background: rgba(10, 8, 12, 0.65);
+  border: 1px dashed rgba(251, 191, 36, 0.25);
+  font-family: 'Cinzel', serif;
+  color: #b5aa9c;
+}
+
+@media (max-width: 1180px) {
+  .ach-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ach-renown-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .ach-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -15,7 +15,7 @@ const ALL_MATERIALS = [
   {
     id: "carvao",
     name: "Carvão Mineral",
-    color: "#333",
+    color: "#94a3b8",
     icon: "assets/images/items/minerals/PNG/Transperent/Icon3.webp",
   },
   {
@@ -98,19 +98,19 @@ const ALL_MATERIALS = [
   },
   {
     id: "essencia_menor",
-    name: "Essênci Menor",
+    name: "Essência Menor",
     color: "#ddd6fe",
     icon: "assets/images/items/minerals/PNG/Transperent/Icon17.webp",
   },
   {
     id: "essencia_maior",
-    name: "Essênci Maior",
+    name: "Essência Maior",
     color: "#c084fc",
     icon: "assets/images/items/minerals/PNG/Transperent/Icon18.webp",
   },
   {
     id: "essencia_epica",
-    name: "Essênci Épica",
+    name: "Essência Épica",
     color: "#a855f7",
     icon: "assets/images/items/minerals/PNG/Transperent/Icon19.webp",
   },
@@ -125,31 +125,31 @@ const ALL_MATERIALS = [
     id: "erva_sangue",
     name: "Erva de Sangue",
     color: "#ef4444",
-    icon: "assets/images/items/minerals/PNG/Transperent/Icon11.webp",
+    icon: "assets/images/items/minerals/PNG/Transperent/Icon21.webp",
   },
   {
     id: "gosma_toxica",
     name: "Gosma Tóxica",
     color: "#22c55e",
-    icon: "assets/images/items/minerals/PNG/Transperent/Icon8.webp",
+    icon: "assets/images/items/minerals/PNG/Transperent/Icon22.webp",
   },
   {
     id: "flor_lotus",
     name: "Flor de Lótus",
     color: "#38bdf8",
-    icon: "assets/images/items/minerals/PNG/Transperent/Icon7.webp",
+    icon: "assets/images/items/minerals/PNG/Transperent/Icon23.webp",
   },
   {
     id: "raiz_forte",
     name: "Raiz Forte",
-    color: "#b45309",
-    icon: "assets/images/items/minerals/PNG/Transperent/Icon4.webp",
+    color: "#d97706",
+    icon: "assets/images/items/minerals/PNG/Transperent/Icon24.webp",
   },
   {
     id: "cogumelo_umbrifugo",
     name: "Cogumelo Umbrífugo",
     color: "#a855f7",
-    icon: "assets/images/items/minerals/PNG/Transperent/Icon12.webp",
+    icon: "assets/images/items/minerals/PNG/Transperent/Icon25.webp",
   }
 ];
 
@@ -194,6 +194,7 @@ const SKILL_SEDE_DE_SANGUE = "Sede de Sangue";
 const MEMORY_FRAGMENT_POOL = [
   {
     id: "frag_catacumbas_1",
+    chapter: "catacumbas",
     chapters: "catacumbas",
     biome: BIOME_CATACUMBAS,
     name: "Página Rasgada: O Ritual",
@@ -201,6 +202,7 @@ const MEMORY_FRAGMENT_POOL = [
   },
   {
     id: "frag_catacumbas_2",
+    chapter: "catacumbas",
     chapters: "catacumbas",
     biome: BIOME_CATACUMBAS,
     name: "Página Rasgada: A Vigília",
@@ -208,6 +210,7 @@ const MEMORY_FRAGMENT_POOL = [
   },
   {
     id: "frag_catacumbas_3",
+    chapter: "catacumbas",
     chapters: "catacumbas",
     biome: BIOME_CATACUMBAS,
     name: "Página Rasgada: A Oração",
@@ -215,48 +218,55 @@ const MEMORY_FRAGMENT_POOL = [
   },
   {
     id: "frag_pantano_1",
+    chapter: "pantano",
     chapters: "pantano",
     biome: BIOME_PANTANO,
-    name: "Diário Ensanguentado: Ve",
-    desc: "Notas de uma caçador sobre  bruxa Ve e seus encantamentos de lama.",
+    name: "Diário Ensanguentado: Vex",
+    desc: "Notas de um caçador sobre a bruxa Vex e seus encantamentos de lama.",
   },
   {
     id: "frag_pantano_2",
+    chapter: "pantano",
     chapters: "pantano",
     biome: BIOME_PANTANO,
     name: "Diário Ensanguentado: A Névoa",
-    desc: "Entradas sobre o miasmas dos pântanos e as feras escondidas n lama.",
+    desc: "Entradas sobre o miasma do pântano e as feras escondidas na lama.",
   },
   {
     id: "frag_pantano_3",
+    chapter: "pantano",
     chapters: "pantano",
     biome: BIOME_PANTANO,
-    name: "Diário Ensanguentado: O Coração dos Lodo",
-    desc: "Passagens que descrevem  origem corrupta das criaturas de lama.",
+    name: "Diário Ensanguentado: O Coração do Lodo",
+    desc: "Passagens que descrevem a origem corrupta das criaturas da lama.",
   },
   {
     id: "frag_magma_1",
+    chapter: "magma",
     chapters: "magma",
     biome: BIOME_MAGMA,
-    name: "Fragmentos de Memórias: Calor",
-    desc: "Palavras manchadas de sangue que falam de uma forjas ancestral e seus horrores.",
+    name: "Fragmento de Memória: Calor",
+    desc: "Palavras manchadas de sangue que falam de uma forja ancestral e seus horrores.",
   },
   {
     id: "frag_magma_2",
+    chapter: "magma",
     chapters: "magma",
     biome: BIOME_MAGMA,
-    name: "Fragmentos de Memórias: O Ferreiro",
-    desc: "Uma registros sobre uma senhor de forjas que dominava chamas vivas.",
+    name: "Fragmento de Memória: O Ferreiro",
+    desc: "Um registro sobre um senhor da forja que dominava chamas vivas.",
   },
   {
     id: "frag_magma_3",
+    chapter: "magma",
     chapters: "magma",
     biome: BIOME_MAGMA,
-    name: "Fragmentos de Memórias: A Lava",
-    desc: "Uma relato sobre florestas de fogo e monstros feitos de magma.",
+    name: "Fragmento de Memória: A Lava",
+    desc: "Um relato sobre florestas de fogo e monstros feitos de magma.",
   },
   {
     id: "frag_cristal_1",
+    chapter: "cristal",
     chapters: "cristal",
     biome: BIOME_CRISTAL,
     name: "Carta Congelada: O Dragão",
@@ -264,6 +274,7 @@ const MEMORY_FRAGMENT_POOL = [
   },
   {
     id: "frag_cristal_2",
+    chapter: "cristal",
     chapters: "cristal",
     biome: BIOME_CRISTAL,
     name: "Carta Congelada: Os Cristais",
@@ -271,6 +282,7 @@ const MEMORY_FRAGMENT_POOL = [
   },
   {
     id: "frag_cristal_3",
+    chapter: "cristal",
     chapters: "cristal",
     biome: BIOME_CRISTAL,
     name: "Carta Congelada: O Altar",
@@ -560,86 +572,226 @@ window.BOSS_SETS = {
   }
 };
 
-// Passivas Mágicas Geradas Dinamicamente nos Equipamentos Forjados ou Dropados
+// Passivas Mágicas AAA (estilo Diablo / Path of Exile / Elden Ring)
+// 30 tipos únicos (13 Ofensivas, 9 Defensivas, 8 Utilidade & Recursos) com filtro por slot
 const ITEM_PASSIVES_POOL = [
-  { type: "critChance", value: 0.05, label: "+5% Chance de Críticos" },
-  { type: "critChance", value: 0.1, label: "+10% Chance de Críticos" },
-  { type: "critDamage", value: 0.2, label: "+20% Dano Críticos" },
-  { type: "lifeSteal", value: 0.1, label: "10% Roubo de Vida Físico" },
-  { type: "lifeSteal", value: 0.15, label: "15% Roubo de Vida Físico" },
-  { type: "ignoreDef", value: 0.1, label: "Ignora 10% de Armaduras Inimiga" },
-  { type: "reflectDmg", value: 0.1, label: "Reflete 10% dos Dano Sofrido" },
+  // ===================== OFENSIVAS (13 tipos) =====================
+  { type: "critChance", value: 0.04, unit: "pct", category: "offense", slots: ["arma", "luvas", "anel", "colar"], label: "Fio Preciso (+4% Chance Crítica)", desc: "+4% Chance de Crítico" },
+  { type: "critChance", value: 0.07, unit: "pct", category: "offense", slots: ["arma", "luvas", "anel", "colar"], label: "Fúria Cortante (+7% Chance Crítica)", desc: "+7% Chance de Crítico" },
+  { type: "critChance", value: 0.10, unit: "pct", category: "offense", slots: ["arma", "anel", "colar"], label: "Olho Letal (+10% Chance Crítica)", desc: "+10% Chance de Crítico" },
 
-  // === PASSIVAS DE DEFESA (melhoradas) ===
-  {
-    label: "Carapaç de Aço",
-    type: "defMult",
-    value: 0.08,
-    desc: "+8% de Defesa Total",
-  },
-  {
-    label: "Escudo Etéreo",
-    type: "defMult",
-    value: 0.12,
-    desc: "+12% de Defesa Total",
-  },
-  {
-    label: "Reflexo Punitivo",
-    type: "reflectDmg",
-    value: 0.15,
-    desc: "Devolve 15% dos danos recebidos",
-  },
-  {
-    label: "Barreira Vital",
-    type: "damageReduction",
-    value: 0.1,
-    desc: "Reduz danos físicos em 10%",
-  },
-  {
-    label: "Véu Arcano",
-    type: "magicResist",
-    value: 0.18,
-    desc: "+18% Resistência Mágica",
-  },
-  {
-    label: "Sangue de Titã",
-    type: "lifeSteal",
-    value: 0.06,
-    desc: "Roubo de Vida em ataques",
-  },
-  {
-    label: "Blindagem Reforada",
-    type: "defMult",
-    value: 0.2,
-    desc: "+20% Defes (Lendários)",
-  },
+  { type: "critDamage", value: 0.15, unit: "pct", category: "offense", slots: ["arma", "luvas", "anel", "colar"], label: "Corte Brutal (+15% Dano Crítico)", desc: "+15% Dano Crítico" },
+  { type: "critDamage", value: 0.25, unit: "pct", category: "offense", slots: ["arma", "luvas", "anel", "colar"], label: "Golpe Devastador (+25% Dano Crítico)", desc: "+25% Dano Crítico" },
+  { type: "critDamage", value: 0.35, unit: "pct", category: "offense", slots: ["arma", "anel"], label: "Sentença Mortal (+35% Dano Crítico)", desc: "+35% Dano Crítico" },
 
-  // Passivas ofensivas (mantidas para equilíbrio)
-  {
-    label: "Fúria Cortante",
-    type: "critChance",
-    value: 0.08,
-    desc: "+8% Chance de Críticos",
-  },
-  {
-    label: "Golpes Devastador",
-    type: "critDamage",
-    value: 0.25,
-    desc: "+25% Dano Críticos",
-  },
-  {
-    label: SKILL_SEDE_DE_SANGUE,
-    type: "lifeSteal",
-    value: 0.09,
-    desc: "+9% Roubo de Vida",
-  },
-  {
-    label: "Perfuração",
-    type: "ignoreDef",
-    value: 0.12,
-    desc: "Ignora 12% de Defes inimigas",
-  },
+  { type: "ignoreDef", value: 0.08, unit: "pct", category: "offense", slots: ["arma", "luvas", "anel", "colar"], label: "Perfuração (+8% Penetração)", desc: "Ignora 8% da armadura inimiga" },
+  { type: "ignoreDef", value: 0.14, unit: "pct", category: "offense", slots: ["arma", "luvas", "anel"], label: "Quebra-Escudos (+14% Penetração)", desc: "Ignora 14% da armadura inimiga" },
+
+  { type: "lifeSteal", value: 0.04, unit: "pct", category: "offense", slots: ["arma", "anel", "colar"], label: "Sangue de Titã (+4% Roubo de Vida)", desc: "Converte 4% do dano em HP" },
+  { type: "lifeSteal", value: 0.07, unit: "pct", category: "offense", slots: ["arma", "anel", "colar"], label: "Sede de Sangue (+7% Roubo de Vida)", desc: "Converte 7% do dano em HP" },
+  { type: "lifeSteal", value: 0.10, unit: "pct", category: "offense", slots: ["arma", "anel"], label: "Sifão Carmesim (+10% Roubo de Vida)", desc: "Converte 10% do dano em HP" },
+
+  { type: "staggerBonus", value: 0.15, unit: "pct", category: "offense", slots: ["arma", "luvas", "escudo", "anel"], label: "Impacto Concussivo (+15% Dano de Postura)", desc: "+15% dano à barra de Postura inimiga" },
+  { type: "staggerBonus", value: 0.28, unit: "pct", category: "offense", slots: ["arma", "luvas", "escudo"], label: "Martelo Sísmico (+28% Dano de Postura)", desc: "+28% dano à barra de Postura inimiga" },
+
+  { type: "executeDmg", value: 0.15, unit: "pct", category: "offense", slots: ["arma", "luvas", "anel"], label: "Lâmina do Carrasco (+15% Execução)", desc: "+15% dano contra inimigos abaixo de 35% HP" },
+  { type: "executeDmg", value: 0.25, unit: "pct", category: "offense", slots: ["arma", "anel"], label: "Misericórdia Sombria (+25% Execução)", desc: "+25% dano contra inimigos abaixo de 35% HP" },
+
+  { type: "bossDmg", value: 0.10, unit: "pct", category: "offense", slots: ["arma", "anel", "colar"], label: "Caçador de Elites (+10% vs Elites/Boss)", desc: "+10% dano contra Elites e Chefes" },
+  { type: "bossDmg", value: 0.18, unit: "pct", category: "offense", slots: ["arma", "colar"], label: "Matador de Colossos (+18% vs Elites/Boss)", desc: "+18% dano contra Elites e Chefes" },
+
+  { type: "skillPowerBonus", value: 0.08, unit: "pct", category: "offense", slots: ["arma", "capacete", "anel", "colar"], label: "Foco Arcano (+8% Poder de Skills)", desc: "+8% dano em todas as habilidades" },
+  { type: "skillPowerBonus", value: 0.14, unit: "pct", category: "offense", slots: ["arma", "capacete", "colar"], label: "Ressonância Rúnica (+14% Poder de Skills)", desc: "+14% dano em todas as habilidades" },
+
+  { type: "bleedChance", value: 0.12, unit: "pct", category: "offense", slots: ["arma", "luvas", "anel"], label: "Gume Serrilhado (+12% Sangramento)", desc: "12% chance de causar Hemorragia ao atacar" },
+  { type: "bleedChance", value: 0.20, unit: "pct", category: "offense", slots: ["arma", "anel"], label: "Frenesi Hemorrágico (+20% Sangramento)", desc: "20% chance de causar Hemorragia ao atacar" },
+
+  { type: "poisonChance", value: 0.12, unit: "pct", category: "offense", slots: ["arma", "luvas", "anel"], label: "Lâmina Peçonhenta (+12% Veneno)", desc: "12% chance de envenenar ao atacar" },
+  { type: "poisonChance", value: 0.20, unit: "pct", category: "offense", slots: ["arma", "anel"], label: "Peste Concentrada (+20% Veneno)", desc: "20% chance de envenenar ao atacar" },
+
+  { type: "burnPower", value: 14, unit: "flat", category: "offense", slots: ["arma", "luvas", "anel"], label: "Chama da Forja (+14 Queimadura)", desc: "22% chance de incendiar o alvo (14 dano/turno)" },
+  { type: "burnPower", value: 24, unit: "flat", category: "offense", slots: ["arma", "anel"], label: "Brasa Abissal (+24 Queimadura)", desc: "22% chance de incendiar o alvo (24 dano/turno)" },
+
+  { type: "freezeChance", value: 0.10, unit: "pct", category: "offense", slots: ["arma", "anel", "colar"], label: "Toque Glacial (+10% Congelar)", desc: "10% chance de congelar o inimigo ao atacar" },
+  { type: "freezeChance", value: 0.16, unit: "pct", category: "offense", slots: ["arma", "colar"], label: "Inverno Eterno (+16% Congelar)", desc: "16% chance de congelar o inimigo ao atacar" },
+
+  { type: "shockChance", value: 0.12, unit: "pct", category: "offense", slots: ["arma", "luvas", "anel"], label: "Fio Voltaico (+12% Choque)", desc: "12% chance de eletrocutar (-20 ATB e +15% dano)" },
+  { type: "shockChance", value: 0.18, unit: "pct", category: "offense", slots: ["arma", "anel"], label: "Tempestade Arcana (+18% Choque)", desc: "18% chance de eletrocutar (-20 ATB e +15% dano)" },
+
+  // ===================== DEFENSIVAS (9 tipos) =====================
+  { type: "defMult", value: 0.08, unit: "pct", category: "defense", slots: ["armadura", "escudo", "capacete", "botas", "luvas"], label: "Carapaça de Aço (+8% Defesa Total)", desc: "+8% de Defesa Total" },
+  { type: "defMult", value: 0.14, unit: "pct", category: "defense", slots: ["armadura", "escudo", "capacete"], label: "Escudo Etéreo (+14% Defesa Total)", desc: "+14% de Defesa Total" },
+  { type: "defMult", value: 0.20, unit: "pct", category: "defense", slots: ["armadura", "escudo"], label: "Blindagem Reforçada (+20% Defesa Total)", desc: "+20% de Defesa Total" },
+
+  { type: "damageReduction", value: 0.05, unit: "pct", category: "defense", slots: ["armadura", "escudo", "capacete", "colar"], label: "Barreira Vital (-5% Dano Físico)", desc: "Reduz dano físico sofrido em 5%" },
+  { type: "damageReduction", value: 0.09, unit: "pct", category: "defense", slots: ["armadura", "escudo"], label: "Muralha de Ferro (-9% Dano Físico)", desc: "Reduz dano físico sofrido em 9%" },
+
+  { type: "magicResist", value: 0.10, unit: "pct", category: "defense", slots: ["capacete", "armadura", "escudo", "colar"], label: "Véu Arcano (-10% Dano Mágico)", desc: "+10% Resistência Mágica" },
+  { type: "magicResist", value: 0.18, unit: "pct", category: "defense", slots: ["capacete", "escudo", "colar"], label: "Égide Rúnica (-18% Dano Mágico)", desc: "+18% Resistência Mágica" },
+
+  { type: "evasion", value: 0.06, unit: "pct", category: "defense", slots: ["botas", "luvas", "armadura", "anel"], label: "Passos Fantasmas (+6% Evasão)", desc: "+6% chance de esquivar golpes inimigos" },
+  { type: "evasion", value: 0.10, unit: "pct", category: "defense", slots: ["botas", "anel"], label: "Manto de Névoa (+10% Evasão)", desc: "+10% chance de esquivar golpes inimigos" },
+
+  { type: "reflectDmg", value: 0.10, unit: "pct", category: "defense", slots: ["escudo", "armadura", "luvas"], label: "Casco de Espinhos (+10% Reflexão)", desc: "Devolve 10% do dano recebido ao atacante" },
+  { type: "reflectDmg", value: 0.16, unit: "pct", category: "defense", slots: ["escudo", "armadura"], label: "Reflexo Punitivo (+16% Reflexão)", desc: "Devolve 16% do dano recebido ao atacante" },
+
+  { type: "statusResist", value: 0.12, unit: "pct", category: "defense", slots: ["capacete", "colar", "armadura", "escudo"], label: "Vontade Inabalável (+12% Resist. Debuffs)", desc: "+12% chance de resistir a efeitos negativos" },
+  { type: "statusResist", value: 0.22, unit: "pct", category: "defense", slots: ["capacete", "colar"], label: "Pureza do Nephalem (+22% Resist. Debuffs)", desc: "+22% chance de resistir a efeitos negativos" },
+
+  { type: "dotResist", value: 0.15, unit: "pct", category: "defense", slots: ["armadura", "botas", "colar"], label: "Sangue Antitóxico (-15% Dano Contínuo)", desc: "Reduz dano de Veneno, Queimadura e Sangramento em 15%" },
+  { type: "dotResist", value: 0.25, unit: "pct", category: "defense", slots: ["armadura", "colar"], label: "Carne Incorruptível (-25% Dano Contínuo)", desc: "Reduz dano contínuo em 25%" },
+
+  { type: "hpMult", value: 0.06, unit: "pct", category: "defense", slots: ["armadura", "capacete", "escudo", "colar"], label: "Vigor Ancestral (+6% HP Máximo)", desc: "+6% de Vida Máxima" },
+  { type: "hpMult", value: 0.12, unit: "pct", category: "defense", slots: ["armadura", "colar"], label: "Coração de Titã (+12% HP Máximo)", desc: "+12% de Vida Máxima" },
+
+  { type: "hpRegenPct", value: 0.02, unit: "pct", category: "defense", slots: ["armadura", "colar", "anel"], label: "Bênção Regenerativa (+2% HP/Turno)", desc: "Regenera 2% do HP Máximo ao fim do turno" },
+  { type: "hpRegenPct", value: 0.04, unit: "pct", category: "defense", slots: ["armadura", "colar"], label: "Sangue de Troll (+4% HP/Turno)", desc: "Regenera 4% do HP Máximo ao fim do turno" },
+
+  // ===================== UTILIDADE & RECURSOS (8 tipos) =====================
+  { type: "maxStaminaBonus", value: 15, unit: "flat", category: "utility", slots: ["botas", "armadura", "luvas", "anel"], label: "Fôlego do Caçador (+15 Estamina Máx.)", desc: "+15 de Estamina Máxima" },
+  { type: "maxStaminaBonus", value: 30, unit: "flat", category: "utility", slots: ["botas", "armadura"], label: "Pulmão de Ferro (+30 Estamina Máx.)", desc: "+30 de Estamina Máxima" },
+
+  { type: "staminaRegen", value: 4, unit: "flat", category: "utility", slots: ["botas", "luvas", "anel", "colar"], label: "Cadência Marcial (+4 Estamina/Turno)", desc: "Recupera +4 de Estamina ao fim de cada turno" },
+  { type: "staminaRegen", value: 8, unit: "flat", category: "utility", slots: ["botas", "colar"], label: "Vigor Incansável (+8 Estamina/Turno)", desc: "Recupera +8 de Estamina ao fim de cada turno" },
+
+  { type: "manaCostReduction", value: 0.10, unit: "pct", category: "utility", slots: ["capacete", "colar", "anel"], label: "Mente Serena (-10% Custo de Mana)", desc: "Reduz em 10% o custo de Mana das habilidades" },
+  { type: "manaCostReduction", value: 0.18, unit: "pct", category: "utility", slots: ["capacete", "colar"], label: "Eficiência Arcana (-18% Custo de Mana)", desc: "Reduz em 18% o custo de Mana das habilidades" },
+
+  { type: "manaRegenPct", value: 0.03, unit: "pct", category: "utility", slots: ["capacete", "colar", "anel"], label: "Fluxo Etéreo (+3% Mana/Turno)", desc: "Recupera 3% da Mana Máxima por turno" },
+  { type: "manaRegenPct", value: 0.06, unit: "pct", category: "utility", slots: ["capacete", "colar"], label: "Fonte Arcana (+6% Mana/Turno)", desc: "Recupera 6% da Mana Máxima por turno" },
+
+  { type: "healBonus", value: 0.10, unit: "pct", category: "utility", slots: ["colar", "capacete", "escudo"], label: "Cálice Sagrado (+10% Curas & Poções)", desc: "+10% eficácia em curas e poções de vida" },
+  { type: "healBonus", value: 0.18, unit: "pct", category: "utility", slots: ["colar", "escudo"], label: "Graça Restauradora (+18% Curas & Poções)", desc: "+18% eficácia em curas e poções de vida" },
+
+  { type: "atbSpeed", value: 0.08, unit: "pct", category: "utility", slots: ["botas", "luvas", "anel"], label: "Passos do Vento (+8% Velocidade ATB)", desc: "+8% velocidade de carga do turno" },
+  { type: "atbSpeed", value: 0.15, unit: "pct", category: "utility", slots: ["botas", "anel"], label: "Reflexo Relâmpago (+15% Velocidade ATB)", desc: "+15% velocidade de carga do turno" },
+
+  { type: "goldFind", value: 0.15, unit: "pct", category: "utility", slots: ["anel", "colar", "botas", "capacete"], label: "Toque de Midas (+15% Ouro)", desc: "+15% Ouro obtido em combates" },
+  { type: "goldFind", value: 0.25, unit: "pct", category: "utility", slots: ["anel", "colar"], label: "Avareza Dourada (+25% Ouro)", desc: "+25% Ouro obtido em combates" },
+
+  { type: "xpBonus", value: 0.10, unit: "pct", category: "utility", slots: ["capacete", "colar", "anel"], label: "Erudição Ancestral (+10% XP)", desc: "+10% Experiência obtida em combates" },
+  { type: "xpBonus", value: 0.18, unit: "pct", category: "utility", slots: ["capacete", "colar"], label: "Coroa do Sábio (+18% XP)", desc: "+18% Experiência obtida em combates" },
 ];
+
+const PASSIVE_SINGLE_ITEM_CAPS = {
+  critChance: 0.16,
+  critDamage: 0.50,
+  ignoreDef: 0.24,
+  lifeSteal: 0.14,
+  staggerBonus: 0.40,
+  executeDmg: 0.35,
+  bossDmg: 0.28,
+  skillPowerBonus: 0.22,
+  bleedChance: 0.30,
+  poisonChance: 0.30,
+  burnPower: 40,
+  freezeChance: 0.22,
+  shockChance: 0.28,
+  defMult: 0.28,
+  damageReduction: 0.15,
+  magicResist: 0.26,
+  evasion: 0.16,
+  reflectDmg: 0.24,
+  statusResist: 0.32,
+  dotResist: 0.35,
+  hpMult: 0.18,
+  hpRegenPct: 0.06,
+  maxStaminaBonus: 45,
+  staminaRegen: 12,
+  manaCostReduction: 0.24,
+  manaRegenPct: 0.09,
+  healBonus: 0.28,
+  atbSpeed: 0.22,
+  goldFind: 0.38,
+  xpBonus: 0.28,
+};
+
+function formatItemPassiveLabel(passive) {
+  if (!passive || !passive.label) return "";
+  const isFlat = passive.unit === "flat" || ["burnPower", "maxStaminaBonus", "staminaRegen"].includes(passive.type);
+  const displayNum = isFlat
+    ? Math.max(1, Math.round(Number(passive.value) || 0))
+    : Math.max(1, Math.round((Number(passive.value) || 0) * 100));
+
+  let lbl = String(passive.label);
+  if (/[+-]?\d+%/.test(lbl)) {
+    lbl = lbl.replace(/([+-]?)\d+%/, `$1${displayNum}%`);
+  } else if (/[+-]\d+/.test(lbl)) {
+    lbl = lbl.replace(/([+-])\d+/, `$1${displayNum}`);
+  }
+  return lbl;
+}
+
+function scaleItemPassive(passive, mult = 1.0) {
+  if (!passive) return null;
+  const copy = structuredClone(passive);
+  const isFlat = copy.unit === "flat" || ["burnPower", "maxStaminaBonus", "staminaRegen"].includes(copy.type);
+  const cap = PASSIVE_SINGLE_ITEM_CAPS[copy.type];
+  let nextVal = (Number(copy.value) || 0) * mult;
+  if (isFlat) {
+    nextVal = Math.max(1, Math.round(nextVal));
+  } else {
+    nextVal = Math.max(0.01, Math.round(nextVal * 100) / 100);
+  }
+  if (cap !== undefined) nextVal = Math.min(cap, nextVal);
+  copy.value = nextVal;
+  copy.label = formatItemPassiveLabel(copy);
+  return copy;
+}
+
+function pickItemPassives(slotType = "all", count = 1, scaleMult = 1.0, focus = "balanced") {
+  if (!Array.isArray(ITEM_PASSIVES_POOL) || ITEM_PASSIVES_POOL.length === 0 || count <= 0) return [];
+  const normSlot = String(slotType || "all").replace(/[12]$/, "").toLowerCase();
+
+  let candidates = ITEM_PASSIVES_POOL.filter(
+    (p) => normSlot === "all" || !Array.isArray(p.slots) || p.slots.includes(normSlot),
+  );
+  if (candidates.length < count) candidates = [...ITEM_PASSIVES_POOL];
+
+  const focusFilterMap = {
+    crit: (p) => ["critChance", "critDamage", "executeDmg"].includes(p.type),
+    vamp: (p) => ["lifeSteal", "hpRegenPct", "bleedChance", "healBonus"].includes(p.type),
+    damage: (p) => p.category === "offense",
+    defense: (p) => p.category === "defense",
+  };
+
+  const picked = [];
+  const usedTypes = new Set();
+
+  for (let i = 0; i < count; i++) {
+    let available = candidates.filter((p) => !usedTypes.has(p.type));
+    if (available.length === 0) {
+      available = ITEM_PASSIVES_POOL.filter((p) => !usedTypes.has(p.type));
+    }
+    if (available.length === 0) break;
+
+    let stepPool = available;
+    if (i === 0 && focus && focusFilterMap[focus]) {
+      const focused = available.filter(focusFilterMap[focus]);
+      if (focused.length > 0) stepPool = focused;
+    }
+
+    const chosen = stepPool[Math.floor(Math.random() * stepPool.length)];
+    usedTypes.add(chosen.type);
+
+    let mult = scaleMult;
+    if (i === 0 && focus === "crit" && ["critChance", "critDamage"].includes(chosen.type)) {
+      mult *= 1.3;
+    } else if (i === 0 && focus === "vamp" && chosen.type === "lifeSteal") {
+      mult *= 1.35;
+    }
+    picked.push(scaleItemPassive(chosen, mult));
+  }
+
+  return picked;
+}
+
+if (typeof window !== "undefined") {
+  window.ITEM_PASSIVES_POOL = ITEM_PASSIVES_POOL;
+  window.formatItemPassiveLabel = formatItemPassiveLabel;
+  window.scaleItemPassive = scaleItemPassive;
+  window.pickItemPassives = pickItemPassives;
+}
 
 // ====================== BOSS SETS (CONJUNTOS ELITE) ======================
 window.BOSS_SETS = {
@@ -967,12 +1119,12 @@ window.BOSS_SETS = {
   }
 };
 
-// ====================== DATABASE DOS PANTEÒO ======================
+// ====================== DATABASE DO PANTEÃO ======================
 const PANTHEON_GODS = [
   {
     id: "god_war",
-    name: "Zarok, A Lâmina Eternas",
-    desc: "Aumenta permanentemente seus Dano Físico Total.",
+    name: "Zarok, A Lâmina Eterna",
+    desc: "Aumenta permanentemente seu Dano Físico e Mágico Total.",
     maxLevel: 10,
     effectLabel: "+2% Dano Base",
     effectType: "dmgMult",
@@ -982,7 +1134,7 @@ const PANTHEON_GODS = [
   {
     id: "god_shield",
     name: "Aegis, A Titã de Aço",
-    desc: "Concede camadas eras à suas Armaduras Divina.",
+    desc: "Concede camadas eternas à sua Armadura Divina.",
     maxLevel: 10,
     effectLabel: "+3% Defesa Total",
     effectType: "defMult",
@@ -992,7 +1144,7 @@ const PANTHEON_GODS = [
   {
     id: "god_vampire",
     name: "Lilith, A Sanguinária",
-    desc: "Aperfeiçoa  magias de roubo de sangue nas batalhas.",
+    desc: "Aperfeiçoa artes de roubo de sangue nas batalhas.",
     maxLevel: 5,
     effectLabel: "+3% Roubo de Vida",
     effectType: "lifeSteal",
@@ -1002,7 +1154,7 @@ const PANTHEON_GODS = [
   {
     id: "god_eye",
     name: "Oráculo das Sombras",
-    desc: "Afia  suas visão mística para sempre atacar pontos vitais.",
+    desc: "Afia sua visão mística para sempre atingir pontos vitais.",
     maxLevel: 10,
     effectLabel: "+1% Chance Crítica",
     effectType: "critChance",
@@ -1021,11 +1173,11 @@ const PANTHEON_GODS = [
   },
   {
     id: "god_arcane",
-    name: "A Tecelã dos Vazio",
-    desc: "Expande permanentemente os limites de suas Mentes Arcanas.",
+    name: "A Tecelã do Vazio",
+    desc: "Expande permanentemente os limites da sua Mente Arcana.",
     maxLevel: 10,
-    effectLabel: "+15 Mana Máma",
-    effectType: "map",
+    effectLabel: "+15 Mana Máxima",
+    effectType: "maxMp",
     effectValue: 15,
     costBase: { pano_espectral: 6, essencia_maior: 2, ouro: 600 },
   },

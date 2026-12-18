@@ -1,0 +1,659 @@
+/* ==========================================================================
+   MURAL DE CAÇADAS & ORDEM DOS CAÇADORES — SANCTUARY DARK-FANTASY
+   ========================================================================== */
+
+.panel.bounty-board-panel {
+  position: relative;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(185, 28, 28, 0.16) 0%, transparent 50%),
+    radial-gradient(ellipse at 86% 14%, rgba(217, 119, 6, 0.13) 0%, transparent 48%),
+    linear-gradient(180deg, rgba(14, 5, 7, 0.92) 0%, rgba(8, 2, 4, 0.96) 55%, rgba(5, 1, 3, 0.99) 100%),
+    url("/assets/images/menu_bg.png") center 34% / cover no-repeat;
+}
+
+.bounty-panel-header {
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.bounty-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.bounty-hdr-btn {
+  font-family: "Cinzel", serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  border-radius: 5px;
+  cursor: pointer;
+  color: #e4d4b7;
+  background: linear-gradient(180deg, rgba(28, 11, 13, 0.95) 0%, rgba(11, 3, 5, 0.98) 100%);
+  border: 1px solid rgba(180, 120, 45, 0.44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 12px rgba(0, 0, 0, 0.72);
+  transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bounty-hdr-btn:hover {
+  transform: translateY(-1px);
+  border-color: #fbbf24;
+  color: #fef3c7;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.85), 0 0 14px rgba(245, 158, 11, 0.28);
+}
+
+.bounty-hdr-btn.btn-refresh {
+  background: linear-gradient(180deg, rgba(102, 22, 22, 0.92) 0%, rgba(40, 7, 9, 0.98) 100%);
+  border-color: rgba(245, 158, 11, 0.62);
+  color: #fde68a;
+}
+
+/* ==========================================================================
+   FAIXA DA ORDEM DOS CAÇADORES (RANK + REPUTAÇÃO + PASSIVA)
+   ========================================================================== */
+.hunter-order-banner {
+  display: grid;
+  grid-template-columns: auto minmax(220px, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 15px 18px;
+  margin-bottom: 24px;
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 12% 50%, rgba(217, 119, 6, 0.16) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(22, 8, 10, 0.92) 0%, rgba(9, 3, 5, 0.97) 100%);
+  border: 1px solid rgba(196, 134, 52, 0.42);
+  box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.12), 0 8px 22px rgba(0, 0, 0, 0.72);
+}
+
+@media (max-width: 960px) {
+  .hunter-order-banner {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hunter-crest-group {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.hunter-crest-medallion {
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 30% 25%, rgba(251, 191, 36, 0.22), rgba(14, 5, 6, 0.96) 75%);
+  border: 1.5px solid #f59e0b;
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.32), inset 0 0 8px rgba(0, 0, 0, 0.9);
+}
+
+.hunter-crest-svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+  background-color: #fde68a;
+  -webkit-mask-image: url("/assets/images/icons/attack.svg");
+  mask-image: url("/assets/images/icons/attack.svg");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.7));
+}
+
+.hunter-rank-kicker {
+  font-family: "Cinzel", serif;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #a89f91;
+}
+
+.hunter-rank-title {
+  font-family: "Cinzel Decorative", "Cinzel", serif;
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: #fef3c7;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+}
+
+.hunter-rep-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hunter-rep-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "Cinzel", serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #d6cfc4;
+}
+
+.hunter-rep-track {
+  height: 9px;
+  border-radius: 99px;
+  background: rgba(6, 2, 3, 0.94);
+  border: 1px solid rgba(180, 120, 45, 0.36);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+
+.hunter-rep-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #92400e, #f59e0b, #fde68a);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.55);
+  transition: width 0.35s ease;
+}
+
+.hunter-perk-text {
+  font-size: 0.74rem;
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+.hunter-counters {
+  display: flex;
+  gap: 10px;
+}
+
+.hunter-mini-stat {
+  padding: 7px 12px;
+  border-radius: 6px;
+  background: rgba(8, 2, 4, 0.82);
+  border: 1px solid rgba(180, 120, 45, 0.28);
+  text-align: center;
+  min-width: 96px;
+}
+
+.hunter-mini-stat span {
+  display: block;
+  font-family: "Cinzel", serif;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+
+.hunter-mini-stat strong {
+  font-family: "Cinzel", serif;
+  font-size: 1.08rem;
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   SEÇÕES DO MURAL (ATIVOS + DISPONÍVEIS)
+   ========================================================================== */
+.bounty-section {
+  margin-bottom: 26px;
+}
+
+.bounty-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+
+.bounty-section-title {
+  font-family: "Cinzel", serif;
+  font-size: 0.94rem;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #fde68a;
+  margin: 0;
+}
+
+.bounty-section-sub {
+  font-size: 0.74rem;
+  color: #9ca3af;
+}
+
+/* ==========================================================================
+   CORES POR TIER / SELO DE CERA
+   ========================================================================== */
+.tier-ferro {
+  --tier-color: #a1a1aa;
+  --tier-glow: rgba(161, 161, 170, 0.26);
+  --tier-seal-bg: linear-gradient(135deg, #3f3f46, #18181b);
+}
+.tier-ouro {
+  --tier-color: #fbbf24;
+  --tier-glow: rgba(245, 158, 11, 0.34);
+  --tier-seal-bg: linear-gradient(135deg, #b45309, #451a03);
+}
+.tier-carmesim {
+  --tier-color: #f87171;
+  --tier-glow: rgba(220, 38, 38, 0.38);
+  --tier-seal-bg: linear-gradient(135deg, #991b1b, #450a0a);
+}
+.tier-abissal {
+  --tier-color: #c084fc;
+  --tier-glow: rgba(168, 85, 247, 0.45);
+  --tier-seal-bg: linear-gradient(135deg, #6b21a8, #2e1065);
+}
+
+/* ==========================================================================
+   CONTRATOS ATIVOS (LISTA COMPACTA EM DESTAQUE)
+   ========================================================================== */
+.active-bounties-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.active-bounties-empty {
+  padding: 20px;
+  text-align: center;
+  font-style: italic;
+  font-size: 0.86rem;
+  color: #9ca3af;
+  border-radius: 7px;
+  background: rgba(8, 2, 4, 0.62);
+  border: 1px dashed rgba(180, 120, 45, 0.26);
+}
+
+.active-bounty-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 18px;
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 8% 50%, color-mix(in srgb, var(--tier-glow) 45%, transparent) 0%, transparent 50%),
+    linear-gradient(160deg, rgba(22, 8, 10, 0.94) 0%, rgba(8, 2, 4, 0.98) 100%);
+  border: 1px solid color-mix(in srgb, var(--tier-color) 48%, rgba(180, 120, 45, 0.28));
+  border-left: 4px solid var(--tier-color);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.active-bounty-card.is-ready {
+  border-color: #34d399;
+  border-left-color: #34d399;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 18px rgba(16, 185, 129, 0.24);
+}
+
+.active-bounty-card.is-completed {
+  opacity: 0.62;
+  filter: saturate(0.5);
+}
+
+@media (max-width: 860px) {
+  .active-bounty-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bounty-portrait-box {
+  width: 62px;
+  height: 62px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1.5px solid var(--tier-color);
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.08), #070203 75%);
+  box-shadow: 0 0 14px var(--tier-glow), inset 0 0 8px rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bounty-portrait-box img {
+  width: 62px;
+  height: 62px;
+  object-fit: cover;
+  display: block;
+}
+
+.bounty-type-svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+  background-color: var(--tier-color);
+  -webkit-mask-image: var(--bounty-icon);
+  mask-image: var(--bounty-icon);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  filter: drop-shadow(0 0 6px var(--tier-glow));
+}
+
+.bounty-main-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bounty-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.bounty-seal-pill {
+  font-family: "Cinzel", serif;
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.85px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: #fef3c7;
+  background: var(--tier-seal-bg);
+  border: 1px solid var(--tier-color);
+  box-shadow: 0 0 8px var(--tier-glow);
+}
+
+.bounty-title {
+  font-family: "Cinzel", serif;
+  font-size: 1.02rem;
+  font-weight: 900;
+  color: #f8efdf;
+}
+
+.bounty-ready-pill {
+  font-family: "Cinzel", serif;
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: #022c22;
+  background: #34d399;
+}
+
+.bounty-desc {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #c7bfb2;
+  margin: 0;
+}
+
+.bounty-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bounty-progress-track {
+  flex: 1;
+  max-width: 340px;
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(6, 2, 3, 0.92);
+  border: 1px solid rgba(180, 120, 45, 0.28);
+  overflow: hidden;
+}
+
+.bounty-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #b45309, var(--tier-color));
+  transition: width 0.3s ease;
+}
+
+.active-bounty-card.is-ready .bounty-progress-fill {
+  background: linear-gradient(90deg, #059669, #34d399);
+}
+
+.bounty-progress-text {
+  font-family: "Cinzel", serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fde68a;
+  white-space: nowrap;
+}
+
+.bounty-active-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 175px;
+}
+
+/* ==========================================================================
+   CHIPS DE RECOMPENSAS (EQUIPAMENTO, ERUDIÇÃO, POÇÕES, MATERIAIS, OURO, XP)
+   ========================================================================== */
+.bounty-rewards-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.br-chip {
+  font-family: "Cinzel", serif;
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(6, 2, 3, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e4e4e7;
+  white-space: nowrap;
+}
+
+.br-chip.chip-gold { color: #fde68a; border-color: rgba(245, 158, 11, 0.38); }
+.br-chip.chip-xp { color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); }
+.br-chip.chip-rep { color: #fcd34d; border-color: rgba(217, 119, 6, 0.42); }
+.br-chip.chip-gear-Raro { color: #60a5fa; border-color: rgba(59, 130, 246, 0.58); background: rgba(15, 23, 42, 0.85); }
+.br-chip.chip-gear-Epico { color: #d8b4fe; border-color: rgba(168, 85, 247, 0.62); background: rgba(38, 12, 56, 0.85); }
+.br-chip.chip-gear-Lendario { color: #fb923c; border-color: rgba(249, 115, 22, 0.72); background: rgba(54, 20, 6, 0.88); box-shadow: 0 0 10px rgba(249, 115, 22, 0.26); }
+.br-chip.chip-potion { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.42); }
+.br-chip.chip-mat { color: #d6cfc4; border-color: rgba(180, 120, 45, 0.38); }
+.br-chip.chip-point { color: #f5d0fe; border-color: rgba(217, 70, 239, 0.62); background: rgba(56, 10, 64, 0.88); }
+
+/* ==========================================================================
+   QUADRO DE CARTAZES DISPONÍVEIS (GRADE 2x2 ESTILO WANTED POSTER GÓTICO)
+   ========================================================================== */
+.bounty-posters-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 980px) {
+  .bounty-posters-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bounty-poster-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 13px;
+  padding: 18px 20px;
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 88% 12%, color-mix(in srgb, var(--tier-glow) 55%, transparent) 0%, transparent 52%),
+    linear-gradient(165deg, rgba(24, 9, 11, 0.94) 0%, rgba(8, 2, 4, 0.98) 100%);
+  border: 1px solid color-mix(in srgb, var(--tier-color) 46%, rgba(180, 120, 45, 0.32));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bounty-poster-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--tier-color);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.92), 0 0 22px var(--tier-glow);
+}
+
+.bounty-poster-card.tier-abissal {
+  border-width: 1.5px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.88), 0 0 22px rgba(168, 85, 247, 0.24);
+}
+
+.bounty-poster-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bounty-poster-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bounty-poster-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.bounty-category-tag {
+  font-family: "Cinzel", serif;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--tier-color);
+}
+
+.bounty-modifier-chip {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fca5a5;
+  background: rgba(127, 29, 29, 0.32);
+  border: 1px solid rgba(239, 68, 68, 0.42);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.bounty-poster-rewards-box {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(6, 2, 3, 0.74);
+  border: 1px solid rgba(180, 120, 45, 0.22);
+}
+
+.bounty-rewards-label {
+  font-family: "Cinzel", serif;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #a89f91;
+  margin-bottom: 6px;
+}
+
+/* ==========================================================================
+   BOTÕES DE AÇÃO DOS CONTRATOS
+   ========================================================================== */
+.bounty-btn {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-family: "Cinzel", serif;
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.bounty-btn:disabled {
+  opacity: 0.44;
+  cursor: not-allowed;
+}
+
+.bounty-btn-accept {
+  background: linear-gradient(180deg, rgba(102, 22, 22, 0.94) 0%, rgba(42, 7, 9, 0.98) 100%);
+  border: 1px solid var(--tier-color);
+  color: #fef3c7;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+}
+
+.bounty-btn-accept:not(:disabled):hover {
+  transform: translateY(-1px);
+  filter: brightness(1.14);
+  box-shadow: 0 6px 20px var(--tier-glow);
+}
+
+.bounty-btn-track {
+  background: linear-gradient(135deg, #7e22ce 0%, #4c1d95 100%);
+  border: 1px solid #d8b4fe;
+  color: #faf5ff;
+  box-shadow: 0 4px 16px rgba(126, 34, 206, 0.52);
+}
+
+.bounty-btn-track:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.16);
+  box-shadow: 0 6px 22px rgba(168, 85, 247, 0.75);
+}
+
+.bounty-btn-claim {
+  background: linear-gradient(180deg, #059669 0%, #064e3b 100%);
+  border: 1px solid #6ee7b7;
+  color: #ecfdf5;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.45);
+}
+
+.bounty-btn-claim:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.14);
+  box-shadow: 0 6px 22px rgba(52, 211, 153, 0.65);
+}
+
+.bounty-btn-abandon {
+  padding: 6px 10px;
+  font-size: 0.66rem;
+  background: rgba(24, 6, 8, 0.85);
+  border: 1px solid rgba(239, 68, 68, 0.36);
+  color: #fca5a5;
+}
+
+.bounty-btn-abandon:hover {
+  border-color: #ef4444;
+  color: #fff;
+}
+
+.bounty-status-done {
+  text-align: center;
+  font-family: "Cinzel", serif;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #6ee7b7;
+  padding: 8px;
+  border-radius: 5px;
+  background: rgba(6, 78, 59, 0.25);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}

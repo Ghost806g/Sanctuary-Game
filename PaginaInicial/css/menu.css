@@ -400,3 +400,274 @@ button:hover {
     font-size: 1.2rem;
   }
 }
+
+/* ==========================================================
+   SELETOR DE PERFIL / SAVE ESTILO CONSOLE (CANTO SUPERIOR)
+   ========================================================== */
+.profile-dock {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(12, 6, 6, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(201, 169, 98, 0.36);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  max-width: calc(100vw - 32px);
+}
+
+.profile-dock-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1px solid rgba(245, 158, 11, 0.58);
+  background: #1a0b0b;
+  flex-shrink: 0;
+}
+
+.profile-dock-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.profile-dock-kicker {
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a89984;
+}
+
+.profile-dock-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #fbbf24;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 170px;
+}
+
+.profile-dock-meta {
+  font-size: 0.7rem;
+  color: #d1d5db;
+  white-space: nowrap;
+}
+
+.profile-switch-btn {
+  width: auto !important;
+  margin-top: 0 !important;
+  padding: 7px 12px !important;
+  font-size: 0.74rem !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(127, 29, 29, 0.72), rgba(55, 12, 12, 0.88));
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+  white-space: nowrap;
+}
+
+.profile-switch-btn:hover {
+  background: linear-gradient(180deg, rgba(153, 27, 27, 0.9), rgba(75, 16, 16, 0.95));
+  border-color: #fbbf24;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.28);
+}
+
+/* ---------- MODAL TROCAR SAVE (REGISTROS AKÁSHICOS) ---------- */
+.saves-modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 2, 2, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 9998;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.saves-modal-box {
+  width: 100%;
+  max-width: 680px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(20, 9, 9, 0.96), rgba(10, 5, 5, 0.98));
+  border: 1px solid rgba(201, 169, 98, 0.42);
+  border-radius: 12px;
+  padding: 24px 26px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.saves-modal-head {
+  text-align: center;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(201, 169, 98, 0.22);
+}
+
+.saves-modal-head h2 {
+  margin: 0 0 6px;
+  color: #fbbf24;
+  font-family: "Cinzel", serif;
+  font-size: 1.75rem;
+  letter-spacing: 0.06em;
+}
+
+.saves-modal-head p {
+  margin: 0;
+  color: #b4a796;
+  font-size: 0.86rem;
+}
+
+.saves-list-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  overflow-y: auto;
+  padding-right: 4px;
+  max-height: 52vh;
+}
+
+.save-slot-row {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: rgba(24, 10, 10, 0.78);
+  border: 1px solid rgba(127, 29, 29, 0.55);
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+}
+
+.save-slot-row:hover {
+  background: rgba(36, 14, 14, 0.9);
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+.save-slot-row.is-active {
+  border-color: #fbbf24;
+  background: linear-gradient(135deg, rgba(66, 28, 14, 0.65), rgba(20, 9, 9, 0.9));
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.2);
+}
+
+.save-slot-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: #140808;
+}
+
+.save-slot-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.save-slot-title-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.save-slot-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.save-active-badge {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.22);
+  border: 1px solid #fbbf24;
+  color: #fef3c7;
+}
+
+.save-slot-sub {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.save-slot-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.save-slot-btn {
+  width: auto !important;
+  margin-top: 0 !important;
+  padding: 7px 12px !important;
+  font-size: 0.74rem !important;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.save-slot-btn.btn-play {
+  background: linear-gradient(180deg, #15803d, #065f46);
+  border-color: #34d399;
+  color: #ecfdf5;
+}
+
+.save-slot-btn.btn-delete {
+  background: rgba(69, 10, 10, 0.72);
+  border-color: rgba(239, 68, 68, 0.48);
+  color: #fca5a5;
+}
+
+.saves-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  flex-wrap: wrap;
+}
+
+.saves-modal-foot button {
+  width: auto !important;
+  margin-top: 0 !important;
+  padding: 10px 18px !important;
+  font-size: 0.82rem !important;
+}
+
+@media (max-width: 640px) {
+  .profile-dock {
+    top: 10px;
+    right: 10px;
+    left: 10px;
+    justify-content: space-between;
+  }
+  .save-slot-row {
+    grid-template-columns: 48px 1fr;
+  }
+  .save-slot-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}

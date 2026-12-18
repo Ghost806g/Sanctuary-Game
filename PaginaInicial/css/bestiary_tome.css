@@ -1,0 +1,811 @@
+/* ==========================================================================
+   BESTIÁRIO — TOMO 3D DARK-FANTASY (GPU 60 FPS · ZERO HTML2CANVAS)
+   ========================================================================== */
+
+#bestiario.tab-content.active {
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  width: 100%;
+}
+
+.tome-desk-stage {
+  position: relative;
+  min-height: calc(100vh - 50px);
+  padding: 20px 24px 28px;
+  background-color: #0b0706;
+  background-image:
+    radial-gradient(circle at 50% 44%, rgba(217, 119, 6, 0.16) 0%, transparent 56%),
+    radial-gradient(circle at 50% 50%, rgba(12, 8, 6, 0.35) 0%, rgba(5, 3, 3, 0.86) 100%),
+    url('/assets/images/memories_bg.jpg');
+  background-size: cover;
+  background-position: center 50%;
+  border-top: 1px solid rgba(201, 169, 98, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  perspective: 2200px;
+  overflow: hidden;
+}
+
+/* ---------- CLOSED 3D LEATHER TOME COVER ---------- */
+.tome-closed-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  transform-style: preserve-3d;
+}
+
+.tome-closed-wrap.hidden {
+  display: none !important;
+}
+
+.tome-closed-book {
+  position: relative;
+  width: min(440px, 86vw);
+  height: min(600px, 74vh);
+  border-radius: 6px 18px 18px 6px;
+  background:
+    radial-gradient(circle at 38% 28%, rgba(120, 48, 22, 0.38), transparent 62%),
+    linear-gradient(135deg, #2d140e 0%, #1d0c08 55%, #120705 100%);
+  border: 2px solid #59321b;
+  box-shadow:
+    -14px 0 0 #160906,
+    -18px 4px 12px rgba(0, 0, 0, 0.9),
+    8px 4px 0 #d6c29a,
+    12px 6px 0 #b89f72,
+    16px 8px 0 #d1bb90,
+    20px 10px 0 #a3885c,
+    24px 12px 0 #26100b,
+    0 32px 68px rgba(0, 0, 0, 0.92),
+    inset 18px 0 28px rgba(0, 0, 0, 0.72),
+    inset 0 0 36px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transform: rotateY(-11deg) rotateX(4deg);
+  transform-style: preserve-3d;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 42px 38px 36px 52px;
+  text-align: center;
+}
+
+.tome-closed-book:hover {
+  transform: rotateY(-18deg) rotateX(5deg) translateY(-6px);
+  box-shadow:
+    -14px 0 0 #160906,
+    -18px 8px 18px rgba(0, 0, 0, 0.92),
+    8px 4px 0 #e0cca3,
+    12px 6px 0 #c2a778,
+    16px 8px 0 #d8c296,
+    20px 10px 0 #a98d5f,
+    24px 12px 0 #2a120c,
+    0 40px 80px rgba(0, 0, 0, 0.95),
+    0 0 42px rgba(245, 158, 11, 0.24),
+    inset 18px 0 28px rgba(0, 0, 0, 0.72);
+}
+
+/* Engraved double gold border inside cover */
+.tome-closed-book::before {
+  content: '';
+  position: absolute;
+  inset: 16px 16px 16px 32px;
+  border: 1px solid rgba(217, 169, 78, 0.62);
+  border-radius: 4px 12px 12px 4px;
+  box-shadow: inset 0 0 0 4px rgba(26, 11, 8, 0.9), inset 0 0 0 5px rgba(217, 169, 78, 0.3);
+  pointer-events: none;
+}
+
+/* Leather spine ridges */
+.tome-spine-ridges {
+  position: absolute;
+  left: 6px;
+  top: 28px;
+  bottom: 28px;
+  width: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.tome-spine-ridges span {
+  height: 10px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #4b2416, #8f5c2d, #3b1a10);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.tome-cover-sigil {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(180, 83, 9, 0.25), rgba(16, 7, 5, 0.9));
+  border: 2px solid rgba(234, 179, 8, 0.62);
+  box-shadow: 0 0 26px rgba(234, 179, 8, 0.26), inset 0 0 14px rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f3c969;
+  position: relative;
+  z-index: 2;
+}
+
+.tome-svg-icon {
+  display: inline-block;
+  width: 38px;
+  height: 38px;
+  background-color: currentColor;
+  -webkit-mask-image: var(--tome-icon);
+  mask-image: var(--tome-icon);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.tome-cover-title {
+  position: relative;
+  z-index: 2;
+  font-family: 'Cinzel', serif;
+  font-size: 2.05rem;
+  font-weight: 900;
+  line-height: 1.22;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f3d285;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.95), 0 0 20px rgba(245, 158, 11, 0.26);
+  margin: 0;
+}
+
+.tome-cover-sub {
+  position: relative;
+  z-index: 2;
+  font-family: 'Georgia', serif;
+  font-style: italic;
+  font-size: 0.92rem;
+  color: #c8a86b;
+  margin-top: 8px;
+}
+
+.tome-cover-cta {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: rgba(12, 6, 4, 0.72);
+  border: 1px solid rgba(234, 179, 8, 0.55);
+  color: #fde68a;
+  font-family: 'Cinzel', serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.22);
+}
+
+/* ---------- OPEN 3D DUAL-PAGE GRIMOIRE ---------- */
+.tome-open-wrap {
+  width: 100%;
+  max-width: 1260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: tomeOpenPop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tome-open-wrap.hidden {
+  display: none !important;
+}
+
+@keyframes tomeOpenPop {
+  from { opacity: 0; transform: scale(0.92) rotateX(6deg); }
+  to { opacity: 1; transform: scale(1) rotateX(0deg); }
+}
+
+/* Biome Silk Ribbon Bookmarks */
+.tome-ribbons-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.tome-ribbon-btn {
+  padding: 6px 12px;
+  border-radius: 6px 6px 2px 2px;
+  border: 1px solid rgba(201, 169, 98, 0.3);
+  background: rgba(18, 11, 9, 0.84);
+  color: #cbbba3;
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.tome-ribbon-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--rib-color, #fbbf24);
+  color: #fff7e6;
+}
+
+.tome-ribbon-btn.active {
+  border-color: var(--rib-color, #fbbf24);
+  background: linear-gradient(180deg, rgba(84, 38, 16, 0.9), rgba(26, 12, 9, 0.95));
+  color: #fef3c7;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.26);
+}
+
+/* 3D Leather Binding & Spread Container */
+.tome-book-frame {
+  position: relative;
+  width: 100%;
+  max-width: 1120px;
+  height: min(670px, calc(100vh - 190px));
+  min-height: 520px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #2a130d 0%, #170a07 50%, #24100b 100%);
+  border: 2px solid #5c341d;
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.92),
+    0 0 0 1px rgba(234, 179, 8, 0.28),
+    inset 0 0 22px rgba(0, 0, 0, 0.75);
+  perspective: 2400px;
+  transform-style: preserve-3d;
+}
+
+.tome-spread {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow:
+    -6px 0 0 #c9b084,
+    -10px 0 0 #9f865d,
+    6px 0 0 #c9b084,
+    10px 0 0 #9f865d,
+    0 10px 30px rgba(0, 0, 0, 0.85);
+}
+
+/* Central Spine Fold Shadow */
+.tome-spread::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 54px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(24, 14, 7, 0.22) 24%,
+    rgba(12, 6, 3, 0.62) 48%,
+    rgba(255, 232, 185, 0.14) 50%,
+    rgba(12, 6, 3, 0.62) 52%,
+    rgba(24, 14, 7, 0.22) 76%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* Individual Parchment Pages (Dark Antique Grimoire Parchment) */
+.tome-page {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  padding: 26px 32px 34px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.06), transparent 60%),
+    linear-gradient(180deg, #1d1612 0%, #16110e 55%, #120d0b 100%);
+  color: #e6dac3;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tome-page-left {
+  padding-right: 38px;
+  border-right: 1px solid rgba(201, 169, 98, 0.16);
+}
+
+.tome-page-right {
+  padding-left: 38px;
+}
+
+/* Subtle engraved page frame */
+.tome-page::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(201, 169, 98, 0.14);
+  pointer-events: none;
+  border-radius: 3px;
+}
+
+.tome-page::-webkit-scrollbar {
+  width: 5px;
+}
+
+.tome-page::-webkit-scrollbar-thumb {
+  background: rgba(201, 169, 98, 0.32);
+  border-radius: 4px;
+}
+
+/* ---------- 3D ANIMATED PAGE-TURN LEAF (60 FPS GPU) ---------- */
+.tome-flip-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  pointer-events: none;
+  z-index: 20;
+  transform-style: preserve-3d;
+  display: none;
+  background: linear-gradient(90deg, #271e18 0%, #1b1410 50%, #241b15 100%);
+  border: 1px solid rgba(201, 169, 98, 0.35);
+  box-shadow: 0 0 36px rgba(0, 0, 0, 0.85);
+}
+
+.tome-flip-leaf.flip-next {
+  display: block;
+  left: 50%;
+  transform-origin: left center;
+  animation: tomeFlipNext 0.44s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+}
+
+.tome-flip-leaf.flip-prev {
+  display: block;
+  left: 0;
+  transform-origin: right center;
+  animation: tomeFlipPrev 0.44s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+}
+
+@keyframes tomeFlipNext {
+  0% { transform: rotateY(0deg); opacity: 0.95; filter: brightness(1.05); }
+  50% { transform: rotateY(-90deg); opacity: 0.98; filter: brightness(0.75); }
+  100% { transform: rotateY(-180deg); opacity: 0; filter: brightness(0.95); }
+}
+
+@keyframes tomeFlipPrev {
+  0% { transform: rotateY(0deg); opacity: 0.95; filter: brightness(1.05); }
+  50% { transform: rotateY(90deg); opacity: 0.98; filter: brightness(0.75); }
+  100% { transform: rotateY(180deg); opacity: 0; filter: brightness(0.95); }
+}
+
+/* ---------- PAGE TYPOGRAPHY & CREATURE LAYOUT ---------- */
+.tome-page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(201, 169, 98, 0.25);
+}
+
+.tome-mob-title {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 1.48rem;
+  font-weight: 700;
+  color: #f6e1b2;
+  line-height: 1.2;
+}
+
+.tome-mob-biome {
+  font-size: 0.74rem;
+  color: #b4a38d;
+  margin-top: 3px;
+}
+
+.tome-tier-badge {
+  font-family: 'Cinzel', serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--tier-color, #94a3b8);
+  color: var(--tier-color, #e5e7eb);
+  background: rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+
+.tome-portrait-frame {
+  position: relative;
+  width: 100%;
+  height: 250px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(201, 169, 98, 0.36);
+  background: radial-gradient(circle at 50% 45%, #241a15, #0c0908);
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.75), 0 8px 20px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tome-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+.tome-portrait-fallback {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tome-portrait-fallback::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(16, 11, 9, 0.55), rgba(8, 6, 5, 0.88));
+}
+
+.tome-portrait-fallback > * {
+  position: relative;
+  z-index: 2;
+}
+
+.tome-kills-ribbon {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(10, 7, 6, 0.86);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  color: #fde68a;
+}
+
+.tome-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+
+.tome-stat-cell {
+  padding: 9px 10px;
+  border-radius: 7px;
+  background: rgba(9, 7, 6, 0.72);
+  border: 1px solid rgba(201, 169, 98, 0.2);
+  text-align: center;
+}
+
+.tome-stat-cell span {
+  display: block;
+  font-family: 'Cinzel', serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a89984;
+}
+
+.tome-stat-cell strong {
+  font-family: 'Cinzel', serif;
+  font-size: 1.04rem;
+  color: var(--st-color, #fbbf24);
+}
+
+.tome-passives-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.tome-passive-chip {
+  font-family: 'Cinzel', serif;
+  font-size: 0.69rem;
+  padding: 4px 10px;
+  border-radius: 5px;
+  background: rgba(127, 29, 29, 0.28);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fecaca;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Right Page Lore & Research Sections */
+.tome-section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tome-section-title {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.86rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e9c473;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(201, 169, 98, 0.2);
+}
+
+.tome-prose {
+  margin: 0;
+  font-family: 'Georgia', serif;
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: #e4d8c3;
+}
+
+.tome-prose::first-letter {
+  font-family: 'Cinzel', serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #fbbf24;
+  margin-right: 2px;
+}
+
+.tome-lock-box {
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: rgba(8, 6, 5, 0.72);
+  border: 1px dashed rgba(148, 163, 184, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tome-lock-text {
+  font-size: 0.78rem;
+  font-style: italic;
+  color: #a89d90;
+}
+
+.tome-prog-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.tome-prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #b45309, #fbbf24);
+}
+
+.tome-readmore-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(201, 169, 98, 0.42);
+  background: linear-gradient(180deg, rgba(64, 38, 18, 0.62), rgba(26, 16, 10, 0.82));
+  color: #f6e1b2;
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.tome-readmore-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(110, 62, 22, 0.78), rgba(44, 24, 12, 0.9));
+  border-color: #fbbf24;
+  transform: translateY(-1px);
+}
+
+.tome-readmore-btn:disabled {
+  opacity: 0.62;
+  cursor: wait;
+}
+
+.tome-chronicle-expanded {
+  padding: 13px 15px;
+  border-radius: 8px;
+  background: rgba(9, 7, 6, 0.62);
+  border: 1px solid rgba(201, 169, 98, 0.24);
+  border-left: 3px solid #d4a359;
+  font-family: 'Georgia', serif;
+  font-size: 0.87rem;
+  line-height: 1.65;
+  color: #e4d8c3;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  animation: fadeIn 0.28s ease-out;
+}
+
+.tome-chronicle-subhead {
+  font-family: 'Cinzel', serif;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e9c473;
+  margin-bottom: 3px;
+}
+
+.tome-chronicle-quote {
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: rgba(245, 198, 101, 0.05);
+  border-left: 2px solid rgba(251, 191, 36, 0.55);
+  font-style: italic;
+  color: #f3dfba;
+  font-size: 0.84rem;
+}
+
+.tome-page-num {
+  margin-top: auto;
+  padding-top: 8px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.74rem;
+  color: #8f7e67;
+  text-align: center;
+}
+
+/* ---------- INDEX SPREAD ---------- */
+.tome-index-search {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(201, 169, 98, 0.35);
+  background: rgba(8, 6, 5, 0.82);
+  color: #f3e4c3;
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  outline: none;
+}
+
+.tome-index-search:focus {
+  border-color: #fbbf24;
+}
+
+.tome-index-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tome-index-group-lbl {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fbbf24;
+  margin-top: 8px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(201, 169, 98, 0.22);
+}
+
+.tome-index-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.tome-index-row:hover {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.38);
+}
+
+.tome-index-row-name {
+  font-family: 'Cinzel', serif;
+  font-size: 0.8rem;
+  color: #f3e4c3;
+}
+
+.tome-index-row-meta {
+  font-size: 0.7rem;
+  color: #a89984;
+  white-space: nowrap;
+}
+
+/* ---------- BOTTOM NAVIGATION DOCK ---------- */
+.tome-nav-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  border-radius: 9px;
+  background: rgba(11, 8, 7, 0.84);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(201, 169, 98, 0.34);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
+}
+
+.tome-nav-btn {
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(201, 169, 98, 0.34);
+  background: rgba(28, 17, 12, 0.88);
+  color: #f6e7c6;
+  font-family: 'Cinzel', serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.14s ease;
+}
+
+.tome-nav-btn:hover:not(:disabled) {
+  border-color: #fbbf24;
+  background: rgba(74, 38, 16, 0.9);
+  transform: translateY(-1px);
+}
+
+.tome-nav-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.tome-nav-counter {
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  color: #fbbf24;
+  min-width: 112px;
+  text-align: center;
+}
+
+@media (max-width: 920px) {
+  .tome-book-frame {
+    height: auto;
+    min-height: 0;
+  }
+  .tome-spread {
+    grid-template-columns: 1fr;
+  }
+  .tome-spread::after {
+    display: none;
+  }
+  .tome-page-left {
+    padding-right: 26px;
+    border-right: none;
+    border-bottom: 1px solid rgba(201, 169, 98, 0.2);
+  }
+  .tome-page-right {
+    padding-left: 26px;
+  }
+}

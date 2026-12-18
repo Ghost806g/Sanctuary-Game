@@ -1,0 +1,981 @@
+/* ==========================================================================
+   GRIMÓRIO MMO / ARPG — SANCTUARY DARK-FANTASY EDITION
+   Hotbar 7-Slots [5..11] + Acervo Ancestral + Tomo Inspetor + Altar de Fusão
+   ========================================================================== */
+
+.panel.grimoire-panel {
+  position: relative;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 84% 12%, rgba(168, 85, 247, 0.14) 0%, transparent 46%),
+    radial-gradient(ellipse at 16% 0%, rgba(185, 28, 28, 0.16) 0%, transparent 50%),
+    linear-gradient(180deg, rgba(13, 4, 7, 0.92) 0%, rgba(8, 2, 4, 0.96) 52%, rgba(5, 1, 3, 0.99) 100%),
+    url("/assets/images/menu_bg.png") center 28% / cover no-repeat;
+}
+
+/* Cores elementais compartilhadas por Hotbar, Tiles e Inspetor */
+.grimoire-hotbar-slot,
+.grimoire-skill-tile,
+.grimoire-inspector-card {
+  --el-color: #f59e0b;
+  --el-glow: rgba(245, 158, 11, 0.34);
+}
+.type-fisico { --el-color: #f87171; --el-glow: rgba(239, 68, 68, 0.4); }
+.type-luz { --el-color: #fbbf24; --el-glow: rgba(251, 191, 36, 0.45); }
+.type-arcano, .type-magico { --el-color: #60a5fa; --el-glow: rgba(59, 130, 246, 0.42); }
+.type-suporte, .type-cura { --el-color: #34d399; --el-glow: rgba(16, 185, 129, 0.42); }
+.type-fogo { --el-color: #fb923c; --el-glow: rgba(249, 115, 22, 0.44); }
+.type-gelo { --el-color: #7dd3fc; --el-glow: rgba(56, 189, 248, 0.44); }
+.type-veneno, .type-venenosa { --el-color: #a3e635; --el-glow: rgba(132, 204, 22, 0.42); }
+.type-sombra, .type-trevas, .type-necromancia, .type-caos { --el-color: #c084fc; --el-glow: rgba(168, 85, 247, 0.46); }
+.type-sangue { --el-color: #fb7185; --el-glow: rgba(244, 63, 94, 0.44); }
+
+/* Header do Grimório */
+.grimoire-panel-header {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.grimoire-header-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.grimoire-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(24, 9, 13, 0.94) 0%, rgba(10, 3, 5, 0.98) 100%);
+  border: 1px solid rgba(180, 120, 45, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 14px rgba(0, 0, 0, 0.72);
+  font-family: "Cinzel", serif;
+  text-shadow: none;
+}
+.grimoire-pill-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #b4a99a;
+}
+.grimoire-stat-pill strong {
+  font-size: 1.25rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.grimoire-stat-pill.pill-erudition {
+  border-color: rgba(192, 132, 252, 0.58);
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.25), inset 0 1px 0 rgba(216, 180, 254, 0.16);
+}
+.grimoire-stat-pill.pill-erudition strong {
+  color: #e9d5ff;
+  text-shadow: 0 0 12px rgba(168, 85, 247, 0.7);
+}
+.grimoire-stat-pill.pill-deck strong {
+  color: #fde68a;
+  text-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+}
+
+/* Barras de título internas */
+.grimoire-section-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+.grimoire-section-title {
+  font-family: "Cinzel", serif;
+  font-size: 0.92rem;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #fde68a;
+  margin: 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+}
+.grimoire-section-hint {
+  font-size: 0.74rem;
+  color: #9ca3af;
+  letter-spacing: 0.3px;
+}
+
+/* ==========================================================================
+   HOTBAR DE 7 SLOTS EQUIPADOS ([5] a [11])
+   ========================================================================== */
+.grimoire-hotbar-section {
+  padding: 15px 18px 18px;
+  margin-bottom: 26px;
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(217, 119, 6, 0.12) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(20, 7, 9, 0.88) 0%, rgba(8, 2, 4, 0.96) 100%);
+  border: 1px solid rgba(196, 134, 52, 0.38);
+  box-shadow:
+    inset 0 8px 24px rgba(0, 0, 0, 0.86),
+    inset 0 1px 0 rgba(251, 191, 36, 0.12),
+    0 8px 22px rgba(0, 0, 0, 0.62);
+}
+.grimoire-equipped-bar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 11px;
+}
+@media (max-width: 1180px) {
+  .grimoire-equipped-bar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .grimoire-equipped-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.grimoire-hotbar-slot {
+  position: relative;
+  min-height: 118px;
+  padding: 12px 8px 10px;
+  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.grimoire-hotbar-slot.empty {
+  background: radial-gradient(circle at 50% 45%, rgba(26, 11, 13, 0.36) 0%, rgba(5, 1, 3, 0.82) 82%);
+  border: 1px dashed rgba(180, 120, 45, 0.25);
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.88);
+  user-select: none;
+}
+.grimoire-hotbar-slot.filled {
+  cursor: pointer;
+  background:
+    radial-gradient(circle at 50% 24%, var(--el-glow) 0%, transparent 62%),
+    linear-gradient(165deg, rgba(28, 11, 13, 0.94) 0%, rgba(9, 3, 5, 0.98) 100%);
+  border: 1px solid color-mix(in srgb, var(--el-color) 62%, rgba(180, 120, 45, 0.35));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.grimoire-hotbar-slot.filled:hover {
+  transform: translateY(-3px);
+  border-color: var(--el-color);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.92), 0 0 18px var(--el-glow);
+}
+.grimoire-hotbar-slot.filled.is-selected {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.6), 0 0 22px rgba(245, 158, 11, 0.44);
+}
+
+.gh-keybind {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #1b0b0c, #070203);
+  border: 1px solid rgba(217, 148, 56, 0.55);
+  color: #fde68a;
+  font-family: "Cinzel", serif;
+  font-size: 0.64rem;
+  font-weight: 900;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.gh-unequip-btn {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 19px;
+  height: 19px;
+  border-radius: 4px;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  background: rgba(52, 9, 12, 0.9);
+  color: #fca5a5;
+  font-size: 0.82rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+.grimoire-hotbar-slot:hover .gh-unequip-btn {
+  opacity: 1;
+}
+.gh-unequip-btn:hover {
+  background: #dc2626;
+  color: #fff;
+  border-color: #f87171;
+}
+
+.gh-icon-frame {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1.5px solid var(--el-color);
+  background: #070203;
+  box-shadow: 0 0 12px var(--el-glow), inset 0 0 6px rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.gh-icon-frame img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  display: block;
+}
+.gh-fallback-sigil {
+  color: var(--el-color);
+  font-size: 1.2rem;
+}
+.gh-slot-name {
+  font-family: "Cinzel", serif;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #f8efdf;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gh-slot-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.gh-cost {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #93c5fd;
+  font-variant-numeric: tabular-nums;
+}
+.gh-empty-rune {
+  font-size: 1.2rem;
+  color: rgba(245, 158, 11, 0.24);
+}
+.gh-empty-label {
+  font-family: "Cinzel", serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(214, 207, 196, 0.3);
+}
+
+/* DIAMANTES DE RANK (5 RUNAS) */
+.g-rank-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.g-pip {
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border: 1px solid rgba(180, 130, 60, 0.42);
+  background: rgba(8, 3, 4, 0.9);
+  display: inline-block;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.g-pip.filled {
+  background: #fbbf24;
+  border-color: #fef3c7;
+  box-shadow: 0 0 7px rgba(251, 191, 36, 0.8);
+}
+.g-pip.filled.maxed {
+  background: #c084fc;
+  border-color: #f3e8ff;
+  box-shadow: 0 0 9px rgba(192, 132, 252, 0.9);
+}
+
+/* ==========================================================================
+   LAYOUT MASTER-DETAIL: ACERVO ANCESTRAL (ESQ) + TOMO INSPETOR (DIR)
+   ========================================================================== */
+.grimoire-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 1120px) {
+  .grimoire-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Abas de Filtro */
+.grimoire-filter-tabs {
+  display: inline-flex;
+  border: 1px solid rgba(180, 120, 45, 0.42);
+  border-radius: 5px;
+  overflow: hidden;
+  background: rgba(10, 3, 5, 0.94);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+.grimoire-filter-btn {
+  font-family: "Cinzel", serif;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.75px;
+  text-transform: uppercase;
+  color: #b4a99a;
+  background: transparent;
+  border: none;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.grimoire-filter-btn + .grimoire-filter-btn {
+  border-left: 1px solid rgba(180, 120, 45, 0.25);
+}
+.grimoire-filter-btn:hover {
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.14);
+}
+.grimoire-filter-btn.active {
+  color: #fde68a;
+  background: linear-gradient(180deg, rgba(110, 24, 22, 0.88) 0%, rgba(44, 10, 10, 0.96) 100%);
+  box-shadow: inset 0 -2px 0 #fbbf24;
+}
+
+/* Grade de Habilidades do Acervo */
+.grimoire-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 780px) {
+  .grimoire-roster-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.grimoire-skill-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  background:
+    radial-gradient(circle at 10% 50%, color-mix(in srgb, var(--el-glow) 32%, transparent) 0%, transparent 55%),
+    linear-gradient(155deg, rgba(22, 8, 11, 0.9) 0%, rgba(9, 3, 5, 0.97) 100%);
+  border: 1px solid rgba(180, 120, 45, 0.26);
+  border-left: 3px solid var(--el-color);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.74), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.grimoire-skill-tile:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--el-color) 68%, rgba(251, 191, 36, 0.45));
+  background:
+    radial-gradient(circle at 12% 50%, color-mix(in srgb, var(--el-glow) 52%, transparent) 0%, transparent 58%),
+    linear-gradient(155deg, rgba(32, 12, 15, 0.95) 0%, rgba(12, 4, 6, 0.99) 100%);
+  box-shadow: 0 9px 22px rgba(0, 0, 0, 0.88), 0 0 18px var(--el-glow);
+}
+.grimoire-skill-tile.is-selected {
+  border-color: #fbbf24;
+  border-left-color: #fbbf24;
+  background:
+    radial-gradient(circle at 14% 50%, rgba(245, 158, 11, 0.22) 0%, transparent 60%),
+    linear-gradient(155deg, rgba(50, 22, 12, 0.95) 0%, rgba(16, 5, 7, 0.99) 100%);
+  box-shadow:
+    0 0 0 1px rgba(251, 191, 36, 0.48),
+    0 10px 24px rgba(0, 0, 0, 0.9),
+    0 0 22px rgba(245, 158, 11, 0.3);
+}
+.grimoire-skill-tile.is-locked {
+  opacity: 0.76;
+}
+.grimoire-skill-tile.is-locked:hover,
+.grimoire-skill-tile.is-locked.is-selected {
+  opacity: 1;
+}
+
+.gt-icon-socket {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--el-color) 78%, #fff 12%);
+  background: #070203;
+  box-shadow: 0 0 14px var(--el-glow), inset 0 0 6px rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gt-icon-socket img {
+  width: 54px;
+  height: 54px;
+  object-fit: cover;
+  display: block;
+}
+.grimoire-skill-tile.is-locked .gt-icon-socket img {
+  filter: grayscale(65%) brightness(0.74);
+}
+
+.gt-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gt-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.gt-name {
+  font-family: "Cinzel", serif;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #f8efdf;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gt-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.gt-badge {
+  flex-shrink: 0;
+  font-family: "Cinzel", serif;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.gt-badge.badge-equipped {
+  color: #fde68a;
+  background: rgba(180, 83, 9, 0.3);
+  border: 1px solid rgba(251, 191, 36, 0.6);
+}
+.gt-badge.badge-ultimate {
+  color: #fef08a;
+  background: linear-gradient(135deg, rgba(126, 34, 206, 0.5), rgba(180, 83, 9, 0.45));
+  border: 1px solid rgba(251, 191, 36, 0.72);
+}
+.gt-badge.badge-master {
+  color: #e9d5ff;
+  background: rgba(126, 34, 206, 0.34);
+  border: 1px solid rgba(192, 132, 252, 0.6);
+}
+.gt-badge.badge-learned {
+  color: #6ee7b7;
+  background: rgba(6, 95, 70, 0.3);
+  border: 1px solid rgba(52, 211, 153, 0.48);
+}
+.gt-badge.badge-locked {
+  color: #fca5a5;
+  background: rgba(127, 29, 29, 0.3);
+  border: 1px solid rgba(239, 68, 68, 0.44);
+}
+
+.gt-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.gt-chip {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.gt-chip.chip-cost {
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.32);
+}
+.gt-chip.chip-type {
+  color: var(--el-color);
+  border-color: color-mix(in srgb, var(--el-color) 40%, transparent);
+}
+.gt-chip.chip-effect {
+  color: #d8b4fe;
+  border-color: rgba(192, 132, 252, 0.32);
+}
+
+.gt-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+}
+.gt-rank-text {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #a89f91;
+  font-variant-numeric: tabular-nums;
+}
+.grimoire-empty-filter {
+  grid-column: 1 / -1;
+  padding: 36px 20px;
+  text-align: center;
+  font-style: italic;
+  color: #9ca3af;
+  border-radius: 7px;
+  border: 1px dashed rgba(180, 120, 45, 0.28);
+  background: rgba(8, 2, 4, 0.65);
+}
+
+/* ==========================================================================
+   PAINEL INSPETOR LATERAL (TOMO DETALHADO COM MOLDURA GÓTICA 9-SLICE)
+   ========================================================================== */
+.grimoire-inspector-col {
+  position: sticky;
+  top: 72px;
+}
+.grimoire-inspector-card {
+  position: relative;
+  padding: 24px 22px 22px;
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--el-glow) 0%, transparent 52%),
+    linear-gradient(175deg, rgba(24, 9, 12, 0.97) 0%, rgba(8, 2, 4, 0.99) 100%);
+  border: 1px solid color-mix(in srgb, var(--el-color) 52%, rgba(196, 134, 52, 0.45));
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.92),
+    0 0 26px color-mix(in srgb, var(--el-glow) 60%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.grimoire-inspector-card::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  z-index: 2;
+  border: 18px solid transparent;
+  border-image: url("/assets/images/ui/borders/PNG/Double/Border/panel-border-000.webp") 32 stretch;
+  filter: sepia(1) saturate(2.8) hue-rotate(6deg) brightness(0.76)
+    drop-shadow(0 0 6px rgba(245, 158, 11, 0.3));
+  opacity: 0.92;
+}
+.gi-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(196, 134, 52, 0.25);
+}
+.gi-icon-frame {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--el-color);
+  background: #070203;
+  box-shadow: 0 0 20px var(--el-glow), inset 0 0 8px rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gi-icon-frame img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  display: block;
+}
+.gi-head-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gi-type-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.gi-type-tag {
+  font-family: "Cinzel", serif;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: var(--el-color);
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid color-mix(in srgb, var(--el-color) 50%, transparent);
+}
+.gi-cost-tag {
+  font-family: "Cinzel", serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: #93c5fd;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(96, 165, 250, 0.38);
+}
+.gi-title {
+  font-family: "Cinzel Decorative", "Cinzel", serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: #fef3c7;
+  line-height: 1.2;
+  margin: 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+}
+.gi-rank-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gi-rank-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #d6cfc4;
+  font-variant-numeric: tabular-nums;
+}
+
+.gi-mastery-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(6, 2, 3, 0.9);
+  border: 1px solid rgba(180, 120, 45, 0.25);
+  overflow: hidden;
+}
+.gi-mastery-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #b45309, #fbbf24);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
+  transition: width 0.3s ease;
+}
+.grimoire-inspector-card.maxed-out .gi-mastery-fill {
+  background: linear-gradient(90deg, #7e22ce, #e879f9);
+  box-shadow: 0 0 12px rgba(192, 132, 252, 0.8);
+}
+
+.gi-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.gi-metric-box {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(6, 2, 3, 0.76);
+  border: 1px solid rgba(180, 120, 45, 0.26);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.gi-metric-label {
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.85px;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+.gi-metric-val {
+  font-family: "Cinzel", serif;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.gi-metric-val.val-gold { color: #fde68a; }
+.gi-metric-val.val-arcane { color: #d8b4fe; }
+
+.gi-reqs-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gi-req-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 5px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.gi-req-item.req-met {
+  color: #86efac;
+  background: rgba(6, 78, 59, 0.32);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+.gi-req-item.req-missing {
+  color: #fca5a5;
+  background: rgba(127, 29, 29, 0.32);
+  border: 1px solid rgba(239, 68, 68, 0.48);
+}
+
+.gi-desc-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.gi-block-title {
+  font-family: "Cinzel", serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: #a89f91;
+}
+.gi-desc-text {
+  font-size: 0.86rem;
+  line-height: 1.56;
+  color: #e5e7eb;
+  margin: 0;
+}
+
+.gi-awakening-box {
+  padding: 13px 14px;
+  border-radius: 6px;
+  background: rgba(8, 3, 5, 0.82);
+  border: 1px solid rgba(180, 120, 45, 0.28);
+  border-left: 3px solid #b45309;
+}
+.gi-awakening-box.unlocked {
+  background: linear-gradient(135deg, rgba(72, 34, 6, 0.6) 0%, rgba(18, 7, 4, 0.94) 100%);
+  border-color: rgba(251, 191, 36, 0.6);
+  border-left-color: #fbbf24;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.24);
+}
+.gi-awakening-head {
+  font-family: "Cinzel", serif;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.95px;
+  text-transform: uppercase;
+  color: #f59e0b;
+  margin-bottom: 5px;
+}
+.gi-awakening-box.unlocked .gi-awakening-head {
+  color: #fde68a;
+}
+.gi-awakening-text {
+  font-size: 0.81rem;
+  line-height: 1.5;
+  color: #d6cfc4;
+  margin: 0;
+}
+.gi-awakening-box.unlocked .gi-awakening-text {
+  color: #fef3c7;
+}
+
+.gi-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 2px;
+}
+.gi-btn {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 6px;
+  font-family: "Cinzel", serif;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.95px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.gi-btn:disabled {
+  opacity: 0.44;
+  cursor: not-allowed;
+  filter: grayscale(42%);
+}
+.gi-btn-upgrade {
+  background: linear-gradient(180deg, #991b1b 0%, #450a0a 100%);
+  border: 1px solid #f59e0b;
+  color: #fef3c7;
+  box-shadow: 0 4px 16px rgba(127, 29, 29, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.gi-btn-upgrade:not(:disabled):hover {
+  transform: translateY(-1px);
+  filter: brightness(1.16);
+  box-shadow: 0 6px 22px rgba(245, 158, 11, 0.44);
+}
+.gi-btn-equip {
+  background: linear-gradient(180deg, rgba(6, 78, 59, 0.92) 0%, rgba(4, 34, 24, 0.98) 100%);
+  border: 1px solid #34d399;
+  color: #a7f3d0;
+}
+.gi-btn-equip:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 18px rgba(16, 185, 129, 0.42);
+}
+.gi-btn-unequip {
+  background: linear-gradient(180deg, rgba(68, 14, 18, 0.9) 0%, rgba(24, 5, 7, 0.98) 100%);
+  border: 1px solid rgba(239, 68, 68, 0.65);
+  color: #fca5a5;
+}
+.gi-btn-unequip:not(:disabled):hover {
+  border-color: #ef4444;
+  color: #fff;
+  box-shadow: 0 5px 18px rgba(239, 68, 68, 0.38);
+}
+
+/* ==========================================================================
+   ALTAR DE FUSÃO ARCANA GÓTICO
+   ========================================================================== */
+.fusion-altar-container {
+  position: relative;
+  margin-top: 28px;
+  padding: 22px 24px;
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 12% 20%, rgba(168, 85, 247, 0.16) 0%, transparent 55%),
+    linear-gradient(165deg, rgba(22, 8, 28, 0.92) 0%, rgba(9, 3, 12, 0.98) 100%);
+  border: 1px solid rgba(168, 85, 247, 0.44);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.78), inset 0 0 24px rgba(88, 28, 135, 0.18);
+}
+.fusion-altar-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.fusion-altar-sigil {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: radial-gradient(circle at 30% 25%, rgba(192, 132, 252, 0.28), rgba(14, 5, 22, 0.96) 75%);
+  border: 1px solid rgba(192, 132, 252, 0.6);
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fusion-sigil-svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+  background-color: #d8b4fe;
+  -webkit-mask-image: var(--fusion-icon);
+  mask-image: var(--fusion-icon);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  filter: drop-shadow(0 0 6px rgba(192, 132, 252, 0.85));
+}
+.fusion-altar-title {
+  font-family: "Cinzel Decorative", "Cinzel", serif;
+  font-size: 1.18rem;
+  color: #e9d5ff;
+  margin: 0 0 4px 0;
+  text-shadow: 0 0 12px rgba(168, 85, 247, 0.5);
+}
+.fusion-altar-desc {
+  font-size: 0.82rem;
+  color: #b4a9b8;
+  margin: 0;
+}
+.fusion-altar-desc strong {
+  color: #fca5a5;
+}
+.fusion-altar-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.fusion-select-wrap {
+  flex: 1;
+  min-width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.fusion-select-label {
+  font-family: "Cinzel", serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.95px;
+  text-transform: uppercase;
+  color: #c084fc;
+}
+.fusion-select {
+  width: 100%;
+  padding: 10px 12px;
+  background: rgba(8, 3, 12, 0.92);
+  color: #f3e8ff;
+  border: 1px solid rgba(168, 85, 247, 0.48);
+  border-radius: 6px;
+  font-family: "Cinzel", serif;
+  font-size: 0.84rem;
+  outline: none;
+  cursor: pointer;
+}
+.fusion-select:focus {
+  border-color: #d8b4fe;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.38);
+}
+.fusion-plus-node {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(126, 34, 206, 0.28);
+  border: 1px solid rgba(192, 132, 252, 0.55);
+  color: #e9d5ff;
+  font-size: 1.25rem;
+  font-weight: 900;
+  margin-bottom: 2px;
+}
+.fusion-fuse-btn {
+  padding: 11px 22px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #7e22ce 0%, #4c1d95 100%);
+  border: 1px solid #c084fc;
+  color: #faf5ff;
+  font-family: "Cinzel", serif;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(126, 34, 206, 0.54);
+  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.fusion-fuse-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.16);
+  box-shadow: 0 6px 24px rgba(168, 85, 247, 0.76);
+}
+.fusion-result-banner {
+  margin-top: 14px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-align: center;
+}

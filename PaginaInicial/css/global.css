@@ -69,16 +69,27 @@ html {
 }
 
 .panel {
-  background: rgba(10, 3, 4, 0.95);
-  /* border: 1px solid var(--border-light); Removido em favor da borda do Kenney */
-  border-style: solid;
-  border-width: 16px;
-  border-image: url("../assets/images/ui/panel-border.webp") 16 stretch;
-  border-radius: 6px; /* Pode não funcionar com border-image dependendo do browser, mas é bom fallback */
-  padding: 25px; /* Ajustado um pouco para compensar a borda de 16px */
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.9) inset;
+  background: linear-gradient(180deg, rgba(16, 5, 7, 0.96) 0%, rgba(8, 2, 4, 0.98) 100%);
+  border: 1px solid rgba(180, 120, 40, 0.28);
+  border-radius: 6px;
+  padding: 28px;
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.92),
+    inset 0 0 36px rgba(0, 0, 0, 0.85);
   margin-bottom: 30px;
   position: relative;
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  z-index: 2;
+  border: 18px solid transparent;
+  border-image: url("/assets/images/ui/borders/PNG/Double/Border/panel-border-000.webp") 32 stretch;
+  filter: sepia(1) saturate(2.4) hue-rotate(6deg) brightness(0.68)
+    drop-shadow(0 0 4px rgba(245, 158, 11, 0.25));
+  opacity: 0.88;
 }
 
 .tooltip {
@@ -404,4 +415,243 @@ h6 {
 .icon-attack {
   filter: invert(70%) sepia(6%) saturate(22%) hue-rotate(338deg)
     brightness(101%) contrast(89%); /* Prata/Cinza */
+}
+
+/* ==========================================================================
+   HUD AUDIO MIXER WIDGET (Dark Fantasy — Jogo.html & Lore.html)
+   ========================================================================== */
+.hud-audio-widget {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  z-index: 950;
+}
+
+.hud-audio-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(180, 120, 45, 0.38);
+  background: linear-gradient(180deg, rgba(30, 14, 14, 0.92) 0%, rgba(12, 5, 6, 0.95) 100%);
+  color: #fde68a;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hud-audio-trigger:hover,
+.hud-audio-widget.is-open .hud-audio-trigger {
+  border-color: rgba(251, 191, 36, 0.78);
+  background: linear-gradient(180deg, rgba(52, 22, 16, 0.96) 0%, rgba(20, 7, 8, 0.98) 100%);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.22);
+}
+
+.hud-audio-widget.is-muted .hud-audio-trigger {
+  color: #9ca3af;
+  border-color: rgba(120, 113, 108, 0.35);
+}
+
+.hud-audio-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hud-audio-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.hud-audio-bars i {
+  display: block;
+  width: 2px;
+  height: 3px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.45;
+  transition: height 0.2s ease, opacity 0.2s ease;
+}
+
+.hud-audio-widget.is-playing:not(.is-muted) .hud-audio-bars i {
+  opacity: 0.95;
+  animation: hudAudioEq 1.05s ease-in-out infinite;
+}
+
+.hud-audio-widget.is-playing:not(.is-muted) .hud-audio-bars i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.hud-audio-widget.is-playing:not(.is-muted) .hud-audio-bars i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+@keyframes hudAudioEq {
+  0%, 100% { height: 3px; }
+  50% { height: 11px; }
+}
+
+.hud-audio-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 256px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(217, 158, 56, 0.42);
+  background: linear-gradient(180deg, rgba(20, 8, 10, 0.98) 0%, rgba(9, 4, 5, 0.99) 100%);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(251, 191, 36, 0.14);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 9999;
+}
+
+.hud-audio-popover[hidden] {
+  display: none !important;
+}
+
+.hud-audio-pop-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(180, 120, 45, 0.22);
+}
+
+.hud-audio-kicker {
+  font-family: "Cinzel", serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: rgba(251, 191, 36, 0.72);
+}
+
+.hud-audio-now {
+  font-family: "Cinzel", serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-audio-row {
+  display: grid;
+  grid-template-columns: 24px 52px 1fr 34px;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-audio-mini-mute {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid rgba(180, 120, 45, 0.28);
+  background: rgba(255, 255, 255, 0.03);
+  color: #fde68a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.hud-audio-mini-mute:hover {
+  border-color: rgba(251, 191, 36, 0.65);
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.hud-audio-mini-mute.muted {
+  color: #71717a;
+  border-color: rgba(113, 113, 122, 0.28);
+}
+
+.hud-audio-label {
+  font-family: "Cinzel", serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #e4e4e7;
+  letter-spacing: 0.4px;
+}
+
+.hud-audio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
+  cursor: pointer;
+}
+
+.hud-audio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fde68a 0%, #d97706 100%);
+  border: 1px solid #451a03;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+  cursor: pointer;
+}
+
+.hud-audio-slider::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fde68a 0%, #d97706 100%);
+  border: 1px solid #451a03;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+  cursor: pointer;
+}
+
+.hud-audio-pct {
+  font-family: "Cinzel", serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #a1a1aa;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-audio-pop-foot {
+  padding-top: 6px;
+  border-top: 1px solid rgba(180, 120, 45, 0.2);
+}
+
+.hud-audio-master-btn {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(185, 28, 28, 0.45);
+  background: linear-gradient(180deg, rgba(69, 10, 10, 0.82) 0%, rgba(28, 5, 6, 0.92) 100%);
+  color: #fca5a5;
+  font-family: "Cinzel", serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.hud-audio-master-btn:hover {
+  border-color: rgba(239, 68, 68, 0.75);
+  color: #fff;
+}
+
+.hud-audio-master-btn.is-muted {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: linear-gradient(180deg, rgba(66, 32, 6, 0.85) 0%, rgba(28, 14, 4, 0.95) 100%);
+  color: #fde68a;
 }

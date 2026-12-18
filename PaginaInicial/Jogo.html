@@ -60,15 +60,26 @@
       href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=UnifrakturCook:wght=700&family=Cinzel+Decorative:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/global.css?v=13" />
-    <link rel="stylesheet" href="css/jogo_v2.css?v=24" />
+    <link rel="stylesheet" href="css/global.css?v=15" />
+    <link rel="stylesheet" href="css/jogo_v2.css?v=49" />
+    <link rel="stylesheet" href="css/grimoire.css?v=1" />
+    <link rel="stylesheet" href="css/fusion_altar.css?v=1" />
+    <link rel="stylesheet" href="css/bounties.css?v=1" />
+    <link rel="stylesheet" href="css/mine.css?v=1" />
+    <link rel="stylesheet" href="css/forge.css?v=5" />
+    <link rel="stylesheet" href="css/alchemy.css?v=1" />
+    <link rel="stylesheet" href="css/tavern.css?v=1" />
+    <link rel="stylesheet" href="css/camp.css?v=4" />
+    <link rel="stylesheet" href="css/pantheon.css?v=1" />
+    <link rel="stylesheet" href="css/achievements.css?v=1" />
+    <link rel="stylesheet" href="css/guild.css?v=1" />
     <link rel="stylesheet" href="css/lore_dark.css?v=13" />
 
     <style>
       /* INJECTED TRIPTYCH CSS TO BYPASS VITE/TAURI CACHE */
 
       body {
-        padding-top: 55px !important;
+        padding-top: 52px !important;
       }
 
       @keyframes fadeIn {
@@ -94,45 +105,64 @@
         display: none !important;
       }
 
-      /* Floating combat notifications */
+      /* Floating combat chronicle (Crônica do Abismo - margem direita, sem tapar hotbar) */
       .floating-log-container {
         position: fixed;
-        bottom: 60px;
-        left: 50%;
-        transform: translateX(-50%);
+        top: 185px;
+        right: 22px;
         z-index: 9000;
         display: flex;
-        flex-direction: column-reverse;
-        align-items: center;
-        gap: 6px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
         pointer-events: none;
-        max-width: 700px;
-        width: 100%;
+        width: 295px;
+        max-width: calc(100vw - 40px);
+      }
+      @media (max-width: 1320px) {
+        .floating-log-container {
+          top: 66px;
+          right: auto;
+          left: 50%;
+          transform: translateX(-50%);
+          width: min(560px, calc(100vw - 40px));
+          align-items: center;
+        }
       }
       .floating-log-entry {
-        padding: 8px 20px;
-        border-radius: 6px;
-        font-size: 0.85rem;
+        position: relative;
+        padding: 9px 14px 9px 15px;
+        border-radius: 7px;
+        font-size: 0.82rem;
+        line-height: 1.38;
         font-family: 'Cinzel', serif;
-        letter-spacing: 0.5px;
-        background: rgba(0, 0, 0, 0.85);
+        letter-spacing: 0.35px;
+        background: linear-gradient(90deg, rgba(12, 4, 6, 0.92) 0%, rgba(16, 6, 9, 0.78) 100%);
         border: 1px solid rgba(255, 255, 255, 0.08);
-        text-align: center;
-        animation: floatLogIn 0.4s ease-out forwards, floatLogOut 0.6s ease-in 3.5s forwards;
-        text-shadow: 0 1px 3px rgba(0,0,0,0.9);
-        backdrop-filter: blur(4px);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 100%;
+        border-left: 3px solid var(--log-accent, #d4d4d8);
+        text-align: left;
+        animation: floatLogIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards, floatLogOut 0.55s ease-in 3.65s forwards;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7), inset 0 0 12px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(6px);
+        white-space: normal;
+        word-break: break-word;
+      }
+      .floating-log-entry.log-type-danger {
+        background: linear-gradient(90deg, rgba(58, 8, 12, 0.94) 0%, rgba(22, 4, 7, 0.84) 100%);
+        box-shadow: 0 6px 20px rgba(220, 38, 38, 0.35), inset 0 0 14px rgba(220, 38, 38, 0.2);
+      }
+      .floating-log-entry.log-type-reward {
+        background: linear-gradient(90deg, rgba(46, 28, 6, 0.94) 0%, rgba(18, 10, 4, 0.84) 100%);
+        box-shadow: 0 6px 20px rgba(251, 191, 36, 0.28), inset 0 0 14px rgba(251, 191, 36, 0.16);
       }
       @keyframes floatLogIn {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
+        from { opacity: 0; transform: translateX(26px); }
+        to { opacity: 1; transform: translateX(0); }
       }
       @keyframes floatLogOut {
-        from { opacity: 1; }
-        to { opacity: 0; transform: translateY(-15px); }
+        from { opacity: 1; transform: translateX(0); }
+        to { opacity: 0; transform: translateX(14px); }
       }
 
       /* Hide path choice buttons — keyboard shortcuts still work */
@@ -140,82 +170,574 @@
         display: none !important;
       }
 
-      /* PAPERDOLL 3D INJECTIONS */
-      .paperdoll-3d-layout {
+      /* =====================================================================
+         PERFIL DO PERSONAGEM — ESTILO DIABLO IV (2 VISÕES: HERÓI | ESTATÍSTICAS)
+         ===================================================================== */
+      .ficha-subnav {
         display: flex;
-        justify-content: space-between;
         align-items: center;
-        gap: 20px;
-        perspective: 1200px;
-        padding: 20px;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
       }
-      .paperdoll-column {
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
-        flex: 1;
+      .ficha-subnav-tabs {
+        display: inline-flex;
+        gap: 8px;
+        padding: 4px;
+        border-radius: 8px;
+        background: rgba(10, 5, 6, 0.85);
+        border: 1px solid rgba(180, 120, 45, 0.3);
       }
-      .left-column .eq-slot {
-        transform: rotateY(15deg);
-        transition:
-          transform 0.3s ease,
-          box-shadow 0.3s ease;
+      .ficha-subtab-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 18px;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #b8afa2;
+        font-family: "Cinzel", serif;
+        font-size: 0.82rem;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.16s ease;
       }
-      .left-column .eq-slot:hover {
-        transform: rotateY(0deg) scale(1.05) translateZ(20px);
+      .ficha-subtab-btn:hover {
+        color: #fef3c7;
+        background: rgba(251, 191, 36, 0.08);
       }
-      .right-column .eq-slot {
-        transform: rotateY(-15deg);
-        transition:
-          transform 0.3s ease,
-          box-shadow 0.3s ease;
+      .ficha-subtab-btn.active {
+        color: #fde68a;
+        background: linear-gradient(160deg, rgba(127, 29, 29, 0.55), rgba(28, 10, 10, 0.92));
+        border-color: rgba(251, 191, 36, 0.62);
+        box-shadow: 0 0 16px rgba(180, 83, 9, 0.28);
       }
-      .right-column .eq-slot:hover {
-        transform: rotateY(0deg) scale(1.05) translateZ(20px);
+      .ficha-points-pill {
+        background: #b91c1c;
+        color: #fef2f2;
+        font-size: 0.68rem;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-weight: 900;
+        letter-spacing: 0.3px;
       }
-      .paperdoll-center-avatar {
-        flex: 1.5;
-        display: flex;
+
+      /* PALCO PRINCIPAL DO HERÓI (COESO E CENTRALIZADO ESTILO DIABLO IV) */
+      .ficha-hero-canvas {
+        position: relative;
+        width: 100%;
+        padding: 18px 22px 16px;
+        border-radius: 10px;
+        background:
+          radial-gradient(ellipse at 45% 48%, rgba(180, 83, 9, 0.16) 0%, rgba(12, 5, 7, 0.9) 55%, rgba(6, 2, 3, 0.97) 100%);
+        border: 1px solid rgba(180, 120, 45, 0.24);
+        margin-bottom: 18px;
+        overflow: hidden;
+      }
+      .ficha-hero-canvas.has-class-bg {
+        background:
+          radial-gradient(ellipse 64% 72% at 44% 48%, rgba(8, 4, 6, 0.12) 0%, rgba(6, 3, 5, 0.56) 62%, rgba(5, 2, 3, 0.92) 100%),
+          linear-gradient(180deg, rgba(6, 2, 3, 0.42) 0%, rgba(6, 2, 3, 0.15) 45%, rgba(5, 2, 3, 0.86) 100%),
+          var(--hero-profile-bg) center / cover no-repeat;
+        border-color: rgba(217, 119, 6, 0.36);
+        box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.72);
+      }
+      .ficha-hero-canvas.has-class-bg .d4-side-hud {
+        background: rgba(8, 4, 6, 0.84);
+        backdrop-filter: blur(6px);
+      }
+      #paperdoll-slots-mesh.paperdoll-container {
+        display: block !important;
+        width: 100%;
+        padding: 0;
+        background: transparent;
+        border: none;
+      }
+
+      .d4-hero-stage {
+        display: grid;
+        grid-template-columns: 96px minmax(380px, 500px) 96px;
         justify-content: center;
         align-items: center;
-        transform-style: preserve-3d;
+        gap: 28px;
+        min-height: 550px;
+        margin: 0 auto;
       }
-      .pd-avatar-mesh {
+      @media (max-width: 780px) {
+        .d4-hero-stage {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+        .d4-slot-col {
+          flex-direction: row !important;
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+      }
+
+      .d4-slot-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        z-index: 3;
+      }
+
+      /* SLOT PURO DE ÍCONE (FOLGADO, SEM CORTE E SEM TEXTO DENTRO) */
+      .d4-hero-stage .d4-eq-slot {
         position: relative;
-        width: 280px;
-        height: 450px;
-        transform-style: preserve-3d;
+        width: 92px !important;
+        height: 92px !important;
+        min-width: 92px !important;
+        min-height: 92px !important;
+        padding: 12px !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+        border-radius: 9px;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background:
+          radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.05), rgba(8, 4, 6, 0.92));
+        border: 1.5px solid rgba(160, 126, 78, 0.36);
+        box-shadow:
+          inset 0 0 18px rgba(0, 0, 0, 0.85),
+          0 6px 16px rgba(0, 0, 0, 0.65);
+        cursor: pointer;
+        transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+        overflow: visible !important;
       }
-      .pd-avatar-img {
+      .d4-hero-stage .d4-eq-slot[data-slot-key="arma"],
+      .d4-hero-stage .d4-eq-slot[data-slot-key="escudo"] {
+        height: 112px !important;
+        min-height: 112px !important;
+        padding: 14px !important;
+      }
+      .d4-hero-stage .d4-eq-slot:hover {
+        transform: translateY(-2px) scale(1.06);
+        border-color: rgba(251, 191, 36, 0.92);
+        box-shadow:
+          inset 0 0 14px rgba(251, 191, 36, 0.18),
+          0 10px 24px rgba(0, 0, 0, 0.85),
+          0 0 18px rgba(245, 158, 11, 0.38);
+        z-index: 10;
+      }
+      .d4-hero-stage .d4-eq-slot.empty-equip {
+        background: rgba(8, 5, 7, 0.62);
+        border-style: dashed;
+        border-color: rgba(148, 163, 184, 0.24);
+      }
+      .d4-hero-stage .d4-eq-slot.empty-equip .d4-slot-svg {
+        opacity: 0.26;
+        background-color: #cbd5e1;
+      }
+
+      /* CORES POR RARIDADE (FILETE + BRILHO INTERNO ESTILO DIABLO) */
+      .d4-hero-stage .d4-eq-slot.rarity-comum,
+      .d4-hero-stage .d4-eq-slot.rarity-normal {
+        border-color: rgba(148, 163, 184, 0.55);
+      }
+      .d4-hero-stage .d4-eq-slot.rarity-incomum,
+      .d4-hero-stage .d4-eq-slot.rarity-magico {
+        border-color: rgba(74, 222, 128, 0.72);
+        background: radial-gradient(circle at 50% 45%, rgba(34, 197, 94, 0.22), rgba(7, 14, 10, 0.92));
+      }
+      .d4-hero-stage .d4-eq-slot.rarity-raro {
+        border-color: rgba(96, 165, 250, 0.78);
+        background: radial-gradient(circle at 50% 45%, rgba(59, 130, 246, 0.24), rgba(7, 12, 22, 0.92));
+      }
+      .d4-hero-stage .d4-eq-slot.rarity-epico {
+        border-color: rgba(192, 132, 252, 0.84);
+        background: radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.26), rgba(16, 7, 24, 0.92));
+        box-shadow: inset 0 0 18px rgba(168, 85, 247, 0.24), 0 6px 18px rgba(0, 0, 0, 0.72);
+      }
+      .d4-hero-stage .d4-eq-slot.rarity-lendario {
+        border-color: rgba(251, 146, 60, 0.92);
+        background: radial-gradient(circle at 50% 45%, rgba(249, 115, 22, 0.28), rgba(24, 10, 4, 0.92));
+        box-shadow: inset 0 0 18px rgba(249, 115, 22, 0.28), 0 0 16px rgba(245, 158, 11, 0.24);
+      }
+      .d4-hero-stage .d4-eq-slot.rarity-mitico {
+        border-color: rgba(244, 63, 94, 0.96);
+        background: radial-gradient(circle at 50% 45%, rgba(244, 63, 94, 0.32), rgba(26, 4, 12, 0.94));
+        box-shadow: inset 0 0 20px rgba(244, 63, 94, 0.34), 0 0 20px rgba(244, 63, 94, 0.38);
+      }
+
+      .d4-slot-svg {
+        width: 46px;
+        height: 46px;
+        display: block;
+        background-color: #fde68a;
+        -webkit-mask: var(--slot-icon) center / contain no-repeat;
+        mask: var(--slot-icon) center / contain no-repeat;
+        pointer-events: none;
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+      }
+      .d4-slot-art-img {
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        image-rendering: auto;
+        pointer-events: none;
+        filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9));
+      }
+      .d4-slot-temper {
+        position: absolute;
+        top: 4px;
+        right: 5px;
+        font-family: "Cinzel", serif;
+        font-size: 0.64rem;
+        font-weight: 900;
+        color: #fde68a;
+        background: rgba(12, 6, 4, 0.88);
+        border: 1px solid rgba(251, 191, 36, 0.5);
+        border-radius: 4px;
+        padding: 0 4px;
+        line-height: 1.3;
+        pointer-events: none;
+      }
+      .d4-slot-broken {
+        position: absolute;
+        top: 4px;
+        left: 5px;
+        font-size: 0.68rem;
+        pointer-events: none;
+      }
+      .d4-slot-sockets {
+        position: absolute;
+        bottom: 4px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 4px;
+        pointer-events: none;
+      }
+      .d4-slot-gem {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.65);
+      }
+      .d4-slot-gem.filled {
+        background: #fde047;
+        border-color: #fff;
+        box-shadow: 0 0 6px #facc15;
+      }
+
+      /* CENTRO: PERSONAGEM LIVRE, SEM BORDA DA CARTA E FUNDIDO AO PALCO */
+      .d4-center-figure {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 520px;
+        width: 100%;
+      }
+      .d4-figure-wrap {
+        position: relative;
+        width: 100%;
+        max-width: 500px;
+        height: clamp(500px, 68vh, 640px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border-radius: 14px;
+      }
+      .d4-figure-halo {
+        position: absolute;
+        inset: -16px;
+        background:
+          url("/assets/images/ui/runic_halo.svg") center / contain no-repeat,
+          radial-gradient(circle, rgba(217, 119, 6, 0.22) 0%, rgba(127, 29, 29, 0.08) 46%, transparent 72%);
+        opacity: 0.65;
+        pointer-events: none;
+        animation: runicHaloSpin 72s linear infinite;
+      }
+      @keyframes runicHaloSpin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      .d4-figure-img {
+        position: relative;
+        z-index: 2;
         width: 100%;
         height: 100%;
         object-fit: cover;
-        border-radius: 12px;
-        border: 2px solid #92400e;
-        box-shadow:
-          0 10px 40px rgba(0, 0, 0, 0.8),
-          inset 0 0 20px rgba(146, 64, 14, 0.5);
-        transform: translateZ(30px);
+        object-position: center 22%;
+        transform: scale(1.09);
+        border: none;
+        box-shadow: none;
+        display: block;
+        /* Zoom leve + fade radial elimina a moldura pintada da carta e funde o herói ao fundo */
+        -webkit-mask-image: radial-gradient(ellipse 72% 78% at 50% 47%, #000 54%, rgba(0, 0, 0, 0.45) 76%, transparent 98%);
+        mask-image: radial-gradient(ellipse 72% 78% at 50% 47%, #000 54%, rgba(0, 0, 0, 0.45) 76%, transparent 98%);
+        transition: opacity 0.45s ease, transform 0.25s ease;
       }
-      .pd-avatar-glow {
+      .d4-3d-host {
         position: absolute;
-        inset: -20px;
-        background: radial-gradient(
-          circle,
-          rgba(146, 64, 14, 0.4) 0%,
-          transparent 70%
-        );
-        transform: translateZ(10px);
-        z-index: -1;
+        inset: 0 0 112px 0;
+        z-index: 3;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.55s ease;
+      }
+      .d4-figure-wrap.is-3d-ready .d4-3d-host {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .d4-figure-wrap.is-3d-ready .d4-figure-img {
+        opacity: 0;
         pointer-events: none;
       }
-      @keyframes floatAvatar {
-        0%,
-        100% {
-          transform: translateY(0);
-        }
-        50% {
-          transform: translateY(-10px);
+      .d4-3d-hint {
+        position: absolute;
+        top: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 5;
+        font-family: "Cinzel", serif;
+        font-size: 0.64rem;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: #fde68a;
+        background: rgba(8, 4, 6, 0.72);
+        border: 1px solid rgba(251, 191, 36, 0.3);
+        border-radius: 999px;
+        padding: 3px 10px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        white-space: nowrap;
+      }
+      .d4-figure-wrap.is-3d-ready .d4-3d-hint {
+        opacity: 0.82;
+      }
+      .d4-figure-caption {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 6px;
+        z-index: 4;
+        text-align: center;
+        pointer-events: none;
+      }
+      .d4-figure-name {
+        font-family: "UnifrakturCook", cursive;
+        font-size: 2.35rem;
+        color: #fde68a;
+        text-shadow: 0 3px 14px #000, 0 0 18px rgba(245, 158, 11, 0.55);
+        line-height: 1.05;
+      }
+      .d4-figure-meta {
+        margin-top: 4px;
+        font-family: "Cinzel", serif;
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: #e2dacd;
+        text-shadow: 0 2px 6px #000;
+      }
+      .d4-figure-xp {
+        width: min(300px, 82%);
+        margin: 8px auto 0;
+      }
+      .d4-figure-xp-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.66rem;
+        color: #bfb5a4;
+        margin-bottom: 3px;
+        text-shadow: 0 1px 4px #000;
+      }
+      .d4-figure-actions {
+        margin-top: 10px;
+        display: flex;
+        justify-content: center;
+        pointer-events: auto;
+      }
+      .d4-stage-stats-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 22px;
+        border-radius: 999px;
+        font-family: "Cinzel", serif;
+        font-size: 0.76rem;
+        font-weight: 900;
+        letter-spacing: 1.1px;
+        text-transform: uppercase;
+        color: #fde68a;
+        background: linear-gradient(165deg, rgba(120, 53, 15, 0.72), rgba(22, 9, 10, 0.92));
+        border: 1px solid rgba(251, 191, 36, 0.68);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75), 0 0 16px rgba(245, 158, 11, 0.18);
+        backdrop-filter: blur(4px);
+        cursor: pointer;
+        transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      }
+      .d4-stage-stats-btn:hover {
+        filter: brightness(1.18);
+        transform: translateY(-1px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 22px rgba(251, 191, 36, 0.35);
+      }
+
+      /* PAINEL LATERAL COMPACTO ESTILO DIABLO IV */
+      .d4-side-hud {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px 14px;
+        border-radius: 8px;
+        background: rgba(8, 4, 6, 0.78);
+        border: 1px solid rgba(180, 120, 45, 0.28);
+        z-index: 3;
+      }
+      .d4-side-header {
+        text-align: center;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(180, 120, 45, 0.22);
+      }
+      .d4-side-lvl {
+        font-family: "Cinzel", serif;
+        font-size: 0.88rem;
+        font-weight: 900;
+        letter-spacing: 1.4px;
+        color: #fde68a;
+        text-transform: uppercase;
+      }
+      .d4-side-cls {
+        font-size: 0.7rem;
+        color: #a89f91;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-top: 2px;
+      }
+      .d4-core-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .d4-core-pill {
+        padding: 8px 10px;
+        border-radius: 6px;
+        background: rgba(16, 8, 10, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        text-align: center;
+      }
+      .d4-core-pill span {
+        display: block;
+        font-size: 0.6rem;
+        letter-spacing: 0.7px;
+        text-transform: uppercase;
+        color: #9ca3af;
+      }
+      .d4-core-pill strong {
+        font-family: "Cinzel", serif;
+        font-size: 1.15rem;
+        font-weight: 900;
+      }
+      .d4-mini-attrs {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .d4-mini-attr-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 9px;
+        border-radius: 5px;
+        background: rgba(16, 7, 9, 0.72);
+        border: 1px solid rgba(180, 120, 45, 0.16);
+      }
+      .d4-mini-attr-name {
+        font-family: "Cinzel", serif;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.7px;
+        color: #d9a65a;
+        text-transform: uppercase;
+      }
+      .d4-mini-attr-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .d4-mini-attr-val {
+        font-size: 0.94rem;
+        font-weight: 900;
+        color: #fff;
+        font-variant-numeric: tabular-nums;
+      }
+      .d4-mini-plus {
+        appearance: none;
+        padding: 1px 7px;
+        border-radius: 4px;
+        border: 1px solid rgba(74, 222, 128, 0.6);
+        background: rgba(21, 128, 61, 0.55);
+        color: #ecfdf5;
+        font-size: 0.72rem;
+        font-weight: 900;
+        cursor: pointer;
+      }
+      .d4-mini-plus:hover {
+        background: rgba(34, 197, 94, 0.75);
+      }
+      .d4-points-banner {
+        text-align: center;
+        font-family: "Cinzel", serif;
+        font-size: 0.72rem;
+        font-weight: 900;
+        color: #fef2f2;
+        background: rgba(185, 28, 28, 0.85);
+        border: 1px solid rgba(248, 113, 113, 0.6);
+        border-radius: 5px;
+        padding: 5px 8px;
+      }
+      .d4-details-btn {
+        appearance: none;
+        width: 100%;
+        padding: 11px 12px;
+        border-radius: 6px;
+        font-family: "Cinzel", serif;
+        font-size: 0.78rem;
+        font-weight: 900;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: #fde68a;
+        background: linear-gradient(165deg, rgba(120, 53, 15, 0.5), rgba(30, 12, 12, 0.92));
+        border: 1px solid rgba(251, 191, 36, 0.62);
+        cursor: pointer;
+        transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+      }
+      .d4-details-btn:hover {
+        filter: brightness(1.18);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
+      }
+
+      /* VISÃO 2: TELA DEDICADA DE ESTATÍSTICAS COMPLETAS */
+      .ficha-stats-layout {
+        display: grid;
+        grid-template-columns: minmax(320px, 0.92fr) minmax(380px, 1.25fr);
+        gap: 18px;
+        align-items: start;
+      }
+      @media (max-width: 1020px) {
+        .ficha-stats-layout {
+          grid-template-columns: 1fr;
         }
       }
 
@@ -236,139 +758,44 @@
         transform: scale(1.1) translateZ(30px) !important;
       }
 
-      /* === WEAPON ATTACK FX === */
-      .weapon-slash-overlay {
-        position: fixed;
-        pointer-events: none;
-        z-index: 9999;
-        width: 280px;
-        height: 280px;
-        mix-blend-mode: screen;
-        filter: brightness(1.3) saturate(1.2);
-      }
-      .weapon-slash-overlay.anim-slash {
-        animation: slashSwing 0.5s ease-out forwards;
-      }
-      .weapon-slash-overlay.anim-arrow {
-        animation: arrowFly 0.45s ease-in forwards;
-      }
-      @keyframes slashSwing {
-        0% { opacity: 0; transform: translate(-100px, 40px) rotate(-45deg) scale(0.3); }
-        30% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1.1); }
-        70% { opacity: 1; transform: translate(30px, -20px) rotate(15deg) scale(1); }
-        100% { opacity: 0; transform: translate(60px, -40px) rotate(25deg) scale(0.8); }
-      }
-      @keyframes arrowFly {
-        0% { opacity: 0; transform: translateX(-300px) scale(0.5); }
-        40% { opacity: 1; transform: translateX(-50px) scale(1); }
-        80% { opacity: 1; transform: translateX(20px) scale(1.05); }
-        100% { opacity: 0; transform: translateX(40px) scale(0.9); }
-      }
-      /* Enemy shake on hit */
-      .enemy-hit-shake {
-        animation: enemyShake 0.35s ease-out;
-      }
-      @keyframes enemyShake {
-        0%, 100% { transform: translateX(0); }
-        15% { transform: translateX(-12px) rotate(-2deg); }
-        30% { transform: translateX(10px) rotate(1deg); }
-        45% { transform: translateX(-8px); }
-        60% { transform: translateX(6px); }
-        80% { transform: translateX(-3px); }
-      }
-      /* Impact flash on enemy */
-      .enemy-impact-flash {
-        animation: impactFlash 0.3s ease-out;
-      }
-      @keyframes impactFlash {
-        0% { filter: brightness(3) contrast(1.5); }
-        50% { filter: brightness(1.8) contrast(1.2); }
-        100% { filter: brightness(1) contrast(1); }
-      }
-
-      /* === WEAPON ATTACK FX === */
-      .weapon-slash-overlay {
-        position: fixed;
-        pointer-events: none;
-        z-index: 9999;
-        width: 280px;
-        height: 280px;
-        mix-blend-mode: screen;
-        filter: brightness(1.3) saturate(1.2);
-      }
-      .weapon-slash-overlay.anim-slash {
-        animation: slashSwing 0.5s ease-out forwards;
-      }
-      .weapon-slash-overlay.anim-arrow {
-        animation: arrowFly 0.45s ease-in forwards;
-      }
-      @keyframes slashSwing {
-        0% { opacity: 0; transform: translate(-100px, 40px) rotate(-45deg) scale(0.3); }
-        30% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1.1); }
-        70% { opacity: 1; transform: translate(30px, -20px) rotate(15deg) scale(1); }
-        100% { opacity: 0; transform: translate(60px, -40px) rotate(25deg) scale(0.8); }
-      }
-      @keyframes arrowFly {
-        0% { opacity: 0; transform: translateX(-300px) scale(0.5); }
-        40% { opacity: 1; transform: translateX(-50px) scale(1); }
-        80% { opacity: 1; transform: translateX(20px) scale(1.05); }
-        100% { opacity: 0; transform: translateX(40px) scale(0.9); }
-      }
-      /* Enemy shake on hit */
-      .enemy-hit-shake {
-        animation: enemyShake 0.35s ease-out;
-      }
-      @keyframes enemyShake {
-        0%, 100% { transform: translateX(0); }
-        15% { transform: translateX(-12px) rotate(-2deg); }
-        30% { transform: translateX(10px) rotate(1deg); }
-        45% { transform: translateX(-8px); }
-        60% { transform: translateX(6px); }
-        80% { transform: translateX(-3px); }
-      }
-      /* Impact flash on enemy */
-      .enemy-impact-flash {
-        animation: impactFlash 0.3s ease-out;
-      }
-      @keyframes impactFlash {
-        0% { filter: brightness(3) contrast(1.5); }
-        50% { filter: brightness(1.8) contrast(1.2); }
-        100% { filter: brightness(1) contrast(1); }
-      }
-
-      /* INVENTORY OVERHAUL: PREMIUM DESIGN */
+      /* INVENTORY OVERHAUL: COFRE DIMENSIONAL GÓTICO + FORJA/ARSENAL */
       .inventory-container {
-        grid-template-columns: repeat(4, 1fr) !important;
-        gap: 20px !important;
-        padding: 5% 11% 5% 11% !important; /* Adjusted padding to fit exactly in the parchment and shifted right */
-        background: radial-gradient(circle at center, rgba(10, 5, 8, 0.1) 0%, rgba(5, 1, 2, 0.8) 100%), url('assets/images/ui/inventory_bg.jpg') center / 140% 170% no-repeat !important;
-        min-height: 700px;
-        max-height: 850px !important;
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+        padding: 18px !important;
+        background-color: #060203 !important;
+        background-image:
+          radial-gradient(ellipse at 50% 54%, rgba(28, 11, 7, 0.34) 0%, rgba(10, 3, 5, 0.72) 60%, rgba(4, 1, 2, 0.92) 100%),
+          linear-gradient(180deg, rgba(8, 2, 4, 0.46) 0%, rgba(8, 2, 4, 0.18) 48%, rgba(5, 1, 3, 0.68) 100%),
+          url("/assets/images/forge_bg.png") !important;
+        background-position: center, center, center 56% !important;
+        background-size: 100% 100%, 100% 100%, cover !important;
+        background-repeat: no-repeat !important;
+        min-height: 440px;
+        max-height: 680px !important;
         overflow-y: auto !important;
-        border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        box-shadow: inset 0 10px 50px rgba(0, 0, 0, 0.9), 0 0 20px rgba(0, 0, 0, 0.5) !important;
+        border-radius: 8px;
+        border: 1px solid rgba(196, 134, 52, 0.36);
+        box-shadow:
+          inset 0 12px 42px rgba(0, 0, 0, 0.9),
+          inset 0 0 0 1px rgba(251, 191, 36, 0.08),
+          0 8px 24px rgba(0, 0, 0, 0.65) !important;
         position: relative;
       }
-      .inventory-container::before {
-        content: '';
-        position: absolute;
-        top: 0; left: 0; right: 0; bottom: 0;
-        box-shadow: inset 0 0 100px rgba(0,0,0,1);
-        pointer-events: none;
-        border-radius: 12px;
+      @media (max-width: 1120px) {
+        .inventory-container {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
       }
       .inventory-container .item-card {
-        backdrop-filter: blur(16px) !important;
-        border-radius: 8px !important;
-        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
-        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 4px 15px rgba(0, 0, 0, 0.6) !important;
+        border-radius: 7px !important;
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease !important;
         position: relative;
         overflow: hidden;
       }
       .inventory-container .item-card:hover {
-        transform: translateY(-6px) scale(1.03) !important;
-        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 15px 35px rgba(0, 0, 0, 0.9) !important;
+        transform: translateY(-4px) !important;
         z-index: 10;
       }
 
@@ -383,24 +810,24 @@
       }
       .triptych-left,
       .triptych-right {
-        flex: 0 0 240px !important;
-        width: 240px !important;
-        max-width: 240px !important;
+        flex: 0 0 230px !important;
+        width: 230px !important;
+        max-width: 230px !important;
         position: sticky;
-        top: 70px;
-        height: calc(100vh - 90px);
-        background: rgba(10, 3, 4, 0.6);
+        top: 58px;
+        height: calc(100vh - 72px);
+        background: linear-gradient(180deg, rgba(16, 5, 7, 0.96) 0%, rgba(7, 2, 4, 0.98) 100%);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
-        border: 1px solid var(--border-dark);
-        border-radius: 12px;
+        border: 1px solid rgba(180, 120, 45, 0.3);
+        border-radius: 6px;
         box-shadow:
-          0 15px 35px rgba(0, 0, 0, 0.9),
-          inset 0 0 20px rgba(220, 38, 38, 0.03);
+          0 16px 40px rgba(0, 0, 0, 0.92),
+          inset 0 0 26px rgba(0, 0, 0, 0.8);
         display: flex;
         flex-direction: column;
-        overflow: hidden;
-        padding: 15px;
+        overflow: visible;
+        padding: 14px;
         z-index: 1000;
       }
       .triptych-center {
@@ -443,11 +870,8 @@
         background-repeat: no-repeat !important;
       }
       #tab-companheiros {
-        background-color: #0a0304 !important;
-        background-image: url("assets/images/guild_bg.webp") !important;
-        background-size: cover !important;
-        background-position: center !important;
-        background-repeat: no-repeat !important;
+        background-color: #080608 !important;
+        background-image: none !important;
       }
 
       /* Boss Phase 2 */
@@ -480,27 +904,47 @@
       }
 
       /* ==========================================
-           COMBAT GRID & SKILL ICONS (NEW LAYOUT)
+           COMBAT DOCK & SKILL ICONS (CENTERED 12-SLOT BAR)
            ========================================== */
       .combat-grid-container {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        grid-auto-rows: 64px;
-        gap: 12px;
-        justify-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
         align-items: center;
-        width: 100%;
-        margin-top: 20px;
-        background: rgba(5, 2, 2, 0.4);
-        padding: 15px;
+        gap: 14px;
+        width: auto;
+        max-width: 100%;
+        margin-top: 8px;
+        background: rgba(5, 2, 2, 0.55);
+        padding: 14px 18px;
         border-radius: 12px;
-        border: 1px solid rgba(245, 158, 11, 0.2);
-        box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+        border: 1px solid rgba(245, 158, 11, 0.22);
+        box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.85);
+      }
+
+      .combat-dock-group {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .combat-dock-divider {
+        width: 2px;
+        height: 52px;
+        background: linear-gradient(
+          180deg,
+          transparent 0%,
+          rgba(245, 158, 11, 0.65) 50%,
+          transparent 100%
+        );
+        flex-shrink: 0;
       }
 
       .btn-icon-combat {
-        width: 64px;
-        height: 64px;
+        width: 60px;
+        height: 60px;
         border-radius: 12px;
         border: 2px solid rgba(245, 158, 11, 0.4);
         background: linear-gradient(135deg, #2a1616 0%, #110808 100%);
@@ -511,34 +955,63 @@
         align-items: center;
         position: relative;
         cursor: pointer;
-        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+        transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.1);
         z-index: 1;
         background-size: cover;
         background-position: center;
+        flex-shrink: 0;
       }
 
       .btn-icon-combat:hover {
-        transform: translateY(-2px) scale(1.05);
+        transform: translateY(-3px) scale(1.06);
         border-color: #f59e0b;
-        box-shadow: 0 6px 15px rgba(245, 158, 11, 0.5);
+        box-shadow: 0 6px 16px rgba(245, 158, 11, 0.5);
         z-index: 2;
+      }
+
+      .btn-icon-combat.empty-skill-slot {
+        background: radial-gradient(circle at center, rgba(20, 10, 12, 0.72), rgba(7, 3, 4, 0.92));
+        border: 1.5px dashed rgba(245, 158, 11, 0.22);
+        box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.85);
+        cursor: default;
+        opacity: 0.72;
+      }
+
+      .btn-icon-combat.empty-skill-slot:hover {
+        transform: none;
+        border-color: rgba(245, 158, 11, 0.35);
+        box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.85);
+      }
+
+      .empty-slot-rune {
+        font-size: 16px;
+        color: rgba(245, 158, 11, 0.22);
+        pointer-events: none;
+        user-select: none;
       }
 
       .btn-icon-combat .hotkey-badge {
         position: absolute;
-        bottom: -8px;
-        right: -8px;
+        bottom: -7px;
+        right: -7px;
         background: linear-gradient(180deg, #331505 0%, #110500 100%);
         border: 1px solid #f59e0b;
         color: #f59e0b;
-        font-size: 13px;
+        font-size: 11px;
         border-radius: 6px;
-        padding: 2px 7px;
+        padding: 1px 6px;
         font-weight: 900;
         box-shadow: 0 3px 6px rgba(0, 0, 0, 0.9), 0 0 5px rgba(245, 158, 11, 0.4);
         z-index: 10;
         text-shadow: 0 1px 2px #000;
+        pointer-events: none;
+      }
+
+      .btn-icon-combat.empty-skill-slot .hotkey-badge {
+        border-color: rgba(245, 158, 11, 0.3);
+        color: rgba(245, 158, 11, 0.45);
+        box-shadow: none;
       }
     </style>
 
@@ -702,41 +1175,26 @@
     </div>
 
     <header class="hud-header" id="persistent-hud" style="display: none">
-      <!-- LINHA 1: Identidade + Barras de Recurso -->
+      <!-- LINHA 1: Cabeçalho Gótico Enxuto (Perfil + Bioma | Dia/Noite + Idioma) -->
       <div class="hud-row-top">
         <div class="hud-profile">
           <span class="hud-name" id="hud-char-name">Herói</span>
+          <span class="hud-title-badge" id="hud-char-title" style="display: none"></span>
           <span class="hud-level" id="hud-char-level">Nv. 1</span>
-          <span
-            class="hud-biome-badge"
-            id="hud-biome-badge"
-            style="
-              color: #dc2626;
-              border-color: #dc2626;
-              background: rgba(220, 38, 38, 0.08);
-            "
-            >Cripta</span
-          >
-          <span
-            class="hud-time-badge"
-            id="hud-time-badge"
-            style="
-              margin-left: 8px;
-              padding: 2px 8px;
-              border: 1px solid #fbbf24;
-              color: #fbbf24;
-              border-radius: 4px;
-              font-size: 0.75rem;
-              background: rgba(251, 191, 36, 0.1);
-            "
-            >☀️ Dia</span
-          >
-          <div class="i18n-test-buttons" style="display:inline-block; margin-left: 10px;">
-            <button onclick="window.changeLanguage('pt')" style="background:var(--border-dark); color:white; border:none; padding:2px 5px; cursor:pointer; font-size:10px;">PT</button>
-            <button onclick="window.changeLanguage('en')" style="background:var(--border-dark); color:white; border:none; padding:2px 5px; cursor:pointer; font-size:10px;">EN</button>
+          <span class="hud-biome-badge" id="hud-biome-badge">Cripta</span>
+        </div>
+
+        <div class="hud-top-right">
+          <div id="hud-audio-slot"></div>
+          <span class="hud-time-badge" id="hud-time-badge">☀️ Dia</span>
+          <div class="i18n-test-buttons">
+            <button class="hud-lang-btn" onclick="window.changeLanguage('pt')">PT</button>
+            <button class="hud-lang-btn" onclick="window.changeLanguage('en')">EN</button>
           </div>
         </div>
-        <div class="hud-bars" id="hud-bars-wrap">
+
+        <!-- Barras ocultas (mantidas no DOM para compatibilidade JS sem duplicar visualmente) -->
+        <div class="hud-bars" id="hud-bars-wrap" style="display: none" aria-hidden="true">
           <div class="bar-wrap">
             <div class="bar-label">
               <span class="bar-label-left"
@@ -788,20 +1246,17 @@
         </div>
       </div>
 
-      <!-- LINHA 2 REMOVIDA (Movida para o Pilar Direito) -->
-
-      <!-- BARRA DE XP: Decorativa full-width na base do header -->
+      <!-- FILAMENTO DE XP: Decorativo fino na base do header -->
       <div class="hud-xp-wrap">
         <div class="hud-xp-bar">
           <div class="hud-xp-fill" id="hud-fill-xp" style="width: 0%"></div>
         </div>
         <div class="hud-xp-text" id="hud-txt-xp">XP: 0/100</div>
-
       </div>
     </header>
 
     <div class="triptych-layout">
-      <!-- PILAR ESQUERDO: Navegação -->
+      <!-- PILAR ESQUERDO: Navegação Gótica -->
       <aside class="triptych-left" id="game-navigation" style="display: none">
         <!-- Categoria Principal -->
         <ul class="nav-tabs-main" id="nav-main">
@@ -809,74 +1264,87 @@
             class="nav-main-item"
             id="nav-cat-jornada"
             onclick="switchNavCategory('jornada')"
-            ⚔️ <span data-i18n="sidebar.jornada">A Jornada</span>
+          >
+            <span class="nav-svg-icon" style="--nav-icon: url('/assets/images/icons/attack.svg');"></span>
+            <span data-i18n="sidebar.jornada">A Jornada</span>
           </li>
           <li
             class="nav-main-item"
             id="nav-cat-nephalem"
             onclick="switchNavCategory('nephalem')"
-            🛡️ <span data-i18n="sidebar.nephalem">O Nephalem</span>
+          >
+            <span class="nav-svg-icon" style="--nav-icon: url('/assets/images/icons/shield.svg');"></span>
+            <span data-i18n="sidebar.nephalem">O Nephalem</span>
           </li>
           <li
             class="nav-main-item"
             id="nav-cat-refugio"
             onclick="switchNavCategory('refugio')"
-            ⛺ <span data-i18n="sidebar.refugio">O Refúgio</span>
+          >
+            <span class="nav-svg-icon" style="--nav-icon: url('/assets/images/icons/camp.svg');"></span>
+            <span data-i18n="sidebar.refugio">O Refúgio</span>
           </li>
           <li
             class="nav-main-item"
             id="nav-cat-registros"
             onclick="switchNavCategory('registros')"
-            📜 <span data-i18n="sidebar.registros">Os Registros</span>
+          >
+            <span class="nav-svg-icon" style="--nav-icon: url('/assets/images/icons/scroll.svg');"></span>
+            <span data-i18n="sidebar.registros">Os Registros</span>
           </li>
         </ul>
+        <div class="nav-gothic-divider" aria-hidden="true"></div>
         <!-- Sub-Abas -->
         <ul class="nav-tabs-sub" id="nav-sub">
           <!-- Preenchido dinamicamente via JS -->
         </ul>
         <!-- Economy & Utilities (Merged) -->
-        <div
-          style="
-            margin-top: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-          "
-        >
+        <div class="nav-footer-stack">
+          <div class="nav-gothic-divider" aria-hidden="true"></div>
           <div class="hud-economy-group-vertical">
             <div class="hud-chip hud-chip-gold">
-              🪙 <span id="hud-txt-gold">0</span> PO
+              <span class="chip-label">🪙 Ouro</span>
+              <span class="chip-val"><span id="hud-txt-gold">0</span> PO</span>
             </div>
             <div class="hud-chip hud-chip-fragments">
-              📜 <span id="hud-txt-fragments">0</span> Fragmentos
+              <span class="chip-label">✦ Fragmentos</span>
+              <span class="chip-val" id="hud-txt-fragments">0</span>
             </div>
             <div class="hud-chip hud-chip-chapters">
-              📖 <span id="hud-txt-chapters">0</span> Capítulos
+              <span class="chip-label">📖 Capítulos</span>
+              <span class="chip-val" id="hud-txt-chapters">0</span>
             </div>
           </div>
           <div class="hud-system-group-vertical">
             <button
-              class="btn btn-secondary btn-small"
-              style="border-color: #dc2626; color: #fca5a5; margin-bottom: 10px"
+              class="btn btn-secondary btn-small nav-sys-btn nav-sys-soulslike"
               id="btn-toggle-hardmode-sidebar"
               onclick="toggleHardmode()"
-              🔥 <span data-i18n="sidebar.modoSoulslike">Ativar Modo Soulslike</span>
+            >
+              <span class="nav-svg-icon nav-svg-sm" style="--nav-icon: url('/assets/images/icons/status/burn.svg');"></span>
+              <span data-i18n="sidebar.modoSoulslike">Ativar Modo Soulslike</span>
             </button>
             <button
-              class="btn btn-small"
+              class="btn btn-small nav-sys-btn"
               onclick="window.location.href = 'MenuPrincipal.html'"
+            >
+              <span class="nav-svg-icon nav-svg-sm" style="--nav-icon: url('/assets/images/icons/flee.svg');"></span>
               <span data-i18n="sidebar.menu">Voltar ao Menu</span>
             </button>
             <button
-              class="btn btn-small"
-              onclick="window.location.href = 'Lore.html'"
+              class="btn btn-small nav-sys-btn"
+              onclick="openLoreWithFragment('')"
+            >
+              <span class="nav-svg-icon nav-svg-sm" style="--nav-icon: url('/assets/images/icons/scroll.svg');"></span>
               <span data-i18n="sidebar.lore">Tomo de Lore</span>
             </button>
             <button
               onclick="toggleGameAudio()"
               id="game-audio-toggle"
-              class="btn btn-small"
-              🔊 <span data-i18n="sidebar.audio">Áudio</span>
+              class="btn btn-small nav-sys-btn"
+            >
+              <span class="nav-svg-icon nav-svg-sm" style="--nav-icon: url('/assets/images/icons/audio.svg');"></span>
+              <span data-i18n="sidebar.audio">Áudio</span>
             </button>
             <div class="volume-slider-container">
               <input
@@ -900,278 +1368,245 @@
       >
         <!-- ABA ALQUIMIA -->
         <div id="tab-alquimia" class="viewport-content hidden page-fade">
-          <div class="panel" style="background: rgba(10,3,4,0.8); border-color: #fbbf24; box-shadow: 0 0 30px rgba(251,191,36,0.1) inset;">
-            <h2 class="panel-header" style="color: #fbbf24; font-family: 'Cinzel', serif; font-size: 2.2rem; text-align: center; margin-bottom: 30px;">
-              ⚗️ A Bancada Alquímica
-            </h2>
-            <div class="grid-2" style="grid-template-columns: 1fr 1.5fr; gap: 30px;">
-              <!-- Ingredientes Disponíveis -->
-              <div>
-                <h3 style="color: #d1d5db; font-family: 'Cinzel', serif; border-bottom: 1px solid #444; padding-bottom: 10px; margin-bottom: 15px;">Estoque de Ingredientes</h3>
-                <div id="alchemy-ingredients-list" style="max-height: 500px; overflow-y: auto; padding-right: 10px;">
-                  <!-- Preenchido via JS -->
+          <div class="panel alchemy-lab-panel">
+            <!-- HEADER DA BANCADA ALQUÍMICA -->
+            <div class="alchemy-topbar">
+              <div class="alchemy-title-block">
+                <div class="alchemy-title-sigil" style="color:#34d399;">
+                  <span class="alchemy-svg-icon" style="--alc-icon:url('/assets/images/icons/status/poison.svg');width:24px;height:24px;"></span>
+                </div>
+                <div class="alchemy-title-text">
+                  <h2>A Bancada Alquímica</h2>
+                  <div class="alchemy-title-sub">Destile elixires de combate, tônicos vitais e venenos proibidos</div>
                 </div>
               </div>
 
-              <!-- Mesa e Caldeirão -->
-              <div style="display: flex; flex-direction: column; gap: 20px; align-items: center;">
-                <div id="alchemy-cauldron-area" style="width: 100%; height: 250px; border: 2px dashed #fbbf24; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(251,191,36,0.1) 0%, transparent 70%); transition: all 0.3s ease;">
-                  <span style="color: #fbbf24; font-size: 1.2rem; font-family: 'Cinzel', serif; opacity: 0.8; margin-bottom: 15px;">Arraste ingredientes para cá (Máx 3)</span>
-                  <div style="display: flex; gap: 15px;">
-                    <div class="cauldron-slot" style="width: 80px; height: 80px; border: 1px solid #666; border-radius: 8px; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;"></div>
-                    <div class="cauldron-slot" style="width: 80px; height: 80px; border: 1px solid #666; border-radius: 8px; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;"></div>
-                    <div class="cauldron-slot" style="width: 80px; height: 80px; border: 1px solid #666; border-radius: 8px; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;"></div>
+              <div class="alchemy-status-pills">
+                <div id="alchemy-active-elixir-pill" class="alchemy-pill pill-elixir" style="display:none;"></div>
+                <div class="alchemy-pill pill-codex">
+                  <span class="alchemy-svg-icon" style="width:14px;height:14px;--alc-icon:url('/assets/images/icons/scroll.svg');color:#34d399;"></span>
+                  <span>Códice</span>
+                  <strong id="alchemy-codex-progress">3/10</strong>
+                </div>
+                <div class="alchemy-pill">
+                  <span>Tesouro</span>
+                  <strong id="alchemy-gold-val">0 PO</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- PALCO 3 COLUNAS -->
+            <div class="alchemy-workbench-grid">
+              <!-- COLUNA 1: DESPENSA BOTÂNICA & ESSÊNCIAS -->
+              <section class="alchemy-card">
+                <div class="alchemy-card-head">
+                  <h3>Despensa de Reagentes</h3>
+                  <span class="alchemy-card-hint">Clique ou arraste</span>
+                </div>
+                <div id="alchemy-ingredients-list" class="alchemy-pantry-list">
+                  <!-- Preenchido via AlquimiaEngine.js -->
+                </div>
+                <div class="alchemy-forage-footer">
+                  <button type="button" class="alchemy-forage-btn" onclick="window.AlquimiaEngine.forageHerbs()">
+                    <span>Forragear Ervas nas Catacumbas</span>
+                    <span class="alchemy-forage-cost">15 Estamina</span>
+                  </button>
+                </div>
+              </section>
+
+              <!-- COLUNA 2: CALDEIRÃO VIVO & DESTILAÇÃO -->
+              <section class="alchemy-card alchemy-cauldron-card">
+                <div class="alchemy-card-head">
+                  <h3>Caldeirão de Destilação</h3>
+                  <span class="alchemy-card-hint">Clique no slot para remover</span>
+                </div>
+
+                <div id="alchemy-cauldron-area" class="alchemy-cauldron-stage">
+                  <div class="alchemy-cauldron-caption">Combine 2 a 3 reagentes no caldeirão arcano</div>
+
+                  <div class="alchemy-slots-ring">
+                    <div class="alchemy-slot-wrap">
+                      <div class="cauldron-slot"><span class="cauldron-slot-empty-rune">1</span></div>
+                      <span class="cauldron-slot-label">Vazio</span>
+                    </div>
+                    <div class="alchemy-slot-wrap">
+                      <div class="cauldron-slot"><span class="cauldron-slot-empty-rune">2</span></div>
+                      <span class="cauldron-slot-label">Vazio</span>
+                    </div>
+                    <div class="alchemy-slot-wrap">
+                      <div class="cauldron-slot"><span class="cauldron-slot-empty-rune">3</span></div>
+                      <span class="cauldron-slot-label">Vazio</span>
+                    </div>
+                  </div>
+
+                  <div id="alchemy-preview-bar" class="alchemy-preview-bar">
+                    <div>
+                      <div class="alchemy-preview-title">Caldeirão em Repouso (0/3)</div>
+                      <div class="alchemy-preview-sub">Adicione pelo menos 2 reagentes para iniciar a destilação.</div>
+                    </div>
+                    <span class="alchemy-preview-badge" style="color:#94a3b8;background:rgba(148,163,184,0.12);">Aguardando</span>
                   </div>
                 </div>
-                
-                <div style="display: flex; gap: 15px;">
-                  <button class="btn" style="background: linear-gradient(135deg, #10b981, #047857); font-size: 1.2rem; padding: 15px 40px;" onclick="window.AlquimiaEngine.misturar()">Misturar</button>
-                  <button class="btn btn-secondary" onclick="window.AlquimiaEngine.limparFrasco()">Limpar</button>
+
+                <div class="alchemy-actions-row">
+                  <button type="button" id="alchemy-brew-btn" class="alchemy-btn-brew" onclick="window.AlquimiaEngine.misturar()" disabled>
+                    <span class="alchemy-svg-icon" style="width:18px;height:18px;--alc-icon:url('/assets/images/icons/status/regen.svg');"></span>
+                    <span>Destilar Poção</span>
+                  </button>
+                  <button type="button" class="alchemy-btn-clear" onclick="window.AlquimiaEngine.limparFrasco()">Limpar</button>
                 </div>
 
-                <div id="alchemy-result-display" style="margin-top: 20px; min-height: 120px; width: 100%; text-align: center; color: #9ca3af; font-family: 'Cinzel', serif; font-size: 1.1rem; display: flex; align-items: center; justify-content: center;">
-                  Aguardando mistura...
+                <div id="alchemy-result-display" class="alchemy-result-box">
+                  <span class="alchemy-result-idle">Aguardando destilação... Suas poções irão direto para o inventário.</span>
                 </div>
-              </div>
+              </section>
+
+              <!-- COLUNA 3: CÓDICE DE FÓRMULAS -->
+              <section class="alchemy-card alchemy-codex-card">
+                <div class="alchemy-card-head">
+                  <h3>Códice de Fórmulas</h3>
+                  <span class="alchemy-card-hint">Experimente para revelar</span>
+                </div>
+                <div id="alchemy-codex-list" class="alchemy-codex-list">
+                  <!-- Preenchido via AlquimiaEngine.js -->
+                </div>
+              </section>
             </div>
           </div>
         </div>
 
-        <div id="tab-saves" class="viewport-content page-fade">
-          <button
-            class="btn btn-secondary btn-small"
-            onclick="window.location.href = 'MenuPrincipal.html'"
-            style="margin-bottom: 18px"
-          >
-            🏠 Voltar ao Menu
-          </button>
-          <div class="panel">
-            <h2 class="panel-header">Registros Akáshicos</h2>
-            <div class="grid-3" id="save-slots-deck" style="min-height: 200px; width: 100%; display: flex; flex-wrap: wrap; gap: 20px;"></div>
-
-            <div
-              class="panel hidden"
-              id="creation-chamber"
-              style="
-                margin-top: 40px;
-                border-color: var(--gold-dim);
-                background: rgba(0, 0, 0, 0.6);
-              "
-            >
-              <h3
-                class="panel-header"
-                style="font-size: 1.8rem; border-bottom: none"
-              >
-                Despertar um Novo Nephalem
-              </h3>
-              <div class="grid-3" style="align-items: flex-end">
-                <div>
-                  <label>Nome do Mortal</label>
-                  <input
-                    type="text"
-                    id="input-hero-name"
-                    placeholder="Ex: Tyrael"
-                    autocomplete="off"
-                  />
-                </div>
-                <div>
-                  <label>Caminho de Classe</label>
-                  <select id="select-hero-class">
-                    <option value="Guerreiro">
-                      Guerreiro (Balanceado Físico)
-                    </option>
-                    <option value="Arcanista">
-                      Arcanista (Dano Mágico em Área)
-                    </option>
-                    <option value="Ranger">Ranger (Críticos e Evasão)</option>
-                    <option value="Bárbaro">Bárbaro (HP, Força e Fúria)</option>
-                    <option value="Paladino">Paladino (Defesa e Curas)</option>
-                    <option value="Necromante">
-                      Necromante (Sifão de Vida e Debuffs)
-                    </option>
-                  </select>
-                </div>
-                <button
-                  class="btn"
-                  onclick="confirmCharacterCreation()"
-                  style="padding: 14px"
-                >
-                  Cristalizar Alma
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div id="tab-ficha" class="viewport-content hidden page-fade">
-          <div class="grid-2">
-            <div class="panel">
-              <h2 class="panel-header" id="char-sheet-title">Desconhecido</h2>
-
-              <div class="grid-2" style="margin-bottom: 25px">
-                <div
-                  style="
-                    background: rgba(0, 0, 0, 0.5);
-                    padding: 15px;
-                    border-radius: 4px;
-                    border: 1px solid var(--border-dark);
-                  "
-                >
-                  <span
-                    style="
-                      font-size: 0.8rem;
-                      color: var(--text-muted);
-                      text-transform: uppercase;
-                    "
-                    data-i18n="ficha.poderCombate"
-                    >Poder de Combate</span
-                  ><br />
-                  <strong
-                    style="font-size: 2rem; color: var(--gold-glowing)"
-                    id="sheet-stat-attack"
-                    >0</strong
-                  >
-                </div>
-                <div
-                  style="
-                    background: rgba(0, 0, 0, 0.5);
-                    padding: 15px;
-                    border-radius: 4px;
-                    border: 1px solid var(--border-dark);
-                  "
-                >
-                  <span
-                    style="
-                      font-size: 0.8rem;
-                      color: var(--text-muted);
-                      text-transform: uppercase;
-                    "
-                    data-i18n="ficha.muralhaDefensiva"
-                    >Muralha Defensiva</span
-                  ><br />
-                  <strong
-                    style="font-size: 2rem; color: var(--defense-blue)"
-                    id="sheet-stat-defense"
-                    >0</strong
-                  >
-                </div>
-              </div>
-              <div id="necromancer-book-container"></div>
-              <div id="necromancer-book-container"></div>
-
-              <div
-                style="
-                  display: flex;
-                  justify-content: space-between;
-                  align-items: center;
-                  margin-bottom: 15px;
-                  border-bottom: 1px solid #333;
-                  padding-bottom: 10px;
-                "
-              >
-                <h3
-                  style="
-                    font-family: &quot;Cinzel Decorative&quot;;
-                    font-size: 1.2rem;
-                    color: var(--red-blood);
-                  "
-                >
-                  <span data-i18n="ficha.atributos">Atributos e Estatísticas</span>
-                </h3>
-                <span
-                  id="sheet-stat-points"
-                  style="
-                    background: var(--red-blood);
-                    padding: 4px 12px;
-                    font-size: 0.85rem;
-                    font-weight: 900;
-                    border-radius: 4px;
-                    display: none;
-                    animation: pulseGlow 1.5s infinite;
-                  "
-                  >0 Pontos Livres</span
-                >
-              </div>
-
-              <div
-                id="attributes-allocation-engine"
-                style="display: flex; flex-direction: column; gap: 12px"
-              ></div>
-
-              <div
-                style="
-                  margin-top: 25px;
-                  font-size: 0.95rem;
-                  background: #080202;
-                  padding: 15px;
-                  border: 1px solid #222;
-                  border-radius: 4px;
-                "
-              >
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    margin-bottom: 8px;
-                  "
-                >
-                  <strong data-i18n="ficha.xpAlma">Experiência da Alma:</strong>
-                  <span id="sheet-txt-xp">0/100</span>
-                </div>
-                <div class="bar-outer" style="height: 6px">
-                  <div
-                    class="bar-inner"
-                    id="sheet-fill-xp"
-                    style="background: var(--gold-glowing)"
-                  ></div>
-                </div>
-                <hr style="border-color: #222; margin: 15px 0" />
-                <div
-                  style="font-size: 0.8rem; color: #aaa; line-height: 1.6"
-                  id="sheet-passives-summary"
-                ></div>
-              </div>
-            </div>
-
-            <div class="panel">
-              <h2 class="panel-header" data-i18n="ficha.morfologia">Morfologia de Equipamento</h2>
+        <div id="tab-ficha" class="viewport-content page-fade">
+          <!-- VISÃO 1: PERSONAGEM (PALCO LIMPO & SIMÉTRICO + ARSENAL ABAIXO) -->
+          <div id="ficha-view-hero">
+            <div class="ficha-hero-canvas">
               <div class="paperdoll-container" id="paperdoll-slots-mesh"></div>
             </div>
           </div>
 
-          <div class="panel">
-            <div class="panel-header" data-i18n="ficha.arsenal">
-              Arsenal e Baú Dimensional
-              <div style="display: flex; gap: 12px; align-items: center">
-                <select
-                  id="inventory-filter-select"
-                  onchange="setInventoryFilter(this.value)"
-                  style="
-                    background: rgba(0, 0, 0, 0.5);
-                    color: #a5f3fc;
-                    border: 1px solid #1e3a8a;
-                    padding: 4px 8px;
-                    border-radius: 4px;
-                    font-size: 0.85rem;
-                  "
-                >
+          <!-- VISÃO 2: ESTATÍSTICAS COMPLETAS (TELA DEDICADA) -->
+          <div id="ficha-view-stats" class="hidden">
+            <div class="panel ficha-profile-panel">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+                <h2 class="panel-header" id="char-sheet-title" style="margin:0;">Desconhecido</h2>
+                <button type="button" class="forge-quick-btn" onclick="window.switchFichaSubtab('hero')">
+                  ← Voltar ao Personagem
+                </button>
+              </div>
+
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: repeat(4, minmax(0, 1fr));
+                  gap: 10px;
+                  margin-bottom: 20px;
+                "
+              >
+                <div style="background: rgba(0, 0, 0, 0.5); padding: 12px; border-radius: 4px; border: 1px solid var(--border-dark);">
+                  <span style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;" data-i18n="ficha.poderCombate">Poder de Combate</span><br />
+                  <strong style="font-size: 1.75rem; color: var(--gold-glowing)" id="sheet-stat-attack">0</strong>
+                </div>
+                <div style="background: rgba(0, 0, 0, 0.5); padding: 12px; border-radius: 4px; border: 1px solid var(--border-dark);">
+                  <span style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;" data-i18n="ficha.muralhaDefensiva">Muralha Defensiva</span><br />
+                  <strong style="font-size: 1.75rem; color: var(--defense-blue)" id="sheet-stat-defense">0</strong>
+                </div>
+                <div style="background: rgba(0, 0, 0, 0.5); padding: 12px; border-radius: 4px; border: 1px solid var(--border-dark);">
+                  <span style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Vida Máxima</span><br />
+                  <strong style="font-size: 1.75rem; color: #34d399" id="sheet-stat-hp">0</strong>
+                </div>
+                <div style="background: rgba(0, 0, 0, 0.5); padding: 12px; border-radius: 4px; border: 1px solid var(--border-dark);">
+                  <span style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Mana Máxima</span><br />
+                  <strong style="font-size: 1.75rem; color: #c084fc" id="sheet-stat-mp">0</strong>
+                </div>
+              </div>
+
+              <div id="necromancer-book-container"></div>
+
+              <div class="ficha-stats-layout">
+                <div>
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                      margin-bottom: 14px;
+                      border-bottom: 1px solid #333;
+                      padding-bottom: 10px;
+                    "
+                  >
+                    <h3 style="font-family: &quot;Cinzel Decorative&quot;; font-size: 1.15rem; color: var(--red-blood); margin:0;">
+                      <span data-i18n="ficha.atributos">Atributos Base</span>
+                    </h3>
+                    <span
+                      id="sheet-stat-points"
+                      style="
+                        background: var(--red-blood);
+                        padding: 4px 12px;
+                        font-size: 0.85rem;
+                        font-weight: 900;
+                        border-radius: 4px;
+                        display: none;
+                        animation: pulseGlow 1.5s infinite;
+                      "
+                      >0 Pontos Livres</span
+                    >
+                  </div>
+
+                  <div id="attributes-allocation-engine" style="display: flex; flex-direction: column; gap: 10px"></div>
+
+                  <div
+                    style="
+                      margin-top: 18px;
+                      font-size: 0.92rem;
+                      background: #080202;
+                      padding: 14px;
+                      border: 1px solid #222;
+                      border-radius: 4px;
+                    "
+                  >
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                      <strong data-i18n="ficha.xpAlma">Experiência da Alma:</strong>
+                      <span id="sheet-txt-xp">0/100</span>
+                    </div>
+                    <div class="df-bar-track df-track-fc" style="height: 10px">
+                      <div class="df-bar-fill df-fill-fc" id="sheet-fill-xp"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="background: rgba(8, 2, 3, 0.72); padding: 16px; border: 1px solid rgba(180, 120, 45, 0.22); border-radius: 6px;">
+                  <div id="sheet-passives-summary"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel ficha-arsenal-panel">
+            <div class="panel-header inv-panel-header">
+              <div class="inv-title-group">
+                <span data-i18n="ficha.arsenal">Arsenal e Baú Dimensional</span>
+                <span class="inv-count-pill" id="inv-count-pill">0 itens</span>
+              </div>
+              <div class="inv-toolbar">
+                <div class="inv-filter-tabs" id="inv-filter-tabs">
+                  <button class="inv-tab-btn active" data-filter="Tudo" onclick="window.selectInventoryFilterTab('Tudo', this)">Tudo</button>
+                  <button class="inv-tab-btn" data-filter="Equipamentos" onclick="window.selectInventoryFilterTab('Equipamentos', this)">Equipamentos</button>
+                  <button class="inv-tab-btn" data-filter="Consumíveis" onclick="window.selectInventoryFilterTab('Consumíveis', this)">Consumíveis</button>
+                  <button class="inv-tab-btn" data-filter="Especiais" onclick="window.selectInventoryFilterTab('Especiais', this)">Relíquias</button>
+                </div>
+                <select id="inventory-filter-select" onchange="setInventoryFilter(this.value)" style="display: none" aria-hidden="true">
                   <option value="Tudo">Filtro: Tudo</option>
                   <option value="Equipamentos">Apenas Equipamentos</option>
                   <option value="Consumíveis">Apenas Consumíveis</option>
                   <option value="Especiais">Lore & Relíquias</option>
                 </select>
-                <button
-                  class="btn btn-secondary btn-small"
-                  onclick="triggerInventorySort('raridade')"
-                >
-                  Ordenar: Raridade
-                </button>
-                <button
-                  class="btn btn-secondary btn-small"
-                  onclick="triggerInventorySort('dano')"
-                >
-                  Ordenar: Poder/Defesa
-                </button>
+                <div class="inv-sort-group">
+                  <button class="inv-ctrl-btn" onclick="triggerInventorySort('raridade')">
+                    ✦ Raridade
+                  </button>
+                  <button class="inv-ctrl-btn" onclick="triggerInventorySort('dano')">
+                    ⚔ Poder / Def
+                  </button>
+                </div>
               </div>
             </div>
             <div class="inventory-container" id="inventory-deck-mesh"></div>
@@ -1194,473 +1629,109 @@
             "
           ></canvas>
 
-          <div
-            class="panel"
-            style="position: relative; z-index: 1; background: transparent"
-          >
-            <h2 class="panel-header">Grimório de Feitiços e Técnicas</h2>
-            <div
-              style="
-                margin-bottom: 30px;
-                font-size: 1.2rem;
-                color: var(--text-muted);
-                background: rgba(10, 2, 3, 0.7);
-                backdrop-filter: blur(5px);
-                padding: 15px;
-                border-radius: 4px;
-                border-left: 4px solid var(--rank-max);
-              "
-            >
-              Pontos de Erudição Disponíveis:
-              <strong
-                id="skills-free-points"
-                style="
-                  color: var(--rank-max);
-                  font-size: 2rem;
-                  margin-left: 10px;
-                "
-                >0</strong
-              >
+          <div class="panel grimoire-panel">
+            <div class="panel-header grimoire-panel-header">
+              <div class="grimoire-title-group">
+                <span>Grimório de Feitiços e Técnicas</span>
+              </div>
+              <div class="grimoire-header-stats">
+                <div class="grimoire-stat-pill pill-erudition">
+                  <span class="grimoire-pill-label">Pontos de Erudição</span>
+                  <strong id="skills-free-points">0</strong>
+                </div>
+                <div class="grimoire-stat-pill pill-deck">
+                  <span class="grimoire-pill-label">Deck de Combate</span>
+                  <strong id="skills-equipped-count">0/7</strong>
+                </div>
+              </div>
             </div>
 
-            <h3
-              style="
-                color: #fca5a5;
-                margin-bottom: 15px;
-                text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
-              "
-            >
-              Deck Equipado
-            </h3>
-            <div
-              class="skills-shelf"
-              id="skills-equipped-mesh"
-              style="
-                min-height: 150px;
-                border-bottom: 1px solid rgba(239, 68, 68, 0.3);
-                padding-bottom: 20px;
-                margin-bottom: 20px;
-              "
-            ></div>
-
-            <h3 style="color: #6ee7b7; margin-bottom: 15px">
-              Acervo Ancestral
-            </h3>
-            <div class="skills-shelf" id="skills-shelf-mesh"></div>
-
-            <!-- ALTA DA FUSÃO (Novo) -->
-            <div
-              class="fusion-altar-container"
-              style="
-                margin-top: 40px;
-                padding: 25px;
-                border-radius: 8px;
-                background: rgba(30, 10, 40, 0.6);
-                backdrop-filter: blur(10px);
-                -webkit-backdrop-filter: blur(10px);
-                border: 1px solid rgba(168, 85, 247, 0.4);
-                box-shadow:
-                  0 0 20px rgba(168, 85, 247, 0.15),
-                  inset 0 0 15px rgba(168, 85, 247, 0.1);
-              "
-            >
-              <div
-                style="
-                  display: flex;
-                  align-items: center;
-                  margin-bottom: 15px;
-                  gap: 10px;
-                "
-              >
-                <span style="font-size: 1.8rem">🔮</span>
-                <h3
-                  style="
-                    color: #c084fc;
-                    margin: 0;
-                    text-shadow: 0 0 10px rgba(192, 132, 252, 0.5);
-                    font-size: 1.4rem;
-                  "
-                >
-                  Altar de Fusão Arcana
-                </h3>
+            <!-- HOTBAR DE 7 SLOTS EQUIPADOS ([5] a [11]) -->
+            <div class="grimoire-hotbar-section">
+              <div class="grimoire-section-bar">
+                <h3 class="grimoire-section-title">Barra de Conjuração Ativa</h3>
+                <span class="grimoire-section-hint">Atalhos [5] a [11] em combate • Clique no slot para inspecionar</span>
               </div>
-              <p
-                style="
-                  font-size: 0.95rem;
-                  color: #d1d5db;
-                  margin-bottom: 25px;
-                  border-left: 3px solid #a855f7;
-                  padding-left: 10px;
-                "
-              >
-                Combine duas habilidades destravadas para despertar um novo
-                poder supremo. As essências base
-                <strong style="color: #fca5a5">não serão perdidas</strong> no
-                processo.
-              </p>
-
-              <div
-                style="
-                  display: flex;
-                  gap: 15px;
-                  align-items: center;
-                  flex-wrap: wrap;
-                "
-              >
-                <div style="flex: 1; min-width: 200px; position: relative">
-                  <div
-                    style="
-                      position: absolute;
-                      top: -10px;
-                      left: 10px;
-                      background: #1a0b2e;
-                      padding: 0 5px;
-                      font-size: 0.75rem;
-                      color: #a855f7;
-                      border-radius: 4px;
-                      box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
-                    "
-                  >
-                    Matéria-Prima 1
-                  </div>
-                  <select
-                    id="fusion-skill-1"
-                    class="input-text"
-                    style="
-                      width: 100%;
-                      padding: 12px;
-                      padding-top: 15px;
-                      background: rgba(0, 0, 0, 0.5);
-                      color: #fff;
-                      border: 1px solid rgba(168, 85, 247, 0.5);
-                      border-radius: 6px;
-                      font-size: 0.95rem;
-                      outline: none;
-                      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
-                      cursor: pointer;
-                      appearance: auto;
-                    "
-                  >
-                    <option value="" style="color: #9ca3af">
-                      Selecione uma magia...
-                    </option>
-                  </select>
-                </div>
-
-                <div
-                  style="
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    width: 40px;
-                    height: 40px;
-                    border-radius: 50%;
-                    background: rgba(168, 85, 247, 0.2);
-                    border: 1px solid rgba(168, 85, 247, 0.5);
-                    box-shadow: 0 0 10px rgba(168, 85, 247, 0.3);
-                  "
-                >
-                  <span
-                    style="
-                      color: #c084fc;
-                      font-size: 1.5rem;
-                      font-weight: bold;
-                      line-height: 1;
-                    "
-                    >+</span
-                  >
-                </div>
-
-                <div style="flex: 1; min-width: 200px; position: relative">
-                  <div
-                    style="
-                      position: absolute;
-                      top: -10px;
-                      left: 10px;
-                      background: #1a0b2e;
-                      padding: 0 5px;
-                      font-size: 0.75rem;
-                      color: #a855f7;
-                      border-radius: 4px;
-                      box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
-                    "
-                  >
-                    Matéria-Prima 2
-                  </div>
-                  <select
-                    id="fusion-skill-2"
-                    class="input-text"
-                    style="
-                      width: 100%;
-                      padding: 12px;
-                      padding-top: 15px;
-                      background: rgba(0, 0, 0, 0.5);
-                      color: #fff;
-                      border: 1px solid rgba(168, 85, 247, 0.5);
-                      border-radius: 6px;
-                      font-size: 0.95rem;
-                      outline: none;
-                      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
-                      cursor: pointer;
-                      appearance: auto;
-                    "
-                  >
-                    <option value="" style="color: #9ca3af">
-                      Selecione uma magia...
-                    </option>
-                  </select>
-                </div>
-
-                <button
-                  class="btn btn-primary"
-                  style="
-                    background: linear-gradient(135deg, #7e22ce, #4c1d95);
-                    border: 1px solid #c084fc;
-                    padding: 12px 25px;
-                    font-size: 1rem;
-                    border-radius: 6px;
-                    box-shadow: 0 0 15px rgba(126, 34, 206, 0.6);
-                    transition: all 0.3s ease;
-                    cursor: pointer;
-                    color: #fff;
-                    font-weight: bold;
-                    text-transform: uppercase;
-                    letter-spacing: 1px;
-                  "
-                  onmouseover="
-                    this.style.transform = 'scale(1.05)';
-                    this.style.boxShadow = '0 0 25px rgba(168, 85, 247, 0.8)';
-                  "
-                  onmouseout="
-                    this.style.transform = 'scale(1)';
-                    this.style.boxShadow = '0 0 15px rgba(126, 34, 206, 0.6)';
-                  "
-                  onclick="uiAttemptFusion()"
-                >
-                  Canalizar Fusão
-                </button>
-              </div>
-              <div
-                id="fusion-result"
-                style="
-                  margin-top: 20px;
-                  font-weight: bold;
-                  font-size: 1.1rem;
-                  text-align: center;
-                  text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
-                "
-              ></div>
+              <div class="grimoire-equipped-bar" id="skills-equipped-mesh"></div>
             </div>
 
-            <script>
-              async function uiAttemptFusion() {
-                const id1 = document
-                  .getElementById("fusion-skill-1")
-                  .value.trim();
-                const id2 = document
-                  .getElementById("fusion-skill-2")
-                  .value.trim();
-                const resultDiv = document.getElementById("fusion-result");
+            <!-- LAYOUT MASTER-DETAIL: ACERVO À ESQUERDA + INSPETOR À DIREITA -->
+            <div class="grimoire-workspace">
+              <div class="grimoire-roster-col">
+                <div class="grimoire-section-bar grimoire-roster-bar">
+                  <h3 class="grimoire-section-title">Acervo Ancestral</h3>
+                  <div class="grimoire-filter-tabs" id="grimoire-filter-tabs">
+                    <button class="grimoire-filter-btn active" data-gfilter="all" onclick="window.setGrimoireFilter('all', this)">Todas</button>
+                    <button class="grimoire-filter-btn" data-gfilter="learned" onclick="window.setGrimoireFilter('learned', this)">Aprendidas</button>
+                    <button class="grimoire-filter-btn" data-gfilter="equipped" onclick="window.setGrimoireFilter('equipped', this)">Equipadas</button>
+                    <button class="grimoire-filter-btn" data-gfilter="locked" onclick="window.setGrimoireFilter('locked', this)">Bloqueadas</button>
+                  </div>
+                </div>
+                <div class="grimoire-roster-grid" id="skills-shelf-mesh"></div>
+              </div>
 
-                if (!id1 || !id2) {
-                  resultDiv.innerHTML =
-                    "<span style='color:#ef4444'>Preencha os dois IDs!</span>";
-                  return;
-                }
+              <aside class="grimoire-inspector-col" id="grimoire-inspector-mesh"></aside>
+            </div>
 
-                if (typeof attemptFusion === "function") {
-                  try {
-                    resultDiv.innerHTML =
-                      "<span style='color:#fbbf24'>As energias estão ressoando... aguarde a canalização...</span>";
-                    const result = await attemptFusion(id1, id2);
-                    if (result.success) {
-                      resultDiv.innerHTML = `<span style='color:#10b981'>${result.message}</span>`;
-                      if (typeof updateUI === "function") updateUI();
-                      if (typeof renderGrimorioTab === "function")
-                        renderGrimorioTab();
-                    } else {
-                      resultDiv.innerHTML = `<span style='color:#ef4444'>${result.message}</span>`;
-                    }
-                  } catch (e) {
-                    resultDiv.innerHTML = `<span style='color:#ef4444'>Erro interno da fusão: ${e.message}</span>`;
-                  }
-                } else {
-                  resultDiv.innerHTML =
-                    "<span style='color:#ef4444'>Motor de fusão offline.</span>";
-                }
-              }
-            </script>
+            <!-- ALTAR DA FUSÃO ARCANA 2.0 (RENDERIZADO PELO FUSION ENGINE) -->
+            <div id="fusion-altar-root"></div>
           </div>
         </div>
 
         <div id="tab-dungeon" class="viewport-content hidden page-fade">
-          <div class="panel" id="dungeon-main-panel">
-            <div
-              class="panel-header"
-              style="
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-              "
-            >
-              <span>Criptas do Desespero</span>
-              <div style="display: flex; gap: 15px; align-items: center">
-                <span
-                  style="
-                    font-size: 1.5rem;
-                    color: var(--gold-glowing);
-                    background: #1a0505;
-                    padding: 5px 15px;
-                    border-radius: 6px;
-                    border: 1px solid var(--red-blood);
-                  "
-                  id="dungeon-floor-tag"
-                  >Andar: 1</span
-                >
+          <div class="panel dungeon-command-strip" id="dungeon-main-panel">
+            <div class="dcs-top-row">
+              <div class="dcs-biome-group">
+                <h2 class="dcs-biome-title" id="dungeon-biome-title">Criptas do Desespero</h2>
+                <span class="dcs-floor-badge" id="dungeon-floor-tag">Andar 1</span>
+              </div>
+
+              <div class="dcs-boss-wrap" id="boss-progress-container">
+                <div class="dcs-boss-meta">
+                  <span>Arena do Chefe</span>
+                  <span id="boss-progress-text">0%</span>
+                </div>
+                <div class="dcs-boss-track">
+                  <div class="dcs-boss-fill" id="boss-progress-fill"></div>
+                </div>
               </div>
             </div>
 
-
-            <!-- SISTEMA DE MASMORRA (TEXT RPG RAIZ) -->
-            <div
-              id="boss-progress-container"
-              style="margin-top: 40px; margin-bottom: 25px"
-            >
-              <div
-                style="
-                  background: #200;
-                  height: 12px;
-                  border-radius: 6px;
-                  border: 1px solid var(--border-dark);
-                  overflow: hidden;
-                "
-              >
-                <div
-                  id="boss-progress-fill"
-                  style="
-                    width: 0%;
-                    height: 100%;
-                    background: linear-gradient(90deg, #7f1d1d, #dc2626);
-                    transition: width 0.5s ease-in-out;
-                  "
-                ></div>
-              </div>
-              <p
-                id="boss-progress-text"
-                style="
-                  text-align: center;
-                  font-size: 0.75rem;
-                  color: var(--text-muted);
-                  margin-top: 5px;
-                  text-transform: uppercase;
-                  font-weight: bold;
-                "
-              >
-                Distância da Arena do Chefe: 0%
-              </p>
-            </div>
-
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                gap: 20px;
-                margin-bottom: 20px;
-              "
-            >
-              <button class="btn btn-secondary" onclick="moveDungeonFloor(-1)">
-                ▲ <span data-i18n="combat.subirAndar">Subir para Andar Anterior</span>
+            <div class="dcs-actions-row">
+              <button class="dcs-btn" onclick="moveDungeonFloor(-1)">
+                ▲ <span data-i18n="combat.subirAndar">Andar Anterior</span>
               </button>
-              <button class="btn btn-magic" onclick="exploreCurrentFloor()">
-                ⟳ <span data-i18n="combat.explorarAndar">Explorar Andar Atual (Farmar)</span>
+              <button class="dcs-btn dcs-btn-explore" onclick="exploreCurrentFloor()">
+                ⟳ <span data-i18n="combat.explorarAndar">Explorar Andar</span>
               </button>
-              <button
-                class="btn"
-                onclick="moveDungeonFloor(1)"
-                id="btn-descend-floor"
-              >
-                ▼ <span data-i18n="combat.descerEscadarias">Descer Escadarias</span>
+              <button class="dcs-btn dcs-btn-descend is-locked" onclick="moveDungeonFloor(1)" id="btn-descend-floor">
+                Escadas Trancadas
+              </button>
+              <button class="dcs-btn dcs-btn-caravan" onclick="openFastTravelModal()">
+                ✦ <span data-i18n="combat.caravana">Caravana (Biomas)</span>
               </button>
             </div>
 
-            <!-- Modais Flutuantes do Mapa (CARAVANA MOVIDA PARA CIMA) -->
-            <div
-              style="
-                margin-bottom: 20px;
-                text-align: center;
-                display: flex;
-                gap: 15px;
-                justify-content: center;
-              "
-            >
-              <button
-                class="btn btn-secondary"
-                onclick="openFastTravelModal()"
-                style="
-                  width: 100%;
-                  font-size: 1rem;
-                  border-color: rgba(59, 130, 246, 0.5);
-                  color: #93c5fd;
-                  background: rgba(0, 0, 0, 0.4);
-                "
-              >
-                🗺️ <span data-i18n="combat.caravana">CARAVANA (MUDAR BIOMA)</span>
-              </button>
-            </div>
-
-            <!-- Nova Encruzilhada -->
-            <div
-              id="dungeon-crossroads"
-              style="
-                margin-top: 15px;
-                border-top: 1px solid #333;
-                padding-top: 15px;
-              "
-            >
-              <h3
-                style="
-                  color: var(--gold-dim);
-                  font-size: 1rem;
-                  text-align: center;
-                  margin-bottom: 15px;
-                  text-transform: uppercase;
-                  display: none;
-                "
-              >
-                Escolha seu Caminho pelo Andar
-              </h3>
-
-              <!-- O Botão da Mancha de Sangue só aparece se o corpse estiver no andar atual -->
+            <!-- Encruzilhada compacta (apenas fora de combate) -->
+            <div id="dungeon-crossroads" class="dcs-crossroads">
               <button
                 id="btn-recover-corpse"
                 class="btn btn-bloodstain hidden"
                 onclick="checkCorpseRecovery()"
-                style="margin-bottom: 15px"
+                style="margin-bottom: 10px; padding: 8px 14px; font-size: 0.78rem"
               >
-                🩸 Tocar na Mancha de Sangue
+                Tocar na Mancha de Sangue
               </button>
 
-              <div id="dungeon-path-choices" style="display: flex; gap: 15px">
-                <button
-                  class="btn btn-magic"
-                  style="flex: 1"
-                  onclick="chooseDungeonPath('esquerda')"
-                >
-                  ⬅️ Esquerda (Misterioso)
+              <div id="dungeon-path-choices" class="dcs-crossroads-row">
+                <button class="dcs-path-btn" onclick="chooseDungeonPath('esquerda')">
+                  ← Esquerda (Misterioso)
                 </button>
-                <button
-                  class="btn btn-magic"
-                  style="flex: 1"
-                  onclick="chooseDungeonPath('reto')"
-                >
-                  ⬆️ Reto (Combate Direto)
+                <button class="dcs-path-btn" onclick="chooseDungeonPath('reto')">
+                  ↑ Reto (Combate Direto)
                 </button>
-                <button
-                  class="btn btn-magic"
-                  style="flex: 1"
-                  onclick="chooseDungeonPath('direita')"
-                >
-                  ➡️ Direita (Risco e Recompensa)
+                <button class="dcs-path-btn" onclick="chooseDungeonPath('direita')">
+                  → Direita (Risco e Recompensa)
                 </button>
               </div>
             </div>
@@ -1828,151 +1899,39 @@
                   <div class="status-effects-tray" id="hero-status-tray"></div>
                   <div style="display: flex; flex-direction: column; gap: 10px">
                     <div>
-                      <div
-                        style="
-                          display: flex;
-                          justify-content: space-between;
-                          font-size: 0.85rem;
-                          margin-bottom: 4px;
-                          font-weight: bold;
-                        "
-                      >
-                        <span style="color: #fca5a5">❤️ Vida</span
-                        ><span id="combat-txt-hp">0/0</span>
+                      <div class="df-bar-label-row">
+                        <span style="color: #fca5a5">❤️ Vida</span>
+                        <span class="df-bar-val" id="combat-txt-hp">0/0</span>
                       </div>
-                      <div
-                        style="
-                          height: 14px;
-                          background: #1a0505;
-                          border-radius: 10px;
-                          border: 1px solid #3f0f0f;
-                          overflow: hidden;
-                        "
-                      >
-                        <div
-                          id="combat-fill-hp"
-                          style="
-                            height: 100%;
-                            width: 100%;
-                            background: linear-gradient(
-                              90deg,
-                              #dc2626,
-                              #b91c1c
-                            );
-                            transition: width 0.3s ease;
-                          "
-                        ></div>
+                      <div class="df-bar-track df-track-hp">
+                        <div class="df-bar-fill df-fill-hp" id="combat-fill-hp"></div>
                       </div>
                     </div>
                     <div>
-                      <div
-                        style="
-                          display: flex;
-                          justify-content: space-between;
-                          font-size: 0.85rem;
-                          margin-bottom: 4px;
-                          font-weight: bold;
-                        "
-                      >
-                        <span style="color: #93c5fd">✨ Mana</span
-                        ><span id="combat-txt-mp">0/0</span>
+                      <div class="df-bar-label-row">
+                        <span style="color: #93c5fd">✨ Mana</span>
+                        <span class="df-bar-val" id="combat-txt-mp">0/0</span>
                       </div>
-                      <div
-                        style="
-                          height: 12px;
-                          background: #05101a;
-                          border-radius: 10px;
-                          border: 1px solid #172554;
-                          overflow: hidden;
-                        "
-                      >
-                        <div
-                          id="combat-fill-mp"
-                          style="
-                            height: 100%;
-                            width: 100%;
-                            background: linear-gradient(
-                              90deg,
-                              #3b82f6,
-                              #1d4ed8
-                            );
-                            transition: width 0.3s ease;
-                          "
-                        ></div>
+                      <div class="df-bar-track df-track-mp">
+                        <div class="df-bar-fill df-fill-mp" id="combat-fill-mp"></div>
                       </div>
                     </div>
                     <div>
-                      <div
-                        style="
-                          display: flex;
-                          justify-content: space-between;
-                          font-size: 0.85rem;
-                          margin-bottom: 4px;
-                          font-weight: bold;
-                        "
-                      >
-                        <span style="color: #6ee7b7">⚡ Estamina</span
-                        ><span id="combat-txt-st">0/0</span>
+                      <div class="df-bar-label-row">
+                        <span style="color: #6ee7b7">⚡ Estamina</span>
+                        <span class="df-bar-val" id="combat-txt-st">0/0</span>
                       </div>
-                      <div
-                        style="
-                          height: 12px;
-                          background: #051a10;
-                          border-radius: 10px;
-                          border: 1px solid #064e3b;
-                          overflow: hidden;
-                        "
-                      >
-                        <div
-                          id="combat-fill-st"
-                          style="
-                            height: 100%;
-                            width: 100%;
-                            background: linear-gradient(
-                              90deg,
-                              #10b981,
-                              #059669
-                            );
-                            transition: width 0.3s ease;
-                          "
-                        ></div>
+                      <div class="df-bar-track df-track-st">
+                        <div class="df-bar-fill df-fill-st" id="combat-fill-st"></div>
                       </div>
                     </div>
                     <div>
-                      <div
-                        style="
-                          display: flex;
-                          justify-content: space-between;
-                          font-size: 0.85rem;
-                          margin-bottom: 4px;
-                          font-weight: bold;
-                        "
-                      >
-                        <span id="combat-lbl-fc" style="color: #fb923c">🔥 Fúria</span
-                        ><span id="combat-txt-fc">0/100</span>
+                      <div class="df-bar-label-row">
+                        <span id="combat-lbl-fc" style="color: #fb923c">🔥 Fúria</span>
+                        <span class="df-bar-val" id="combat-txt-fc">0/100</span>
                       </div>
-                      <div
-                        style="
-                          height: 12px;
-                          background: #1a0f05;
-                          border-radius: 10px;
-                          border: 1px solid #7c2d12;
-                          overflow: hidden;
-                        "
-                      >
-                        <div
-                          id="combat-fill-fc"
-                          style="
-                            height: 100%;
-                            width: 100%;
-                            background: linear-gradient(
-                              90deg,
-                              #ea580c,
-                              #c2410c
-                            );
-                            transition: width 0.3s ease;
-                          "
-                        ></div>
+                      <div class="df-bar-track df-track-fc">
+                        <div class="df-bar-fill df-fill-fc" id="combat-fill-fc"></div>
                       </div>
                     </div>
                   </div>
@@ -1981,12 +1940,8 @@
 
               <!-- CENTRO: D20 -->
               <div class="combat-center-vs" style="display: flex; flex-direction: column; align-items: center;">
-                <!-- QTE Overlay (Nova Barra Fixa) -->
-                <div id="qte-overlay" class="qte-bar-container qte-overlay hidden">
-                  <div id="qte-circle" class="qte-bar-fill"></div>
-                  <div class="qte-bar-sweet-spot"></div>
-                  <div class="qte-bar-text">[ ESPAÇO ]</div>
-                </div>
+                <!-- QTE Overlay (Barra de Parry & Esquiva) -->
+                <div id="qte-overlay" class="qte-overlay hidden"></div>
                 
                 <div
                   style="
@@ -2056,21 +2011,14 @@
                   >
                     Monstro Hostil
                   </h3>
+                  <div id="enemy-intent-badge" class="enemy-intent-badge hidden"></div>
                 </div>
 
                 <div class="combat-stats-box" style="margin-top: 10px">
                   <div class="status-effects-tray" id="enemy-status-tray"></div>
-                  <div
-                    style="
-                      display: flex;
-                      justify-content: space-between;
-                      font-size: 0.9rem;
-                      margin-bottom: 5px;
-                      font-weight: bold;
-                    "
-                  >
+                  <div class="df-bar-label-row">
                     <span style="color: #fca5a5">❤️ HP Inimigo</span>
-                    <span id="enemy-display-hp-text">0/0</span>
+                    <span class="df-bar-val" id="enemy-display-hp-text">0/0</span>
                   </div>
                   <div class="enemy-hp-bar-outer">
                     <div
@@ -2078,33 +2026,13 @@
                       id="enemy-display-hp-fill"
                     ></div>
                   </div>
-                  <div
-                    style="
-                      display: flex;
-                      justify-content: space-between;
-                      font-size: 0.85rem;
-                      margin-top: 8px;
-                      margin-bottom: 4px;
-                      font-weight: bold;
-                    "
-                  >
+                  <div class="df-bar-label-row" style="margin-top: 8px">
                     <span style="color: #eab308">🛡️ <span data-i18n="combat.postura">Postura</span></span>
                   </div>
-                  <div
-                    class="enemy-hp-bar-outer"
-                    style="
-                      height: 10px;
-                      border-color: #854d0e;
-                      background: #2e1a05;
-                    "
-                  >
+                  <div class="df-bar-track df-track-stagger">
                     <div
-                      class="enemy-hp-bar-inner"
+                      class="df-bar-fill df-fill-stagger"
                       id="enemy-display-stagger-fill"
-                      style="
-                        background: linear-gradient(90deg, #eab308, #ca8a04);
-                        transition: width 0.3s ease;
-                      "
                     ></div>
                   </div>
 
@@ -2121,22 +2049,33 @@
               </div>
             </div>
 
-            <!-- PARTE INFERIOR: Ações e Terminal -->
-            <div class="combat-bottom-row" style="margin-top: 20px">
-              <!-- Painel de Ações -->
-              <div class="combat-actions-panel">
-                <div
-                  style="
-                    font-size: 0.85rem;
-                    text-transform: uppercase;
-                    color: var(--text-main);
-                    margin-bottom: 12px;
-                    border-bottom: 1px solid #333;
-                    padding-bottom: 5px;
-                    font-weight: bold;
-                  "
+            <!-- PARTE INFERIOR: Barra Central de Ações (só no combate) + Micro-dock de Poções (fora de combate) -->
+            <div class="combat-bottom-row">
+              <!-- Micro-dock de Poções fora de combate -->
+              <div class="explore-potions-dock hidden" id="explore-potions-dock">
+                <button
+                  class="btn-icon-combat type-cura btn-potion-mini"
+                  onclick="drinkPotionFromCombat('hp')"
+                  title="Beber Elixir de Vida"
                 >
-                  Ações e Conjurações
+                  <span class="potion-qty-badge" id="explore-hp-pot-count">0</span>
+                  <span class="combat-svg-icon" style="--btn-icon: url('/assets/images/icons/health.svg');"></span>
+                </button>
+                <button
+                  class="btn-icon-combat type-arcano btn-potion-mini"
+                  onclick="drinkPotionFromCombat('mp')"
+                  title="Beber Elixir de Mana"
+                >
+                  <span class="potion-qty-badge" id="explore-mp-pot-count">0</span>
+                  <span class="combat-svg-icon" style="--btn-icon: url('/assets/images/icons/mana.svg');"></span>
+                </button>
+              </div>
+
+              <!-- Painel de Ações (exibido apenas durante combate ativo) -->
+              <div class="combat-actions-panel hidden" id="combat-actions-panel">
+                <div class="combat-actions-header">
+                  <span class="combat-actions-title-ornate">Ações e Conjurações</span>
+                  <span class="combat-actions-subhint">Base [1-4, V] &nbsp;•&nbsp; Grimório [5-11]</span>
                 </div>
                 <div
                   style="
@@ -2190,548 +2129,520 @@
           </div>
         </div>
 
-        <!--==================== ACAMPAMENTO =====================-->
+        <!--==================== ACAMPAMENTO DE SOBREVIVÊNCIA =====================-->
         <div id="tab-acampamento" class="viewport-content hidden page-fade">
-          <div class="panel">
-            <h2 class="panel-header">Acampamento de Sobrevivência</h2>
-            <p
-              style="
-                color: var(--text-muted);
-                font-size: 1.1rem;
-                margin-bottom: 20px;
-              "
-            >
-              Aprimore seu corpo físico consumindo Ouro e Fôlego (Estamina). O
-              descanso constante é vital para avançar nas profundezas sem
-              perecer.
-            </p>
-
-            <div
-              style="
-                background: rgba(220, 38, 38, 0.1);
-                border: 1px solid #b91c1c;
-                padding: 15px;
-                border-radius: 6px;
-                margin-bottom: 30px;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                flex-wrap: wrap;
-                gap: 15px;
-              "
-            >
-              <div>
-                <h4 style="color: #f87171; margin-bottom: 5px">
-                  ⛺ Retirada Estratégica (Descansar)
-                </h4>
-                <p style="font-size: 0.9rem; color: #fca5a5; margin: 0">
-                  Recupera 100% de HP, Mana e Estamina.
-                  <strong style="color: #ef4444"
-                    >PUNIÇÃO: Você voltará ao andar anterior e perderá o
-                    progresso do andar atual.</strong
-                  >
-                </p>
+          <div class="panel camp-hub-panel">
+            <!-- HEADER DO ACAMPAMENTO -->
+            <div class="camp-topbar">
+              <div class="camp-title-block">
+                <div class="camp-title-sigil">
+                  <span class="camp-svg-icon" style="--cmp-icon:url('/assets/images/icons/camp.svg');width:24px;height:24px;"></span>
+                </div>
+                <div class="camp-title-text">
+                  <h2>Acampamento de Sobrevivência</h2>
+                  <div class="camp-title-sub">Fogueira tática, estruturas permanentes, treino completo e oficiais da base</div>
+                </div>
               </div>
-              <button
-                class="btn btn-secondary"
-                style="border-color: #ef4444; color: #fca5a5"
-                onclick="emergencyRest()"
-              >
-                Dormir na Fogueira
+
+              <div class="camp-pills">
+                <div id="camp-active-buff-pill" class="camp-pill pill-buff" style="display:none;"></div>
+                <div class="camp-pill pill-base">
+                  <span>Base</span>
+                  <strong id="camp-base-lvl">0/25</strong>
+                </div>
+                <div class="camp-pill">
+                  <span>Expedição</span>
+                  <strong id="camp-floor-val">Andar 1 · 0%</strong>
+                </div>
+                <div class="camp-pill">
+                  <span>Tesouro</span>
+                  <strong id="camp-gold-val">0 PO</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 ESTAÇÕES DO ACAMPAMENTO -->
+            <div class="camp-subtabs">
+              <button type="button" class="camp-subtab-btn active" data-camp-tab="bonfire" onclick="window.CampEngine.switchTab('bonfire')">
+                <span class="camp-subtab-title">
+                  <span class="camp-svg-icon" style="width:15px;height:15px;--cmp-icon:url('/assets/images/icons/camp.svg');"></span>
+                  Fogueira &amp; Vigília
+                </span>
+                <span class="camp-subtab-sub">Descanso seguro, retirada e preparo</span>
+              </button>
+
+              <button type="button" class="camp-subtab-btn" data-camp-tab="structures" onclick="window.CampEngine.switchTab('structures')">
+                <span class="camp-subtab-title">
+                  <span class="camp-svg-icon" style="width:15px;height:15px;--cmp-icon:url('/assets/images/icons/shield.svg');"></span>
+                  Estruturas da Base
+                </span>
+                <span class="camp-subtab-sub">5 construções permanentes (Nv. 1–3)</span>
+              </button>
+
+              <button type="button" class="camp-subtab-btn" data-camp-tab="training" onclick="window.CampEngine.switchTab('training')">
+                <span class="camp-subtab-title">
+                  <span class="camp-svg-icon" style="width:15px;height:15px;--cmp-icon:url('/assets/images/icons/attack.svg');"></span>
+                  Campo de Treino
+                </span>
+                <span class="camp-subtab-sub">Evolua FOR, CON, AGI, INT e SAB</span>
+              </button>
+
+              <button type="button" class="camp-subtab-btn" data-camp-tab="npcs" onclick="window.CampEngine.switchTab('npcs')">
+                <span class="camp-subtab-title">
+                  <span class="camp-svg-icon" style="width:15px;height:15px;--cmp-icon:url('/assets/images/icons/scroll.svg');"></span>
+                  NPCs do Acampamento
+                </span>
+                <span class="camp-subtab-sub">Varek, Isolde, Korvus e Kaelen</span>
               </button>
             </div>
 
-            <h3
-              class="panel-subtitle"
-              style="
-                margin-top: 20px;
-                border-bottom: 1px solid #333;
-                padding-bottom: 5px;
-              "
-            >
-              Aprimoramentos da Base (Fixos)
-            </h3>
-            <div
-              class="grid-3"
-              style="margin-bottom: 40px"
-              id="camp-upgrades-mesh"
-            >
-              <!-- Renderizado dinamicamente -->
-            </div>
+            <!-- ESTAÇÃO 1: FOGUEIRA & VIGÍLIA -->
+            <div id="camp-view-bonfire" class="camp-station-view">
+              <div class="camp-bonfire-grid">
+                <section class="camp-glass-card">
+                  <div class="camp-card-head">
+                    <h3>A Fogueira do Refúgio</h3>
+                    <span class="camp-card-hint">Recupere forças sem perder seu ritmo</span>
+                  </div>
 
-            <h3
-              class="panel-subtitle"
-              style="
-                margin-top: 20px;
-                border-bottom: 1px solid #333;
-                padding-bottom: 5px;
-              "
-            >
-              Mercado Negro Nômade
-            </h3>
-            <div class="grid-3" style="margin-bottom: 40px">
-              <div
-                class="panel"
-                style="
-                  background: rgba(0, 0, 0, 0.6);
-                  border: 1px solid #78350f;
-                "
-              >
-                <h4 style="color: #d97706; margin-bottom: 10px">
-                  Baú de Madeira (Gacha)
-                </h4>
-                <p style="font-size: 0.85rem; color: #9ca3af; min-height: 40px">
-                  Possível dropar Materiais Comuns ou um item Mágico aleatório.
-                </p>
-                <div
-                  style="
-                    color: var(--gold-glowing);
-                    font-weight: 900;
-                    margin: 10px 0;
-                  "
-                >
-                  Custo: 500 🪙
-                </div>
-                <button class="btn btn-secondary" onclick="buyGachaBox('wood')">
-                  Comprar Baú Rústico
-                </button>
-              </div>
-              <div
-                class="panel"
-                style="
-                  background: rgba(0, 0, 0, 0.6);
-                  border: 1px solid #4c1d95;
-                "
-              >
-                <h4 style="color: #8b5cf6; margin-bottom: 10px">
-                  Baú Abissal (Gacha)
-                </h4>
-                <p style="font-size: 0.85rem; color: #9ca3af; min-height: 40px">
-                  Gemas, minérios raríssimos ou equipamentos Raros/Lendários.
-                </p>
-                <div
-                  style="
-                    color: var(--gold-glowing);
-                    font-weight: 900;
-                    margin: 10px 0;
-                  "
-                >
-                  Custo: 2500 🪙
-                </div>
-                <button
-                  class="btn btn-secondary"
-                  style="border-color: #8b5cf6"
-                  onclick="buyGachaBox('abyssal')"
-                >
-                  Comprar Baú Abissal
-                </button>
-              </div>
+                  <div id="camp-vitals-strip" class="camp-vitals-strip"></div>
 
-              <!-- MENDIGO APOSTADOR (MINI GAME DE DADOS) -->
-              <div
-                class="panel"
-                style="
-                  background: rgba(0, 0, 0, 0.6);
-                  border: 1px solid #f59e0b;
-                "
-                id="dice-game-panel"
-              >
-                <h4 style="color: #fbbf24; margin-bottom: 10px">
-                  O Mendigo Apostador
-                </h4>
-                <p style="font-size: 0.85rem; color: #9ca3af; min-height: 40px">
-                  Aposte ouro contra o mendigo nos dados. Quem tirar mais, leva o dobro!
-                </p>
-                <div style="margin: 10px 0;">
-                  <input 
-                    type="number" 
-                    id="dice-bet-input" 
-                    placeholder="Sua Aposta (Ouro)" 
-                    style="width: 100%; padding: 8px; background: #000; border: 1px solid #f59e0b; color: #fbbf24; border-radius: 4px;"
-                  />
-                </div>
-                <div id="dice-game-result" style="margin-bottom: 10px; font-weight: bold; min-height: 20px;"></div>
-                <button
-                  class="btn btn-secondary"
-                  style="border-color: #f59e0b; width: 100%;"
-                  onclick="playDiceGame()"
-                >
-                  Rolar Dados 🎲
-                </button>
+                  <div class="camp-service-list">
+                    <div class="camp-service-card" style="--svc-color:#34d399;">
+                      <div class="camp-service-icon">
+                        <span class="camp-svg-icon" style="--cmp-icon:url('/assets/images/icons/camp.svg');"></span>
+                      </div>
+                      <div class="camp-service-body">
+                        <h4>Aquecer nas Brasas (Sem Punição)</h4>
+                        <p>Recupera +60 Estamina (+15/nv. da Fogueira) e +20 Sanidade (+5/nv.) mantendo o andar atual — sem regenerar Vida ou Mana. Liberado 1× a cada andar avançado.</p>
+                      </div>
+                      <button type="button" id="camp-btn-warm" class="camp-action-btn btn-emerald" onclick="window.CampEngine.warmAtBonfire()">500 PO</button>
+                    </div>
+
+                    <div class="camp-service-card" style="--svc-color:#ef4444;">
+                      <div class="camp-service-icon">
+                        <span class="camp-svg-icon" style="--cmp-icon:url('/assets/images/icons/flee.svg');"></span>
+                      </div>
+                      <div class="camp-service-body">
+                        <h4>Retirada Estratégica (Dormir)</h4>
+                        <p>Restaura 100% de Vida, Mana, Estamina e Sanidade gratuitamente.</p>
+                        <div id="camp-retreat-notice" class="camp-retreat-warn is-safe"></div>
+                      </div>
+                      <button type="button" class="camp-action-btn btn-danger" onclick="emergencyRest()">Dormir</button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="camp-glass-card">
+                  <div class="camp-card-head">
+                    <h3>Preparativos de Campo</h3>
+                    <span class="camp-card-hint">Empilha com Banquete da Taverna e Elixir</span>
+                  </div>
+
+                  <div class="camp-service-list">
+                    <div class="camp-service-card" style="--svc-color:#f97316;">
+                      <div class="camp-service-icon">
+                        <span class="camp-svg-icon" style="--cmp-icon:url('/assets/images/icons/attack.svg');"></span>
+                      </div>
+                      <div class="camp-service-body">
+                        <h4>Pedra de Amolar de Campo</h4>
+                        <p>Afia sua arma junto às brasas: +15% Ataque pelos próximos 3 combates.</p>
+                      </div>
+                      <button type="button" id="camp-btn-sharpen" class="camp-action-btn" onclick="window.CampEngine.sharpenFieldBlade()">200 PO</button>
+                    </div>
+
+                    <div class="camp-service-card" style="--svc-color:#38bdf8;">
+                      <div class="camp-service-icon">
+                        <span class="camp-svg-icon" style="--cmp-icon:url('/assets/images/icons/shield.svg');"></span>
+                      </div>
+                      <div class="camp-service-body">
+                        <h4>Cuidados de Campanha</h4>
+                        <p>Repara +50% de Durabilidade dos itens equipados e concede +15% Defesa por 3 combates.</p>
+                      </div>
+                      <button type="button" id="camp-btn-reinforce" class="camp-action-btn btn-violet" onclick="window.CampEngine.reinforceFieldGear()">190 PO</button>
+                    </div>
+
+                    <div class="camp-service-card" style="--svc-color:#fbbf24;">
+                      <div class="camp-service-icon">
+                        <span class="camp-svg-icon" style="--cmp-icon:url('/assets/images/icons/status/regen.svg');"></span>
+                      </div>
+                      <div class="camp-service-body">
+                        <h4>Patrulha &amp; Coleta no Perímetro</h4>
+                        <p>Vasculha as ruínas ao redor em busca de 45–95 PO e 2 materiais úteis.</p>
+                      </div>
+                      <button type="button" class="camp-action-btn btn-emerald" onclick="window.CampEngine.scavengePerimeter()">20 Estamina</button>
+                    </div>
+                  </div>
+                </section>
               </div>
             </div>
 
-            <h3
-              class="panel-subtitle"
-              style="border-bottom: 1px solid #333; padding-bottom: 5px"
-            >
-              Treinamento Físico e Condicionamento
-            </h3>
-            <div class="grid-3">
-              <div
-                class="panel"
-                style="background: rgba(0, 0, 0, 0.4); text-align: center"
-              >
-                <h3
-                  style="
-                    color: var(--red-blood);
-                    margin-bottom: 15px;
-                    font-size: 1.4rem;
-                  "
-                >
-                  Treino de Peitoral
-                </h3>
-                <p
-                  style="
-                    font-size: 0.85rem;
-                    color: var(--text-muted);
-                    min-height: 40px;
-                  "
-                >
-                  Endurece a caixa torácica para suportar impactos letais e
-                  perfurações.
-                </p>
-                <div
-                  style="
-                    color: var(--gold-glowing);
-                    font-weight: 900;
-                    margin: 15px 0;
-                    font-size: 1.1rem;
-                  "
-                >
-                  Custo: 50 🪙 | 30 ⚡
-                </div>
-                <button
-                  class="btn"
-                  onclick="performConditioning('constituicao')"
-                >
-                  Malhar Peitoral (+1 CON)
-                </button>
+            <!-- ESTAÇÃO 2: ESTRUTURAS DA BASE -->
+            <div id="camp-view-structures" class="camp-station-view hidden">
+              <div id="camp-structures-grid" class="camp-structures-grid">
+                <!-- Preenchido via CampEngine.js -->
               </div>
+            </div>
 
-              <div
-                class="panel"
-                style="background: rgba(0, 0, 0, 0.4); text-align: center"
-              >
-                <h3
-                  style="
-                    color: var(--red-blood);
-                    margin-bottom: 15px;
-                    font-size: 1.4rem;
-                  "
-                >
-                  Treino de Braços
-                </h3>
-                <p
-                  style="
-                    font-size: 0.85rem;
-                    color: var(--text-muted);
-                    min-height: 40px;
-                  "
-                >
-                  Levantamento de rochas brutas. Aumenta a força de corte
-                  significativamente.
-                </p>
-                <div
-                  style="
-                    color: var(--gold-glowing);
-                    font-weight: 900;
-                    margin: 15px 0;
-                    font-size: 1.1rem;
-                  "
-                >
-                  Custo: 50 🪙 | 30 ⚡
-                </div>
-                <button class="btn" onclick="performConditioning('forca')">
-                  Treinar Braços (+1 FOR)
-                </button>
+            <!-- ESTAÇÃO 3: CAMPO DE TREINO -->
+            <div id="camp-view-training" class="camp-station-view hidden">
+              <div id="camp-training-banner" class="camp-training-banner"></div>
+              <div id="camp-training-grid" class="camp-training-grid">
+                <!-- Preenchido via CampEngine.js -->
               </div>
+            </div>
 
-              <div
-                class="panel"
-                style="background: rgba(0, 0, 0, 0.4); text-align: center"
-              >
-                <h3
-                  style="
-                    color: var(--red-blood);
-                    margin-bottom: 15px;
-                    font-size: 1.4rem;
-                  "
-                >
-                  Treino de Pernas
-                </h3>
-                <p
-                  style="
-                    font-size: 0.85rem;
-                    color: var(--text-muted);
-                    min-height: 40px;
-                  "
-                >
-                  Agachamentos e saltos sobre braseiros. Melhora reflexos
-                  insanos.
-                </p>
-                <div
-                  style="
-                    color: var(--gold-glowing);
-                    font-weight: 900;
-                    margin: 15px 0;
-                    font-size: 1.1rem;
-                  "
-                >
-                  Custo: 50 🪙 | 30 ⚡
-                </div>
-                <button class="btn" onclick="performConditioning('agilidade')">
-                  Esmagar Pernas (+1 AGI)
-                </button>
+            <!-- ESTAÇÃO 4: NPCS DO ACAMPAMENTO -->
+            <div id="camp-view-npcs" class="camp-station-view hidden">
+              <div class="camp-npcs-grid">
+                <section class="camp-glass-card">
+                  <div class="camp-card-head">
+                    <h3>Oficiais &amp; Sobreviventes</h3>
+                    <span class="camp-card-hint">Selecione um residente</span>
+                  </div>
+                  <div id="camp-npcs-roster" class="camp-npc-roster"></div>
+                </section>
+
+                <section id="camp-npc-detail" class="camp-glass-card">
+                  <!-- Preenchido via CampEngine.js -->
+                </section>
               </div>
             </div>
           </div>
         </div>
 
-        <div
-          id="tab-companheiros"
-          class="viewport-content hidden page-fade"
-          style="
-            background: url('assets/images/guild_bg.webp')
-              center/cover no-repeat;
-            border-radius: 8px;
-          "
-        >
-          <div
-            class="panel"
-            style="
-              background: transparent;
-              border: none;
-              box-shadow: none;
-              padding: 0;
-              margin: 0 auto !important;
-              max-width: 1200px;
-              margin-top: 0 !important;
-              padding-top: 20px !important;
-            "
-          >
-            <!-- HEADER DA GUILDA -->
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                align-items: flex-end;
-                margin-bottom: 20px;
-                border-bottom: 2px solid rgba(251, 191, 36, 0.3);
-                padding-bottom: 10px;
-              "
-            >
-              <div>
-                <h2
-                  class="panel-header"
-                  style="
-                    color: #fbbf24;
-                    text-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
-                    margin-top: 0 !important;
-                    margin-bottom: 5px;
-                  "
-                >
-                  A Guilda dos Renegados
-                </h2>
-                <p
-                  style="
-                    color: #d1d5db;
-                    font-size: 1.1rem;
-                    border-left: 3px solid #fbbf24;
-                    padding-left: 10px;
-                    margin: 0;
-                  "
-                >
-                  Mesa de Guerra, Recrutamento e Salão Comunal.
-                </p>
+        <div id="tab-companheiros" class="viewport-content hidden page-fade">
+          <div class="panel guild-hub-panel">
+            <header class="guild-topbar">
+              <div class="guild-title-block">
+                <div class="guild-sigil" aria-hidden="true">
+                  <span
+                    class="guild-svg-icon"
+                    style="--g-icon: url('/assets/images/icons/shield.svg')"
+                  ></span>
+                </div>
+                <div>
+                  <h2>A Guilda dos Renegados</h2>
+                  <div class="guild-title-sub">
+                    Mesa de Guerra, Vínculo de Combate, Altar de Convocação e Salão Comunal.
+                  </div>
+                </div>
               </div>
-              <button
-                class="btn btn-secondary"
-                onclick="
-                  document
-                    .getElementById('guild-communal-hall')
-                    .classList.toggle('hidden')
-                "
-              >
-                🏛️ Salão Comunal
-              </button>
-            </div>
+              <div class="guild-pills">
+                <span class="guild-pill" id="guild-pill-vanguard">
+                  Vanguarda: <strong>0/2</strong>
+                </span>
+                <span class="guild-pill" id="guild-pill-roster">
+                  Elenco: <strong>0/10</strong>
+                </span>
+                <span class="guild-pill" id="guild-pill-synergy">
+                  Sinergia: <strong>Inativa</strong>
+                </span>
+                <span class="guild-pill" id="guild-pill-gold">
+                  Tesouro: <strong>0 PO</strong>
+                </span>
+              </div>
+            </header>
 
-            <!-- SALÃO COMUNAL -->
-            <div
-              id="guild-communal-hall"
-              class="hidden"
-              style="
-                background: rgba(20, 10, 10, 0.8);
-                border: 1px solid #78350f;
-                padding: 20px;
-                border-radius: 6px;
-                margin-bottom: 30px;
-              "
-            >
-              <h3 style="color: #fbbf24; margin-bottom: 15px">
-                Melhorias do Acampamento
-              </h3>
-              <div
-                style="display: flex; gap: 20px"
-                id="guild-upgrades-container"
-              ></div>
-            </div>
+            <div class="guild-stations-bar" id="guild-stations-bar"></div>
 
-            <!-- LINHA DE FRENTE (MESA DE BATALHA 3D) -->
-            <h3
-              style="
-                color: #fca5a5;
-                margin-bottom: 15px;
-                text-shadow: 0 0 5px rgba(239, 68, 68, 0.5);
-              "
-            >
-              Linha de Frente (Max: 2)
-            </h3>
-            <div
-              class="tarot-container"
-              style="
-                min-height: 250px;
-                margin-bottom: 40px;
-                display: flex;
-                justify-content: center;
-                gap: 30px;
-              "
-              id="guild-equipped-mesh"
-            ></div>
-
-            <!-- ACAMPAMENTO E EXPEDIÇÕES (MESA DE GUERRA 3D) -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid rgba(156, 163, 175, 0.3); padding-bottom: 10px;">
-              <h3 style="color: #9ca3af; margin: 0;">
-                Acampamento & Expedições
-              </h3>
-              <button class="btn btn-magic" onclick="summonCompanion()" style="padding: 10px 20px; font-size: 1.1rem; border-color: #fbbf24; color: #fbbf24;">
-                <span style="font-size: 1.2rem;">✨</span> Convocar Novo Aliado (1000 🪙)
-              </button>
-            </div>
-            <div
-              class="tarot-container"
-              style="
-                display: flex;
-                flex-wrap: wrap;
-                justify-content: center;
-                gap: 20px;
-              "
-              id="companions-mesh"
-            ></div>
+            <div class="guild-stage-wrap" id="guild-stage-wrap"></div>
           </div>
         </div>
 
         <!--============== TAB MINA ==========================-->
         <div id="tab-mina" class="viewport-content hidden page-fade">
-          <div class="panel">
-            <h2 class="panel-header">Mina Abissal Abandonada</h2>
-
-            <div class="mining-area">
-              <div
-                style="
-                  display: flex;
-                  justify-content: space-between;
-                  align-items: flex-end;
-                  margin-bottom: 20px;
-                "
-              >
-                <div>
-                  <h3
-                    style="color: #ccc; font-size: 1.8rem; margin-bottom: 10px"
-                  >
-                    Fissura Subterrânea (Andar
-                    <span id="mine-floor-indicator" class="c-gold">1</span>)
-                  </h3>
-                  <p style="color: var(--text-muted); max-width: 500px">
-                    Cave com cuidado. Algumas pedras escondem tesouros, outras
-                    guardam horrores abissais.
-                  </p>
+          <div class="panel mine-abyssal-panel">
+            <div class="panel-header mine-panel-header">
+              <span>Mina Abissal Abandonada</span>
+              <div class="mine-header-pills">
+                <div class="mine-hdr-pill">
+                  Profundidade: <strong>Andar <span id="mine-floor-indicator">1</span></strong>
                 </div>
-                <div style="text-align: right">
-                  <div
-                    style="
-                      font-size: 1.2rem;
-                      font-weight: bold;
-                      margin-bottom: 10px;
-                      color: var(--stamina-green);
-                    "
-                  >
-                    ⚡ <span id="mine-stamina-indicator">0</span>/154 Estamina
+              </div>
+            </div>
+
+            <div class="mine-workspace">
+              <!-- ESQUERDA: CÂMARA DE ESCAVAÇÃO 6x5 -->
+              <div class="mine-chamber-card">
+                <div class="mine-chamber-bar">
+                  <div class="mine-radar-counters" id="mine-radar-counters"></div>
+                  <span class="mine-echo-legend">Ponto Azul = Veio vizinho • Número = Perigos ao redor</span>
+                </div>
+
+                <div id="mine-grid-container" class="mine-tactical-grid tool-pickaxe"></div>
+
+                <div id="mining-result" class="mine-result-log">
+                  Nova fissura exposta. Use a Picareta, o Sonar 3×3 ou a Carga Explosiva com estratégia.
+                </div>
+              </div>
+
+              <!-- DIREITA: PAINEL DA EXPEDIÇÃO SUBTERRÂNEA -->
+              <aside class="mine-expedition-panel">
+                <div class="mine-side-box">
+                  <div class="mine-box-title">Fôlego da Expedição</div>
+                  <div class="mine-stamina-head">
+                    <span>⚡ Estamina</span>
+                    <span id="mine-stamina-indicator">0/100</span>
                   </div>
-                  <button
-                    class="btn btn-secondary"
-                    onclick="generateMineGrid(getActiveHero().dungeonLevel)"
-                  >
-                    🔄 Escavar Nova Fissura
+                  <div class="df-bar-track df-track-st" style="height: 11px">
+                    <div class="df-bar-fill df-fill-st" id="mine-stamina-fill" style="width: 100%"></div>
+                  </div>
+                  <button class="mine-rest-shortcut" onclick="window.goToCampFromMine()">
+                    Descansar na Fogueira (Recuperar)
+                  </button>
+                </div>
+
+                <div class="mine-side-box">
+                  <div class="mine-box-title">Modo de Escavação</div>
+                  <div class="mine-tools-list">
+                    <button class="mine-tool-btn active" data-tool="pickaxe" onclick="window.selectMineTool('pickaxe')">
+                      <span>
+                        <span class="mine-tool-name">⛏ Picareta</span>
+                        <span class="mine-tool-desc">Escava 1 bloco com precisão.</span>
+                      </span>
+                      <span class="mine-tool-cost">3 ⚡</span>
+                    </button>
+                    <button class="mine-tool-btn" data-tool="sonar" onclick="window.selectMineTool('sonar')">
+                      <span>
+                        <span class="mine-tool-name">✦ Sonar Rúnico 3×3</span>
+                        <span class="mine-tool-desc">Revela tesouros e perigos sem detonar.</span>
+                      </span>
+                      <span class="mine-tool-cost">6 ⚡</span>
+                    </button>
+                    <button class="mine-tool-btn" data-tool="bomb" onclick="window.selectMineTool('bomb')">
+                      <span>
+                        <span class="mine-tool-name">✹ Carga Explosiva (+)</span>
+                        <span class="mine-tool-desc">Abre 5 blocos e desarma armadilhas.</span>
+                      </span>
+                      <span class="mine-tool-cost">12 ⚡</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="mine-side-box" id="mine-pickaxe-box"></div>
+
+                <button class="mine-action-btn btn-new-vein" onclick="generateMineGrid(getActiveHero().dungeonLevel)">
+                  ⟳ Escavar Nova Fissura
+                </button>
+              </aside>
+            </div>
+
+            <!-- ARCA DE MATÉRIAS-PRIMAS COM FILTROS -->
+            <div class="mine-vault-section">
+              <div class="mine-vault-head">
+                <h3 class="mine-vault-title">Arca de Matérias-Primas</h3>
+                <div class="mine-vault-controls">
+                  <div class="mine-vault-tabs">
+                    <button class="mine-vault-tab active" data-mfilter="all" onclick="window.setMineVaultFilter('all')">Todos</button>
+                    <button class="mine-vault-tab" data-mfilter="t1" onclick="window.setMineVaultFilter('t1')">Comuns</button>
+                    <button class="mine-vault-tab" data-mfilter="t2" onclick="window.setMineVaultFilter('t2')">Raros</button>
+                    <button class="mine-vault-tab" data-mfilter="t3" onclick="window.setMineVaultFilter('t3')">Épicos</button>
+                    <button class="mine-vault-tab" data-mfilter="t4" onclick="window.setMineVaultFilter('t4')">Abissais</button>
+                    <button class="mine-vault-tab" data-mfilter="alchemy" onclick="window.setMineVaultFilter('alchemy')">Alquimia</button>
+                  </div>
+                  <button class="bounty-hdr-btn" id="btn-mine-toggle-all" onclick="window.toggleMineShowAll()">
+                    Ver Coleção (25)
                   </button>
                 </div>
               </div>
-
-              <div id="mine-grid-container" class="mine-grid">
-                <!-- Gerado por JS -->
-              </div>
-
-              <div
-                id="mining-result"
-                style="
-                  margin-top: 25px;
-                  font-weight: bold;
-                  font-size: 1.2rem;
-                  min-height: 30px;
-                  text-align: center;
-                "
-              ></div>
+              <div class="mine-vault-grid" id="materials-grid-mesh"></div>
             </div>
-
-            <h3 class="panel-subtitle">Sua Arca de Matérias-Primas Globais</h3>
-            <div class="materials-grid" id="materials-grid-mesh"></div>
           </div>
         </div>
 
-        <!-- ====================== TAB TAVERNA DOS EXILADOS (NPCs) ====================== -->
+        <!-- ====================== TAB TAVERNA DOS EXILADOS ====================== -->
         <div id="tab-taverna" class="viewport-content hidden page-fade">
-          <div class="panel">
-            <h2 class="panel-header" data-i18n="taverna.title">A Taverna dos Exilados</h2>
-            <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 20px;" data-i18n="taverna.desc">
-              Um lugar seguro para descansar sua mente e interagir com figuras peculiares do Refúgio.
-            </p>
+          <div class="panel tavern-hub-panel">
+            <!-- HEADER -->
+            <div class="tavern-topbar">
+              <div class="tavern-title-block">
+                <div class="tavern-title-sigil">
+                  <span class="tavern-svg-icon" style="--tav-icon:url('/assets/images/icons/camp.svg');width:24px;height:24px;"></span>
+                </div>
+                <div class="tavern-title-text">
+                  <h2>A Taverna dos Exilados</h2>
+                  <div class="tavern-title-sub">Lareira, hidromel, exilados das sombras e dados de osso</div>
+                </div>
+              </div>
 
-            <div id="taverna-npc-list" class="grid-3" style="margin-bottom: 30px;">
-              <!-- NPC Cards rendered here by JS -->
-            </div>
-
-            <!-- Interface de Diálogo -->
-            <div id="taverna-dialogue-ui" class="hidden panel" style="background: rgba(0,0,0,0.8); border: 2px solid var(--gold-dim); border-radius: 8px; padding: 20px;">
-              <div style="display: flex; gap: 20px; align-items: flex-start;">
-                <!-- Avatar do NPC -->
-                <div id="taverna-npc-avatar" style="width: 150px; height: 150px; background: #333; border: 2px solid var(--gold-glowing); border-radius: 8px; flex-shrink: 0; background-size: cover; background-position: center; font-size: 60px; display: flex; align-items: center; justify-content: center;"></div>
-                
-                <div style="flex-grow: 1;">
-                  <h3 id="taverna-npc-name" style="color: var(--gold-glowing); font-size: 1.5rem; margin-bottom: 10px;">Nome do NPC</h3>
-                  <div id="taverna-npc-text" style="color: #fff; font-size: 1.1rem; line-height: 1.5; min-height: 80px; font-style: italic; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 6px; margin-bottom: 20px;">
-                    "Texto do NPC..."
-                  </div>
-                  
-                  <div id="taverna-npc-options" style="display: flex; flex-direction: column; gap: 10px;">
-                    <!-- Botões de opções -->
-                  </div>
+              <div class="tavern-pills">
+                <div id="tavern-active-buff-pill" class="tavern-pill pill-buff" style="display:none;"></div>
+                <div id="tavern-rumor-pill" class="tavern-pill pill-rumor" style="display:none;">
+                  <span>Rumor de Tesouro</span>
+                  <strong>Próxima Vitória</strong>
+                </div>
+                <div id="tavern-cycle-pill" class="tavern-pill">
+                  <span>Ciclo</span>
+                  <strong>Dia</strong>
+                </div>
+                <div class="tavern-pill">
+                  <span>Tesouro</span>
+                  <strong id="tavern-gold-val">0 PO</strong>
                 </div>
               </div>
             </div>
+
+            <!-- NAVEGAÇÃO DAS 3 ESTAÇÕES DA TAVERNA -->
+            <div class="tavern-subtabs">
+              <button type="button" class="tavern-subtab-btn active" data-tavern-tab="hearth" onclick="window.TavernEngine.switchTab('hearth')">
+                <span class="tavern-subtab-title">
+                  <span class="tavern-svg-icon" style="width:16px;height:16px;--tav-icon:url('/assets/images/icons/camp.svg');"></span>
+                  Balcão &amp; Lareira
+                </span>
+                <span class="tavern-subtab-sub">Hidromel, descanso, Dia/Noite e pratos do dia</span>
+              </button>
+
+              <button type="button" class="tavern-subtab-btn" data-tavern-tab="exiles" onclick="window.TavernEngine.switchTab('exiles')">
+                <span class="tavern-subtab-title">
+                  <span class="tavern-svg-icon" style="width:16px;height:16px;--tav-icon:url('/assets/images/icons/scroll.svg');"></span>
+                  Exilados nas Mesas
+                </span>
+                <span class="tavern-subtab-sub">Sábio, Cartógrafo, Bardo e Contrabandista</span>
+              </button>
+
+              <button type="button" class="tavern-subtab-btn" data-tavern-tab="dice" onclick="window.TavernEngine.switchTab('dice')">
+                <span class="tavern-subtab-title">
+                  <span class="tavern-svg-icon" style="width:16px;height:16px;--tav-icon:url('/assets/images/icons/attack.svg');"></span>
+                  Dados Malditos
+                </span>
+                <span class="tavern-subtab-sub">Aposte ouro em 2d6 de osso contra a Casa</span>
+              </button>
+            </div>
+
+            <!-- ESTAÇÃO 1: BALCÃO & LAREIRA -->
+            <div id="tavern-view-hearth" class="tavern-station-view">
+              <div class="tavern-hearth-grid">
+                <section class="tavern-glass-card">
+                  <div class="tavern-card-head">
+                    <h3>Balcão da Estalajadeira</h3>
+                    <span class="tavern-card-hint">Recuperação &amp; Relógio do Mundo</span>
+                  </div>
+
+                  <div id="tavern-vitals-strip" class="tavern-vitals-strip"></div>
+
+                  <div class="tavern-service-list">
+                    <div class="tavern-service-card" style="--svc-color:#f59e0b;">
+                      <div class="tavern-service-icon">
+                        <span class="tavern-svg-icon" style="--tav-icon:url('/assets/images/icons/status/regen.svg');"></span>
+                      </div>
+                      <div class="tavern-service-body">
+                        <h4>Caneca de Hidromel Quente</h4>
+                        <p>Restaura +45 de Sanidade e +50 de Estamina instantaneamente junto à lareira.</p>
+                      </div>
+                      <button type="button" class="tavern-action-btn" onclick="window.TavernEngine.drinkMead()">45 PO</button>
+                    </div>
+
+                    <div class="tavern-service-card" style="--svc-color:#34d399;">
+                      <div class="tavern-service-icon">
+                        <span class="tavern-svg-icon" style="--tav-icon:url('/assets/images/icons/camp.svg');"></span>
+                      </div>
+                      <div class="tavern-service-body">
+                        <h4>Quarto Privativo na Pousada</h4>
+                        <p>Descanso completo: restaura 100% da Vida, Mana, Estamina e Sanidade.</p>
+                      </div>
+                      <button type="button" class="tavern-action-btn btn-emerald" onclick="window.TavernEngine.restInInn()">120 PO</button>
+                    </div>
+
+                    <div class="tavern-service-card" style="--svc-color:#a78bfa;">
+                      <div class="tavern-service-icon">
+                        <span class="tavern-svg-icon" style="--tav-icon:url('/assets/images/icons/mana.svg');"></span>
+                      </div>
+                      <div class="tavern-service-body">
+                        <h4>Virar o Relógio na Lareira</h4>
+                        <p>Alterna imediatamente o ciclo entre Dia e Noite (útil para Caçadas Noturnas).</p>
+                      </div>
+                      <button type="button" id="tavern-toggle-cycle-btn" class="tavern-action-btn btn-violet" onclick="window.TavernEngine.toggleDayNight()">Esperar Anoitecer (35 PO)</button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="tavern-glass-card">
+                  <div class="tavern-card-head">
+                    <h3>Pratos do Dia</h3>
+                    <span class="tavern-card-hint">Bônus reais por 4 combates · Empilha com Elixires</span>
+                  </div>
+                  <div id="tavern-meals-list" class="tavern-service-list">
+                    <!-- Preenchido via TavernEngine.js -->
+                  </div>
+                </section>
+              </div>
+            </div>
+
+            <!-- ESTAÇÃO 2: EXILADOS NAS MESAS -->
+            <div id="tavern-view-exiles" class="tavern-station-view hidden">
+              <div class="tavern-exiles-grid">
+                <section class="tavern-glass-card">
+                  <div class="tavern-card-head">
+                    <h3>Figuras do Refúgio</h3>
+                    <span class="tavern-card-hint">Escolha com quem conversar</span>
+                  </div>
+                  <div id="tavern-exiles-roster" class="tavern-exile-roster"></div>
+                </section>
+
+                <section id="tavern-exile-detail" class="tavern-glass-card">
+                  <!-- Preenchido via TavernEngine.js -->
+                </section>
+              </div>
+            </div>
+
+            <!-- ESTAÇÃO 3: MESA DOS DADOS MALDITOS -->
+            <div id="tavern-view-dice" class="tavern-station-view hidden">
+              <div class="tavern-dice-grid">
+                <section class="tavern-glass-card tavern-dice-arena">
+                  <div class="tavern-card-head">
+                    <h3>Mesa dos Dados de Osso</h3>
+                    <span class="tavern-card-hint">2d6 contra o Crupiê da Taverna</span>
+                  </div>
+
+                  <div class="tavern-bet-row">
+                    <span class="tavern-card-hint" style="font-family:'Cinzel',serif;text-transform:uppercase;letter-spacing:0.06em;">Valor da Aposta:</span>
+                    <div id="tavern-bet-chips" class="tavern-bet-chips"></div>
+                  </div>
+
+                  <div class="tavern-dice-table">
+                    <div class="tavern-dice-side">
+                      <span class="tavern-dice-side-title">Seus Dados</span>
+                      <div id="tavern-player-dice" class="tavern-dice-pair"></div>
+                      <span id="tavern-player-sum" class="tavern-dice-total">Soma: —</span>
+                    </div>
+
+                    <div class="tavern-dice-vs">VS</div>
+
+                    <div class="tavern-dice-side">
+                      <span class="tavern-dice-side-title">A Casa</span>
+                      <div id="tavern-house-dice" class="tavern-dice-pair"></div>
+                      <span id="tavern-house-sum" class="tavern-dice-total">Soma: —</span>
+                    </div>
+                  </div>
+
+                  <div id="tavern-dice-controls" class="tavern-dice-controls"></div>
+                  <div id="tavern-dice-banner" class="tavern-dice-banner">Escolha sua aposta e lance os dados de osso contra a Casa.</div>
+                </section>
+
+                <section class="tavern-glass-card">
+                  <div class="tavern-card-head">
+                    <h3>Registro &amp; Regras</h3>
+                    <span class="tavern-card-hint">Prêmio de sequência</span>
+                  </div>
+
+                  <div id="tavern-dice-stats" class="tavern-dice-stats-grid"></div>
+
+                  <ul class="tavern-dice-rules">
+                    <li><strong>Vitória Simples (2×):</strong> sua soma supera a soma dos dois dados da Casa.</li>
+                    <li><strong>Dupla da Fortuna (3×):</strong> vença com dois dados iguais (ex: 5+5) ou soma 12.</li>
+                    <li><strong>Rerrolagem Tática:</strong> após ver o 1º dado da Casa, você pode clicar em 1 dos seus dados para rerrolá-lo por 25% da aposta.</li>
+                    <li><strong>Empate:</strong> a aposta principal é devolvida integralmente.</li>
+                    <li><strong>Troféu da Mesa:</strong> alcance <strong>3 vitórias seguidas</strong> para ganhar o colar raro <em>Dado de Osso da Fortuna</em> (+10% Crítico).</li>
+                  </ul>
+                </section>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- ====================== TAB FORJA & LOJA (VERSÃO CORRIGIDA) ====================== -->
-        <div
-          id="tab-forge"
-          class="viewport-content hidden page-fade"
-          style="
-            background: url('assets/images/forge_bg.png')
-              center/cover no-repeat;
-            border-radius: 8px;
-          "
-        >
+        <!-- ====================== TAB FORJA & BAZAR SUPREMO ====================== -->
+        <div id="tab-forge" class="viewport-content hidden page-fade forge-hub-viewport">
           <canvas
             id="forge-fx-canvas"
             style="
@@ -2745,454 +2656,410 @@
             "
           ></canvas>
 
-          <div
-            style="
-              position: relative;
-              z-index: 2;
-              display: grid;
-              grid-template-columns: 1fr 1fr;
-              height: 100%;
-              width: 100%;
-              box-sizing: border-box;
-              padding: 30px;
-              gap: 40px;
-              background: radial-gradient(
-                circle,
-                rgba(0, 0, 0, 0.2) 0%,
-                rgba(0, 0, 0, 0.9) 100%
-              );
-            "
-          >
-            <!-- BAZAR DAS SOMBRAS (MERCADO) -->
-            <div
-              class="panel"
-              style="
-                display: flex;
-                flex-direction: column;
-                background: rgba(15, 5, 5, 0.9);
-                border: 2px solid #ea580c;
-                border-radius: 12px;
-                backdrop-filter: blur(10px);
-                padding: 25px;
-                box-shadow:
-                  inset 0 0 50px rgba(0, 0, 0, 0.8),
-                  0 0 20px rgba(234, 88, 12, 0.3);
-                max-height: 100%;
-              "
-            >
-              <div style="text-align: center; margin-bottom: 25px">
-                <h2
-                  style="
-                    font-family: &quot;Cinzel&quot;, serif;
-                    font-size: 2.2rem;
-                    color: #fbbf24;
-                    text-shadow: 0 0 15px #b45309;
-                    margin: 0;
-                  "
-                >
-                  Bazar das Sombras
-                </h2>
-                <p style="color: #9ca3af; font-size: 1rem; margin-top: 5px">
-                  Relíquias esquecidas, pelo preço certo.
-                </p>
-              </div>
-              <div style="flex: 1; overflow-y: auto; padding-right: 10px">
-                <button
-                  class="btn btn-secondary"
-                  onclick="refreshGlobalMarket()"
-                  style="
-                    width: 100%;
-                    padding: 15px;
-                    font-size: 1.1rem;
-                    margin-bottom: 25px;
-                    border-color: #fbbf24;
-                    color: #fde68a;
-                  "
-                >
-                  ⟳ Revelar Novas Ofertas (100 PO)
+          <div class="panel forge-hub-panel">
+            <div class="panel-header forge-hub-header">
+              <span>A Bigorna Cósmica & Bazar das Sombras</span>
+              <div class="forge-header-right">
+                <div class="forge-gold-pill">
+                  <span>Tesouro</span>
+                  <strong id="forge-gold-display">0 PO</strong>
+                </div>
+                <button class="forge-quick-btn" onclick="repairAllItems()">
+                  ⚒ Reparar Tudo
                 </button>
-                <div
-                  id="global-market-grid"
-                  style="
-                    display: grid;
-                    grid-template-columns: 1fr;
-                    gap: 15px;
-                    margin-bottom: 30px;
-                  "
-                ></div>
+                <button class="forge-quick-btn btn-junk" id="btn-forge-sell-trash" onclick="sellTrashLoot()">
+                  Vender Sucata
+                </button>
+              </div>
+            </div>
 
-                <div
-                  style="
-                    background: rgba(0, 0, 0, 0.4);
-                    border-top: 1px solid rgba(234, 88, 12, 0.3);
-                    padding-top: 20px;
-                  "
-                >
-                  <h3
-                    style="
-                      color: #fde68a;
-                      font-size: 1.2rem;
-                      margin-bottom: 15px;
-                      text-align: center;
-                      font-family: &quot;Cinzel&quot;, serif;
-                    "
-                  >
-                    Elixires Essenciais
-                  </h3>
-                  <div
-                    style="
-                      display: grid;
-                      grid-template-columns: 1fr 1fr;
-                      gap: 15px;
-                    "
-                  >
-                    <button
-                      class="btn btn-success"
-                      onclick="buyShopItem('pot_hp', 45)"
-                      style="
-                        padding: 15px;
-                        font-size: 1.1rem;
-                        border-color: #ef4444;
-                        color: #fca5a5;
-                      "
-                    >
-                      🩸 HP (+45 PO)
+            <!-- NAVEGAÇÃO ENTRE AS 5 ESTAÇÕES DA OFICINA -->
+            <div class="forge-station-nav">
+              <button class="forge-station-tab active" data-station="anvil" onclick="window.switchForgeStation('anvil')">
+                <span class="fst-title">⚒ Bigorna de Forja</span>
+                <span class="fst-sub">Crie peças sob medida</span>
+              </button>
+              <button class="forge-station-tab" data-station="temper" onclick="window.switchForgeStation('temper')">
+                <span class="fst-title">🔥 Têmpera & Ocultista</span>
+                <span class="fst-sub">Evolua (+1 a +10) e passivas</span>
+              </button>
+              <button class="forge-station-tab" data-station="runes" onclick="window.switchForgeStation('runes')">
+                <span class="fst-title">⚡ Runas & Sockets</span>
+                <span class="fst-sub">Perfure, forje e ascenda runas</span>
+              </button>
+              <button class="forge-station-tab" data-station="bazaar" onclick="window.switchForgeStation('bazaar')">
+                <span class="fst-title">⚖ Bazar & Mercado Negro</span>
+                <span class="fst-sub">Relíquias, roleta e luxo</span>
+              </button>
+              <button class="forge-station-tab" data-station="cube" onclick="window.switchForgeStation('cube')">
+                <span class="fst-title">❖ Cubo de Transmutação</span>
+                <span class="fst-sub">Funda 3 peças em 1 superior</span>
+              </button>
+            </div>
+
+            <!-- ESTAÇÃO 1: BIGORNA DE FORJA SOB MEDIDA -->
+            <div id="forge-pane-anvil" class="forge-station-pane">
+              <select id="forge-tier-select" style="display:none" aria-hidden="true">
+                <option value="Normal">Normal</option>
+                <option value="Magico">Magico</option>
+                <option value="Raro">Raro</option>
+                <option value="Lendario">Lendario</option>
+              </select>
+              <select id="forge-focus-select" style="display:none" aria-hidden="true">
+                <option value="balanced">balanced</option>
+                <option value="damage">damage</option>
+                <option value="defense">defense</option>
+                <option value="crit">crit</option>
+                <option value="vamp">vamp</option>
+              </select>
+
+              <div class="anvil-workspace">
+                <div class="forge-card">
+                  <div class="forge-step-label">
+                    <span>1. Escolha o Molde da Peça</span>
+                    <span class="forge-step-hint">Forje exatamente o slot que precisa</span>
+                  </div>
+                  <div class="anvil-slot-grid">
+                    <button class="anvil-slot-btn active" data-fslot="arma" onclick="window.selectForgeSlot('arma')">
+                      <span class="anvil-slot-svg" style="--slot-svg: url('/assets/images/icons/attack.svg')"></span>
+                      Arma
                     </button>
-                    <button
-                      class="btn btn-magic"
-                      onclick="buyShopItem('pot_mp', 45)"
-                      style="
-                        padding: 15px;
-                        font-size: 1.1rem;
-                        border-color: #3b82f6;
-                        color: #93c5fd;
-                      "
-                    >
-                      🔮 MP (+45 PO)
+                    <button class="anvil-slot-btn" data-fslot="armadura" onclick="window.selectForgeSlot('armadura')">
+                      <span class="anvil-slot-svg" style="--slot-svg: url('/assets/images/icons/slots/armor.svg')"></span>
+                      Armadura
+                    </button>
+                    <button class="anvil-slot-btn" data-fslot="capacete" onclick="window.selectForgeSlot('capacete')">
+                      <span class="anvil-slot-svg" style="--slot-svg: url('/assets/images/icons/slots/helm.svg')"></span>
+                      Elmo
+                    </button>
+                    <button class="anvil-slot-btn" data-fslot="escudo" onclick="window.selectForgeSlot('escudo')">
+                      <span class="anvil-slot-svg" style="--slot-svg: url('/assets/images/icons/shield.svg')"></span>
+                      Escudo
+                    </button>
+                    <button class="anvil-slot-btn" data-fslot="luvas" onclick="window.selectForgeSlot('luvas')">
+                      <span class="anvil-slot-svg" style="--slot-svg: url('/assets/images/icons/slots/gloves.svg')"></span>
+                      Luvas
+                    </button>
+                    <button class="anvil-slot-btn" data-fslot="botas" onclick="window.selectForgeSlot('botas')">
+                      <span class="anvil-slot-svg" style="--slot-svg: url('/assets/images/icons/slots/boots.svg')"></span>
+                      Botas
+                    </button>
+                    <button class="anvil-slot-btn" data-fslot="anel" onclick="window.selectForgeSlot('anel')">
+                      <span class="anvil-slot-svg" style="--slot-svg: url('/assets/images/icons/slots/ring.svg')"></span>
+                      Anel
+                    </button>
+                    <button class="anvil-slot-btn" data-fslot="colar" onclick="window.selectForgeSlot('colar')">
+                      <span class="anvil-slot-svg" style="--slot-svg: url('/assets/images/icons/slots/amulet.svg')"></span>
+                      Colar
                     </button>
                   </div>
+
+                  <div class="forge-step-label">
+                    <span>2. Raridade da Forja</span>
+                    <span class="forge-step-hint">Define o poder base e passivas</span>
+                  </div>
+                  <div class="anvil-rarity-grid">
+                    <button class="anvil-tier-btn active" data-ftier="Normal" style="--t-col:#cbd5e1;" onclick="window.selectForgeTier('Normal')">
+                      <span class="anvil-tier-name">Normal</span>
+                      <span class="anvil-tier-sub">Ferro • Cobre</span>
+                    </button>
+                    <button class="anvil-tier-btn" data-ftier="Magico" style="--t-col:#4ade80;" onclick="window.selectForgeTier('Magico')">
+                      <span class="anvil-tier-name">Mágico</span>
+                      <span class="anvil-tier-sub">Prata • Escamas</span>
+                    </button>
+                    <button class="anvil-tier-btn" data-ftier="Raro" style="--t-col:#60a5fa;" onclick="window.selectForgeTier('Raro')">
+                      <span class="anvil-tier-name">Raro</span>
+                      <span class="anvil-tier-sub">Mithril • Ouro</span>
+                    </button>
+                    <button class="anvil-tier-btn" data-ftier="Lendario" style="--t-col:#fb923c;" onclick="window.selectForgeTier('Lendario')">
+                      <span class="anvil-tier-name">Lendário</span>
+                      <span class="anvil-tier-sub">Adamantium</span>
+                    </button>
+                  </div>
+
+                  <div class="forge-step-label">
+                    <span>3. Foco da Têmpera</span>
+                  </div>
+                  <div class="anvil-focus-row">
+                    <button class="anvil-focus-pill active" data-ffocus="balanced" onclick="window.selectForgeFocus('balanced')">Balanceado</button>
+                    <button class="anvil-focus-pill" data-ffocus="damage" onclick="window.selectForgeFocus('damage')">Fúria (+Dano)</button>
+                    <button class="anvil-focus-pill" data-ffocus="defense" onclick="window.selectForgeFocus('defense')">Muralha (+Def)</button>
+                    <button class="anvil-focus-pill" data-ffocus="crit" onclick="window.selectForgeFocus('crit')">Lâmina Letal (Crítico)</button>
+                    <button class="anvil-focus-pill" data-ffocus="vamp" onclick="window.selectForgeFocus('vamp')">Sede de Sangue (Vamp)</button>
+                  </div>
+                </div>
+
+                <div id="anvil-preview-mesh"></div>
+              </div>
+            </div>
+
+            <!-- ESTAÇÃO 2: TÊMPERA (+1..+10) & ENCANTAMENTO DE PASSIVAS -->
+            <div id="forge-pane-temper" class="forge-station-pane hidden">
+              <div class="temper-workspace">
+                <div class="forge-card">
+                  <div class="forge-step-label">
+                    <span>Seus Equipamentos (Equipados & Mochila)</span>
+                    <span class="forge-step-hint">Selecione uma peça para temperar ou encantar</span>
+                  </div>
+                  <div id="temper-roster-mesh" class="temper-roster-grid"></div>
+                </div>
+                <div id="temper-inspector-mesh"></div>
+              </div>
+            </div>
+
+            <!-- ESTAÇÃO 3: BAZAR DAS SOMBRAS (SUB-ABAS LIMPAS: OFERTAS · ROLETA · MERCADO NEGRO) -->
+            <div id="forge-pane-bazaar" class="forge-station-pane hidden">
+              <div class="bazaar-subnav">
+                <button type="button" class="bazaar-subtab active" data-bsub="market" onclick="window.switchBazaarSubtab('market')">
+                  ⚖ Ofertas & Elixires
+                </button>
+                <button type="button" class="bazaar-subtab" data-bsub="gamble" onclick="window.switchBazaarSubtab('gamble')">
+                  🎲 Roleta do Contrabandista
+                </button>
+                <button type="button" class="bazaar-subtab" data-bsub="luxury" onclick="window.switchBazaarSubtab('luxury')">
+                  👑 Mercado Negro (Relíquias & Luxo)
+                </button>
+              </div>
+
+              <!-- SUB-ABA 1: ELIXIRES & 6 OFERTAS -->
+              <div id="bazaar-subpane-market" class="bazaar-subpane">
+                <div class="bazaar-supplies-bar">
+                  <div class="bazaar-supply-card">
+                    <div class="bazaar-supply-left">
+                      <div class="bazaar-supply-icon" style="--sup-col:#4ade80;">
+                        <span class="combat-svg-icon" style="width:22px;height:22px;--btn-icon:url('/assets/images/icons/health.svg');--btn-icon-color:#4ade80;--btn-icon-glow:rgba(34,197,94,0.6);"></span>
+                      </div>
+                      <div>
+                        <div class="bazaar-supply-title">Elixir de Vida</div>
+                        <div class="bazaar-supply-sub" id="bazaar-hp-stock">Na mochila: 0</div>
+                      </div>
+                    </div>
+                    <button id="bazaar-buy-hp-btn" class="bazaar-buy-sm" onclick="buyShopItem('pot_hp')">105 PO</button>
+                  </div>
+
+                  <div class="bazaar-supply-card">
+                    <div class="bazaar-supply-left">
+                      <div class="bazaar-supply-icon" style="--sup-col:#60a5fa;">
+                        <span class="combat-svg-icon" style="width:22px;height:22px;--btn-icon:url('/assets/images/icons/mana.svg');--btn-icon-color:#60a5fa;--btn-icon-glow:rgba(59,130,246,0.6);"></span>
+                      </div>
+                      <div>
+                        <div class="bazaar-supply-title">Elixir de Mana</div>
+                        <div class="bazaar-supply-sub" id="bazaar-mp-stock">Na mochila: 0</div>
+                      </div>
+                    </div>
+                    <button id="bazaar-buy-mp-btn" class="bazaar-buy-sm" onclick="buyShopItem('pot_mp')">105 PO</button>
+                  </div>
+
+                  <div class="bazaar-supply-card">
+                    <div class="bazaar-supply-left">
+                      <div class="bazaar-supply-icon" style="--sup-col:#fbbf24;">
+                        <span class="combat-svg-icon" style="width:22px;height:22px;--btn-icon:url('/assets/images/icons/camp.svg');--btn-icon-color:#fde68a;--btn-icon-glow:rgba(245,158,11,0.6);"></span>
+                      </div>
+                      <div>
+                        <div class="bazaar-supply-title">Pacote (5× HP + 5× MP)</div>
+                        <div class="bazaar-supply-sub" id="bazaar-pack-sub">Cota: 2/2 · 3 ciclos Dia/Noite</div>
+                      </div>
+                    </div>
+                    <button id="bazaar-buy-pack-btn" class="bazaar-buy-sm" onclick="buyShopItem('pack_expedition')">865 PO</button>
+                  </div>
+                </div>
+
+                <div class="bazaar-market-head">
+                  <div class="forge-step-label" style="margin:0;">
+                    <span>Relíquias do Bazar das Sombras</span>
+                    <span class="forge-step-hint">Comparação ao vivo com o que você veste</span>
+                  </div>
+                  <button id="bazaar-refresh-btn" class="forge-quick-btn" onclick="refreshGlobalMarket()">
+                    ⟳ Renovar Ofertas (500 PO)
+                  </button>
+                </div>
+                <div id="global-market-grid" class="bazaar-items-grid"></div>
+              </div>
+
+              <!-- SUB-ABA 2: ROLETA DO CONTRABANDISTA -->
+              <div id="bazaar-subpane-gamble" class="bazaar-subpane hidden">
+                <div class="forge-card">
+                  <div class="forge-step-label">
+                    <span>🎲 Roleta do Contrabandista — Caça a Relíquias por Slot</span>
+                    <span class="forge-step-hint">Escolha o slot exato e arrisque ouro por peças Épicas, Lendárias ou Míticas</span>
+                  </div>
+                  <div id="bazaar-gamble-mesh"></div>
+                </div>
+              </div>
+
+              <!-- SUB-ABA 3: TESOUROS DO MERCADO NEGRO -->
+              <div id="bazaar-subpane-luxury" class="bazaar-subpane hidden">
+                <div class="forge-card bazaar-luxury-card">
+                  <div class="forge-step-label">
+                    <span style="color:#fde68a;">👑 Tesouros do Mercado Negro — Relíquias Permanentes & Serviços</span>
+                    <span class="forge-step-hint">Investimentos definitivos de alto valor — Relíquias ficam ativas no seu Baú</span>
+                  </div>
+                  <div id="bazaar-blackmarket-mesh" class="bazaar-luxury-grid"></div>
                 </div>
               </div>
             </div>
 
-            <!-- BIGORNA CÓSMICA (FORJA CENTRAL) -->
-            <div
-              class="panel"
-              style="
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                background: transparent;
-                border: none;
-                box-shadow: none;
-              "
-            >
-              <div style="text-align: center; margin-bottom: 30px">
-                <h2
-                  style="
-                    font-family: &quot;Cinzel&quot;, serif;
-                    font-size: 3rem;
-                    color: #f97316;
-                    text-shadow:
-                      0 0 20px #ea580c,
-                      0 0 40px #c2410c;
-                    margin: 0;
-                  "
-                >
-                  A Bigorna Cósmica
-                </h2>
-                <p
-                  style="
-                    color: #fdba74;
-                    font-size: 1.2rem;
-                    text-shadow: 0 2px 4px #000;
-                    margin-top: 5px;
-                  "
-                >
-                  Molde o ferro com o sangue de seus inimigos.
-                </p>
-              </div>
-
-              <div
-                style="
-                  background: rgba(10, 2, 3, 0.85);
-                  backdrop-filter: blur(12px);
-                  padding: 35px;
-                  border-radius: 12px;
-                  border: 2px solid rgba(234, 88, 12, 0.5);
-                  box-shadow:
-                    0 10px 50px rgba(0, 0, 0, 0.9),
-                    inset 0 0 30px rgba(234, 88, 12, 0.2);
-                  width: 100%;
-                  max-width: 550px;
-                "
-              >
-                <label
-                  style="
-                    display: block;
-                    margin: 0 0 10px 0;
-                    color: var(--gold);
-                    font-size: 1.2rem;
-                    font-family: &quot;Cinzel&quot;, serif;
-                  "
-                  >Raridade da Forja</label
-                >
-                <select
-                  id="forge-tier-select"
-                  style="
-                    margin-bottom: 25px;
-                    width: 100%;
-                    padding: 15px;
-                    background: rgba(0, 0, 0, 0.6);
-                    color: #fff;
-                    border: 1px solid #7f1d1d;
-                    border-radius: 6px;
-                    font-size: 1.1rem;
-                    appearance: none;
-                    cursor: pointer;
-                  "
-                >
-                  <option value="Normal" style="color: #cbd5e1">
-                    Normal (6 Ferro, 4 Cobre)
-                  </option>
-                  <option value="Magico" style="color: #60a5fa">
-                    Mágico (6 Prata, 4 Escama, 2 Quartzo)
-                  </option>
-                  <option value="Raro" style="color: #fcd34d">
-                    Raro (6 Mithril, 4 Ouro, 2 Esmeralda)
-                  </option>
-                  <option value="Lendario" style="color: #ea580c">
-                    Lendário (8 Adamantium, 4 Diamante, 2 Lágrima)
-                  </option>
-                </select>
-
-                <label
-                  style="
-                    display: block;
-                    margin: 0 0 10px 0;
-                    color: var(--gold);
-                    font-size: 1.2rem;
-                    font-family: &quot;Cinzel&quot;, serif;
-                  "
-                  >Foco da Lâmina</label
-                >
-                <select
-                  id="forge-focus-select"
-                  style="
-                    margin-bottom: 35px;
-                    width: 100%;
-                    padding: 15px;
-                    background: rgba(0, 0, 0, 0.6);
-                    color: #fff;
-                    border: 1px solid #7f1d1d;
-                    border-radius: 6px;
-                    font-size: 1.1rem;
-                    appearance: none;
-                    cursor: pointer;
-                  "
-                >
-                  <option value="balanced" style="color: #cbd5e1">
-                    Balanceado (Geral)
-                  </option>
-                  <option value="damage" style="color: #ef4444">
-                    Fúria Ofensiva (+Dano)
-                  </option>
-                  <option value="defense" style="color: #94a3b8">
-                    Muralha (+Defesa)
-                  </option>
-                  <option value="crit" style="color: #f59e0b">
-                    Lâmina Letal (Crítico)
-                  </option>
-                  <option value="vamp" style="color: #ec4899">
-                    Sede de Sangue (Vampirismo)
-                  </option>
-                </select>
-
-                <button
-                  class="btn"
-                  onclick="executeBlacksmithForge()"
-                  style="
-                    width: 100%;
-                    padding: 20px;
-                    font-size: 1.4rem;
-                    background: linear-gradient(180deg, #ea580c, #9a3412);
-                    color: white;
-                    border: 2px solid #fdba74;
-                    border-radius: 8px;
-                    cursor: pointer;
-                    transition: all 0.3s;
-                    box-shadow: 0 0 25px rgba(234, 88, 12, 0.6);
-                    text-transform: uppercase;
-                    font-weight: bold;
-                    letter-spacing: 1px;
-                  "
-                >
-                  🔨 Bater o Martelo Encantado
-                </button>
-
-              <button
-              class="btn"
-                onclick="repairAllItems()"
-                style="width: 100%;
-                    padding: 20px;
-                    font-size: 1.4rem;
-                    background: linear-gradient(180deg, #eadb0c, #bb1b10);
-                    color: white;
-                    border: 2px solid #fdba74;
-                    border-radius: 8px;
-                    cursor: pointer;
-                    transition: all 0.3s;
-                    box-shadow: 0 0 25px rgba(143, 58, 13, 0.6);
-                    text-transform: uppercase;
-                    font-weight: bold;
-                    letter-spacing: 1px;
-                "
-              >
-                Reparar Todos os Itens
-              </button>
-
-                <div
-                  style="
-                    margin-top: 25px;
-                    display: grid;
-                    grid-template-columns: 1fr 1fr;
-                    gap: 15px;
-                  "
-                >
-                  <button
-                    class="btn btn-secondary"
-                    onclick="transmuteItems()"
-                    style="
-                      padding: 15px;
-                      font-size: 1rem;
-                      border-color: #8b5cf6;
-                      color: #c4b5fd;
-                    "
-                  >
-                    ⚗️ Transmutar (3 em 1)
-                  </button>
-                  <button
-                    class="btn btn-secondary"
-                    onclick="sellTrashLoot()"
-                    style="
-                      padding: 15px;
-                      font-size: 1rem;
-                      border-color: #ef4444;
-                      color: #fca5a5;
-                    "
-                  >
-                    💰 Vender Sucata
-                  </button>
+            <!-- ESTAÇÃO 5: ALTAR DE RUNAS & PERFURAÇÃO DE SOCKETS -->
+            <div id="forge-pane-runes" class="forge-station-pane hidden">
+              <div class="temper-workspace">
+                <div class="forge-card">
+                  <div class="forge-step-label">
+                    <span>1. Peças & Sockets (Perfurar / Cravar / Extrair)</span>
+                    <span class="forge-step-hint">Perfure até 3 sockets em Lendários/Míticos</span>
+                  </div>
+                  <div id="runes-gear-mesh" class="temper-roster-grid"></div>
+                  <div id="runes-socket-inspector" style="margin-top:16px;"></div>
                 </div>
+                <div class="forge-card">
+                  <div class="forge-step-label">
+                    <span>2. Forja das 10 Runas AAA & Ascensão (T1 → T2 → T3)</span>
+                    <span class="forge-step-hint">Funda 3 runas iguais para evoluir a potência</span>
+                  </div>
+                  <div id="runes-craft-mesh"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ESTAÇÃO 4: CUBO DE TRANSMUTAÇÃO (3 EM 1 POR RARIDADE) -->
+            <div id="forge-pane-cube" class="forge-station-pane hidden">
+              <div class="forge-card">
+                <div class="forge-step-label">
+                  <span>Cubo de Transmutação Alquímica</span>
+                  <span class="forge-step-hint">Sacrifique 3 equipamentos da mesma raridade na mochila para forjar 1 peça superior garantida</span>
+                </div>
+                <div id="forge-cube-mesh" class="cube-tiers-grid"></div>
               </div>
             </div>
           </div>
         </div>
         <div id="tab-panteao" class="viewport-content hidden page-fade">
-          <div class="panel">
-            <h2 class="panel-header" style="color: #a855f7">
-              O Panteão dos Esquecidos
-            </h2>
-            <p
-              style="
-                color: var(--text-muted);
-                font-size: 1.1rem;
-                margin-bottom: 30px;
-              "
-            >
-              Ajoelhe-se. Ofereça seus recursos mortais (Ouro e Materiais) aos
-              deuses antigos em troca de bênçãos globais e permanentes para toda
-              a sua ficha. Uma vez derramado, o sangue do sacrifício nunca
-              retorna.
-            </p>
-            <div class="grid-3" id="pantheon-mesh"></div>
+          <div class="panel pantheon-hub-panel">
+            <header class="pantheon-topbar">
+              <div class="pantheon-title-block">
+                <div class="pantheon-sigil" aria-hidden="true">
+                  <span
+                    class="pantheon-svg-icon"
+                    style="--pan-icon: url('/assets/images/icons/slots/amulet.svg')"
+                  ></span>
+                </div>
+                <div>
+                  <h2>O Panteão dos Esquecidos</h2>
+                  <div class="pantheon-title-sub">
+                    Oferte tributos aos seis altares antigos, sele um Pacto de Patrono e ascenda sua linhagem.
+                  </div>
+                </div>
+              </div>
+              <div class="pantheon-pills">
+                <span class="pantheon-pill pill-patron" id="pantheon-pill-patron">
+                  Patrono: <strong>Nenhum</strong>
+                </span>
+                <span class="pantheon-pill" id="pantheon-pill-devotion">
+                  Devoção: <strong>0/55</strong>
+                </span>
+                <span class="pantheon-pill" id="pantheon-pill-gold">
+                  Tesouro: <strong>0 PO</strong>
+                </span>
+              </div>
+            </header>
+
+            <section
+              class="pantheon-ascension-bar"
+              id="pantheon-ascension-strip"
+              aria-label="Grau de Ascensão Divina"
+            ></section>
+
+            <div class="pantheon-altars-grid" id="pantheon-mesh"></div>
           </div>
         </div>
 
         <div id="tab-quests" class="viewport-content hidden page-fade">
-          <div class="panel">
-            <div class="panel-header">
-              Mural de Contratos Reais
-              <div style="display: flex; gap: 10px">
-                <button
-                  class="btn btn-secondary"
-                  style="width: auto"
-                  onclick="clearCompletedQuests()"
-                >
+          <div class="panel bounty-board-panel">
+            <div class="panel-header bounty-panel-header">
+              <span>Mural de Contratos Reais</span>
+              <div class="bounty-header-actions">
+                <button class="bounty-hdr-btn" onclick="clearCompletedQuests()">
                   Queimar Concluídos
                 </button>
                 <button
-                  class="btn"
-                  style="width: auto"
-                  onclick="generateProceduralQuest()"
+                  class="bounty-hdr-btn btn-refresh"
+                  id="btn-refresh-bounties"
+                  onclick="window.refreshBountyBoard()"
                 >
-                  Arrancar Novo Contrato
+                  ⟳ Renovar Mural
                 </button>
               </div>
             </div>
-            <p
-              style="
-                color: var(--text-muted);
-                font-size: 1.1rem;
-                margin-bottom: 30px;
-              "
-            >
-              Cumpra objetivos na masmorra e nas minas para coletar Ouro,
-              Experiência Maciça e Materiais Especiais. Contratos finalizados
-              impulsionam sua jornada incrivelmente.
-            </p>
 
-            <div
-              id="quests-board-mesh"
-              style="display: flex; flex-direction: column; gap: 20px"
-            ></div>
-          </div>
-        </div>
+            <!-- Faixa da Ordem dos Caçadores (Rank + Reputação + Bônus) -->
+            <div id="hunter-order-mesh"></div>
 
-        <div id="tab-bestiario" class="viewport-content hidden page-fade">
-          <div class="panel">
-            <h2 class="panel-header" style="color: #ef4444">
-              📚 Bestiário Macabro
-            </h2>
-            <p
-              style="
-                color: var(--text-muted);
-                font-size: 1.1rem;
-                margin-bottom: 30px;
-              "
-            >
-              O conhecimento é a arma mais afiada de um Nephalem. Rastreie e
-              estude a anatomia, segredos e fraquezas das feras que habitam o
-              santuário. Acumule abates para desbloquear vantagens letais e
-              espólios aprimorados contra cada espécie.
-            </p>
-            <div id="bestiary-mesh"></div>
+            <!-- Contratos Assinados (Ativos) -->
+            <div class="bounty-section">
+              <div class="bounty-section-head">
+                <h3 class="bounty-section-title">Contratos Assinados</h3>
+                <span class="bounty-section-sub">Até 3 caçadas simultâneas • Procurados podem ser rastreados direto na Arena</span>
+              </div>
+              <div id="quests-active-mesh" class="active-bounties-list"></div>
+            </div>
+
+            <!-- Quadro de Cartazes Disponíveis (Grade 2x2) -->
+            <div class="bounty-section">
+              <div class="bounty-section-head">
+                <h3 class="bounty-section-title">Cartazes Pregados no Mural</h3>
+                <span class="bounty-section-sub">Escolha seus contratos — completar qualquer caçada libera uma renovação gratuita</span>
+              </div>
+              <div id="quests-board-mesh" class="bounty-posters-grid"></div>
+            </div>
           </div>
         </div>
 
         <div id="tab-conquistas" class="viewport-content hidden page-fade">
-          <div class="panel">
-            <h2 class="panel-header" style="color: #fbbf24">
-              🏆 Conquistas do Nephalem
-            </h2>
-            <p
-              style="
-                color: var(--text-muted);
-                font-size: 1.05rem;
-                margin-bottom: 10px;
-              "
-            >
-              Cada feito memorável na sua jornada é eternizado aqui. Colete
-              todas para se tornar uma lenda verdadeira.
-            </p>
-            <p
-              style="color: #92400e; font-size: 0.9rem; margin-bottom: 25px"
-              id="achievement-counter"
-            >
-              Desbloqueadas: 0/20
-            </p>
-            <div class="achievements-grid" id="achievements-mesh"></div>
+          <div class="panel achievements-hub-panel">
+            <header class="ach-topbar">
+              <div class="ach-title-block">
+                <div class="ach-sigil" aria-hidden="true">
+                  <span
+                    class="ach-svg-icon"
+                    style="--ach-icon: url('/assets/images/icons/slots/helm.svg')"
+                  ></span>
+                </div>
+                <div>
+                  <h2>Salão das Lendas</h2>
+                  <div class="ach-title-sub">
+                    Eternize seus feitos, resgate espólios, desperte marcos de Renome e equipe Títulos de Nephalem.
+                  </div>
+                </div>
+              </div>
+              <div class="ach-pills">
+                <span class="ach-pill" id="ach-pill-count">
+                  Conquistas: <strong>0/28</strong>
+                </span>
+                <span class="ach-pill" id="ach-pill-renown">
+                  Renome: <strong>0★</strong>
+                </span>
+                <span
+                  class="ach-pill pill-claimable"
+                  id="ach-pill-claimable"
+                  style="display: none"
+                  onclick="window.AchievementsEngine && window.AchievementsEngine.setStatusFilter('claimable')"
+                >
+                  Resgatar: <strong>0</strong>
+                </span>
+                <span class="ach-pill pill-title" id="ach-pill-title">
+                  Título: <strong>Nenhum</strong>
+                </span>
+              </div>
+            </header>
+
+            <section
+              class="ach-renown-strip"
+              id="ach-renown-strip"
+              aria-label="Renome do Nephalem"
+            ></section>
+
+            <div class="ach-controls-bar" id="ach-controls-bar"></div>
+
+            <div class="ach-cards-grid" id="achievements-mesh"></div>
           </div>
         </div>
 
@@ -3214,48 +3081,73 @@
       const legacyScripts = [
         "/src/constants.js?v=5",
         "/src/database.js?v=6",
-        "/src/fusionEngine.js?v=3",
+        "/src/fusionEngine.js?v=5",
         "/src/biomeFx.js?v=5",
         "/src/engine/JuiceEngine.js",
-        "/src/engine/AudioEngine.js",
+        "/src/engine/AudioEngine.js?v=8",
         "/src/ai_engine/Evaluators.js",
         "/src/ai_engine/Actions.js",
         "/src/ai_engine/UtilityAI.js",
-        "/src/engine/CombatEngine.js?v=4",
-        "/src/engine/InputEngine.js?v=1",
+        "/src/engine/CombatEngine.js?v=10",
+        "/src/engine/InputEngine.js?v=2",
 
         "/src/HeroTraitsSystem.js?v=1",
-        "/src/main_v3.js?v=6",
+        "/src/main_v3.js?v=12",
         "/src/grimoireFX.js",
         "/src/forgeFX.js?v=1",
         "/src/AlquimiaEngine.js",
+        "/src/TavernEngine.js",
+        "/src/CampEngine.js?v=5",
+        "/src/PantheonEngine.js",
+        "/src/AchievementsEngine.js",
+        "/src/GuildEngine.js",
       ];
 
-      async function loadLegacyScriptsSequentially() {
-        for (let src of legacyScripts) {
-          await new Promise((resolve, reject) => {
+      async function loadScriptWithRetry(src, maxAttempts = 3) {
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+          const loaded = await new Promise((resolve) => {
             const script = document.createElement("script");
             const separator = src.includes("?") ? "&" : "?";
-            script.src = src + separator + "cb=" + Date.now();
-            script.onload = resolve;
+            script.src = src + separator + "cb=" + Date.now() + "_" + attempt;
+            script.onload = () => resolve(true);
             script.onerror = () => {
-              console.error("Failed to load script: " + src);
-              resolve(); // Continue even if one fails, to avoid complete deadlock
+              console.warn(`[Sanctuary] Falha ao carregar ${src} (tentativa ${attempt}/${maxAttempts})`);
+              script.remove();
+              resolve(false);
             };
             document.body.appendChild(script);
           });
+          if (loaded) return true;
+          await new Promise((r) => setTimeout(r, 250 * attempt));
+        }
+        console.error("[Sanctuary] Script crítico falhou após retentativas:", src);
+        return false;
+      }
+
+      async function loadLegacyScriptsSequentially() {
+        for (let src of legacyScripts) {
+          await loadScriptWithRetry(src, 3);
+          if (src.includes("database.js") && typeof ALL_MATERIALS === "undefined") {
+            console.warn("[Sanctuary] ALL_MATERIALS ausente após database.js — tentando recarregar...");
+            await loadScriptWithRetry(src, 2);
+          }
         }
       }
 
       loadLegacyScriptsSequentially();
     </script>
     <script type="module" src="/src/dbService.js"></script>
+    <script type="module" src="/src/Hero3DViewer.js"></script>
     <script type="module">
       import {
         initGemini,
         fetchDynamicFusion,
+        fetchDynamicDiaryEntry,
+        fetchCombatTacticalDecision,
       } from "./src/services/aiService.js";
       window.fetchDynamicFusion = fetchDynamicFusion;
+      window.fetchDynamicDiaryEntry = fetchDynamicDiaryEntry;
+      window.fetchCombatTacticalDecision = fetchCombatTacticalDecision;
       initGemini(import.meta.env.VITE_GEMINI_API_KEY);
     </script>
     <!-- Floating combat notifications container -->

@@ -1,0 +1,11 @@
+{
+  "name": "sanctuary-repo-launcher",
+  "private": true,
+  "scripts": {
+    "start": "npm --prefix ./PaginaInicial run dev",
+    "dev": "npm --prefix ./PaginaInicial run dev",
+    "tauri": "npm --prefix ./PaginaInicial run tauri dev",
+    "build": "npm --prefix ./PaginaInicial run build",
+    "install:game": "npm --prefix ./PaginaInicial install"
+  }
+}

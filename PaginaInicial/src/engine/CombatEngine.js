@@ -2,9 +2,48 @@
 // COMBAT ENGINE EXTRACTED FROM MAIN_V3
 // ==========================================
 
+function getSkillBaseCooldown(sk) {
+  if (!sk) return 1;
+  if (typeof sk.cooldown === "number" && sk.cooldown > 0) return Math.round(sk.cooldown);
+  if (sk.costType === "focus" || sk.costType === "ultimate") return 5;
+  const effType = sk.effect && sk.effect.type ? sk.effect.type : "";
+  if (sk.type === "Cura" || sk.type === "Suporte" || effType === "stun" || effType === "freeze") {
+    return 3;
+  }
+  const cost = Number(sk.cost) || 0;
+  const ratio = Number(sk.ratio) || 1;
+  if (cost >= 28 || ratio >= 2.0) return 3;
+  if (cost >= 15 || ratio >= 1.35) return 2;
+  return 1;
+}
+
+function tickHeroSkillCooldowns() {
+  if (!heroCombatState || !heroCombatState.skillCooldowns) return;
+  Object.keys(heroCombatState.skillCooldowns).forEach((id) => {
+    if (heroCombatState.skillCooldowns[id] > 0) {
+      heroCombatState.skillCooldowns[id]--;
+    }
+    if (heroCombatState.skillCooldowns[id] <= 0) {
+      delete heroCombatState.skillCooldowns[id];
+    }
+  });
+}
+
+if (typeof window !== "undefined") {
+  window.getSkillBaseCooldown = getSkillBaseCooldown;
+  window.tickHeroSkillCooldowns = tickHeroSkillCooldowns;
+}
+
 function initCombatInstance(isBoss, forceElite = false) {
   const h = getActiveHero();
-  heroCombatState = { statuses: [], defBuff: 0, atkBuff: 0, dodge: 0, activeMinions: [] };
+  heroCombatState = {
+    statuses: [],
+    defBuff: 0,
+    atkBuff: 0,
+    dodge: 0,
+    activeMinions: [],
+    skillCooldowns: {},
+  };
   // Reset combo e stats da run
   comboCounter = 0;
   updateComboUI();
@@ -22,6 +61,7 @@ function initCombatInstance(isBoss, forceElite = false) {
   if (isBoss) {
     // Clona o boss do bioma para a memória
     activeCombatInstance = structuredClone(biome.boss);
+    activeCombatInstance.isBoss = true;
     activeCombatInstance.name = `☠️ ${activeCombatInstance.name}`;
     activeCombatInstance.baseName = activeCombatInstance.name; // Para o Bestiário
 
@@ -39,6 +79,7 @@ function initCombatInstance(isBoss, forceElite = false) {
     activeCombatInstance.statuses = [];
 
     document.getElementById(MV_ID_ENEMY_CARD).classList.add("boss-mode");
+    if (window.AudioEngine) window.AudioEngine.play("boss_roar");
     appendTerminalLog(
       `⚠️ EFEITO DE ÁREA ATIVO: [${biome.fieldEffect.name}] - ${biome.fieldEffect.desc}`,
       "status",
@@ -60,7 +101,7 @@ function initCombatInstance(isBoss, forceElite = false) {
     // Escalonamento para o monstro não ficar fraco no final do bioma (Curva Híbrida)
     let scale = 1 + (lvl - 1) * 0.08 + (Math.pow(1.035, lvl - 1) - 1);
 
-    if (hero.hardmode) {
+    if (h && h.hardmode) {
       scale *= 3.0; // MODO SOULSLIKE: 300% mais forte
     }
 
@@ -92,6 +133,7 @@ function initCombatInstance(isBoss, forceElite = false) {
       activeCombatInstance.isElite = true; // Agora ele é reconhecido pelo Cérebro 2.0 como Elite!
       activeCombatInstance.hp = Math.floor(activeCombatInstance.hp * 1.3); // +30% HP
       activeCombatInstance.atk = Math.floor(activeCombatInstance.atk * 1.2); // +20% Dano
+      if (window.AudioEngine) window.AudioEngine.play("enemy_growl");
 
       // Cria um moveset dinâmico para esse Elite gerado proceduralmente
       window.MONSTER_MOVESETS = window.MONSTER_MOVESETS || {};
@@ -103,6 +145,8 @@ function initCombatInstance(isBoss, forceElite = false) {
          window.MONSTER_MOVESETS[activeCombatInstance.name] = [{ id: "lightning_strike", name: "Golpe Relâmpago", weight: 40, dmgMultiplier: 1.5, type: "heavy_attack", cooldown: 2, log: `O ${activeCombatInstance.name} desaparece e ressurge cortando o ar num instante!` }];
       }
       activeCombatInstance.baseName = activeCombatInstance.name; // Faz o router achar a skill
+    } else if (window.AudioEngine) {
+      window.AudioEngine.play("sword_unsheath");
     }
     // ==================================================================
 
@@ -132,29 +176,18 @@ function initCombatInstance(isBoss, forceElite = false) {
     activeCombatInstance.aiType = aiTypes[Math.floor(Math.random() * aiTypes.length)];
   }
 
-  // ================= NOVO: SISTEMA DE POSTURA (STAGGER) =================
-  let postureMultiplier = isBoss ? 0.8 : 0.4;
-  if (
-    activeCombatInstance.affixes &&
-    activeCombatInstance.affixes.includes("armored")
-  ) {
-    postureMultiplier += 0.3;
+  // ================= POSTURA SEPARADA DO DANO DE HP (COMBATE 2.0) =================
+  let basePosture = isBoss ? 180 + lvl * 8 : activeCombatInstance.isElite ? 110 + lvl * 6 : 65 + lvl * 4;
+  if (activeCombatInstance.affixes && activeCombatInstance.affixes.includes("armored")) {
+    basePosture = Math.floor(basePosture * 1.3);
   }
-  if (
-    activeCombatInstance.affixes &&
-    activeCombatInstance.affixes.includes("agile")
-  ) {
-    postureMultiplier -= 0.2;
+  if (activeCombatInstance.affixes && activeCombatInstance.affixes.includes("agile")) {
+    basePosture = Math.floor(basePosture * 0.8);
   }
 
-  activeCombatInstance.maxPosture = Math.floor(
-    activeCombatInstance.maxHp * postureMultiplier,
-  );
-  activeCombatInstance.maxPosture = Math.max(
-    10,
-    activeCombatInstance.maxPosture,
-  ); // Mínimo 10
+  activeCombatInstance.maxPosture = Math.max(40, basePosture);
   activeCombatInstance.posture = activeCombatInstance.maxPosture;
+  activeCombatInstance.currentHp = activeCombatInstance.hp;
   // =====================================================================
 
   // INJEÇÃO VISUAL (Juice): Muda as cores da placa de combate para combinar com o bioma!
@@ -163,104 +196,9 @@ function initCombatInstance(isBoss, forceElite = false) {
   card.style.borderColor = biome.color;
   document.getElementById(MV_ID_ENEMY_NAME).style.color = biome.color;
 
-  // INJEÇÃO DA IMAGEM DO MONSTRO
-  const enemyImg = document.getElementById(MV_ID_ENEMY_IMG);
-  if (enemyImg) {
-    const BESTIARY = {
-      // === BIOMA 1: Catacumbas Sombrias ===
-      "Rato Mutante": "rato_mutante",
-      "Rato Tumular": "rato_tumular",
-      "Esqueleto de Guarda": "esqueleto_guarda",
-      "Esqueleto Mago": "esqueleto_mago",
-      Zumbi: "zumbi_putrefo",
-      "Roda de Esqueletos": "roda_esqueletos",
-      "Morcego Vampiro": "morcego_vampiro",
-      "Carrasco Zumbi": "carrasco_zumbi",
-      "Aranha das Criptas": "aranha_criptas",
-      "Lodo Carnívoro": "lodo_carnivoro",
-      Dulahn: "dulahn_algoz",
-      Algoz: "dulahn_algoz",
-      "Cavaleiro do Crisol": "cavaleiro_crisol",
-      Crisol: "cavaleiro_crisol",
-      "Morte Menor": "morte_menor",
-      "Paladino Corrompido": "paladino_corrompido",
-      "Amálgama de Ossos": "amalgama_ossos",
-      Amálgama: "amalgama_ossos",
-      Necromante: "lorde_necromante_do_abismo",
-      "Lich Desperto": "lich_desperto_do_abismo",
-      // === BIOMA 2: Pântano de Peste ===
-      "Sapo Demoníaco": "sapo_demoniaco",
-      Sapo: "sapo_demoniaco",
-      "Cultista do Lodo": "cultista_do_lodo",
-      Cultista: "cultista_do_lodo",
-      "Lodo Ácido": "lodo_acido",
-      "Corvo da Podridão": "corvo_da_podridao",
-      Corvo: "corvo_da_podridao",
-      "Sanguessuga Gigante": "sanguessuga_gigante",
-      Sanguessuga: "sanguessuga_gigante",
-      "Verme da Lama": "verme_da_lama",
-      Verme: "verme_da_lama",
-      "Bruxa Menor": "bruxa_menor",
-      "Cão Infectado": "cao_infectado",
-      "Troll de Podridão": "troll_de_podridao",
-      Troll: "troll_de_podridao",
-      "Árvore Podre": "arvore_podre_andante",
-      Vex: "vex_bruxa",
-      "Bruxa do Pântano": "vex_bruxa",
-      "Macaco Guardião": "macaco_guardiao",
-      Omen: "o_omen_caido",
-      Hidra: "hidra_corrompida",
-      // === BIOMA 3: Forja Profana dos Abismos ===
-      "Diabrete Ferreiro": "diabrete_ferreiro",
-      "Golem de Magma": "golem_de_magma",
-      "Súcubo Torturadora": "sucubo_torturadora",
-      "Mineiro Enlouquecido": "mineiro_enlouquecido",
-      "Demônio de Fornalha": "demonio_fornalha_menor",
-      "Verme de Magma": "verme_de_magma",
-      "Morcego de Fogo": "morcego_de_fogo",
-      "Escravo de Cinzas": "escravo_de_cinzas",
-      "Lagarto Escamoso": "lagarto_escamoso",
-      "Elemental do Fogo": "elemental_do_fogo",
-      Ignis: "ignis_arauto_chamas",
-      Zodd: "zodd_imortal",
-      "Perseguidor Flutuante": "perseguidor_flutuante",
-      "Dragão de Magma": "dragao_magma_terrestre",
-      "Demônio Capra": "demonio_capra",
-      "Senhor da Forja": "senhor_da_forja",
-      "Abominação de Carne": "abominacao_carne_derretida",
-      // === BOSSES ===
-      Açougueiro: "o_acougueiro_carniceiro_abissal",
-      Forja: "o_acougueiro_carniceiro_abissal",
-      Cristal: "rei_de_cristal_estilhacado",
-      Artorias: "artorias_o_corrompido",
-      Belial: "belial_avatar_mentiroso",
-      Diablo: "diablo_o_absoluto_mal_supremo",
-      Priscilla: "priscilla_a_desperta",
-      Eclipse: "senhor_do_eclipse_eterno",
-      "Rei Esqueleto": "rei_esqueleto_ancestral_senhor_dos_ossos",
-    };
-
-    let imgPath = null;
-    const cleanName = (activeCombatInstance.name || "")
-      .replace(/^☠️\s*/, "")
-      .replace(/^Guardião Escarlate:\s*/i, "")
-      .replace(/\[.*?\]/g, "")
-      .trim()
-      .toLowerCase();
-
-    for (const [key, val] of Object.entries(BESTIARY)) {
-      if (cleanName.includes(key.toLowerCase())) {
-        imgPath = `bestiary/${val}.webp`;
-        break;
-      }
-    }
-
-    if (imgPath) {
-      enemyImg.src = imgPath;
-      enemyImg.style.display = "block";
-    } else {
-      enemyImg.style.display = "none";
-    }
+  // INJEÇÃO DA IMAGEM DO MONSTRO (usa resolvedor global ordenado por especificidade)
+  if (typeof window.applyEnemyDisplayImage === "function") {
+    window.applyEnemyDisplayImage(activeCombatInstance.name);
   }
 
   card.classList.remove("hidden");
@@ -273,9 +211,97 @@ function initCombatInstance(isBoss, forceElite = false) {
   if (typeof startCombatTicker === 'function') startCombatTicker();
 }
 
+// ==========================================
+// CAÇADA DE PROCURADO (ALVO ÚNICO NOMEADO)
+// ==========================================
+function getBountyMovesetForModifier(modId, targetName) {
+  const movesets = {
+    vampiric: [
+      { id: "vampiric_bite", name: "Mordida Vampírica", weight: 42, dmgMultiplier: 1.35, type: "heavy_attack", effect: "vampiric", cooldown: 2, log: `${targetName} rasga sua guarda e drena sua força vital!` },
+    ],
+    armored: [
+      { id: "iron_defense", name: "Guarda de Ferro", weight: 35, dmgMultiplier: 0, type: "defend", cooldown: 3, effect: "stun", log: `${targetName} ergue uma barreira intransponível que repele o golpe!` },
+    ],
+    agile: [
+      { id: "lightning_strike", name: "Golpe Relâmpago", weight: 44, dmgMultiplier: 1.5, type: "heavy_attack", effect: "none", cooldown: 2, log: `${targetName} avança num clarão letal!` },
+    ],
+  };
+  return movesets[modId] || movesets.agile;
+}
+
+function applyBountyVisualCard(portrait) {
+  const card = document.getElementById(MV_ID_ENEMY_CARD);
+  if (card) {
+    card.classList.remove("hidden", "boss-phase-2-active");
+    card.classList.add("boss-mode");
+    card.style.background = "linear-gradient(180deg, rgba(88, 28, 135, 0.34) 0%, #050102 100%)";
+    card.style.borderColor = "#c084fc";
+  }
+  const nameDisplay = document.getElementById(MV_ID_ENEMY_NAME);
+  if (nameDisplay) {
+    nameDisplay.classList.remove("boss-phase-2-text");
+    nameDisplay.style.color = "#e9d5ff";
+  }
+  const enemyImg = document.getElementById(MV_ID_ENEMY_IMG);
+  if (enemyImg) {
+    enemyImg.src = portrait || "";
+    enemyImg.style.display = portrait ? "block" : "none";
+  }
+}
+
+window.initBountyCombatInstance = function (quest) {
+  const h = getActiveHero();
+  if (!h || !quest || !quest.bountyData) return;
+
+  heroCombatState = { statuses: [], defBuff: 0, atkBuff: 0, dodge: 0, potionsUsed: 0, activeMinions: [] };
+  comboCounter = 0;
+  if (typeof updateComboUI === "function") updateComboUI();
+
+  const b = quest.bountyData;
+  const mod = b.modifier || { id: "vampiric", name: "Sanguinário", hpMult: 1.35, atkMult: 1.18 };
+  const lvl = Math.max(1, h.dungeonLevel || 1);
+  const scale = (1 + (lvl - 1) * 0.12 + (Math.pow(1.04, lvl - 1) - 1)) * (h.hardmode ? 2.5 : 1);
+
+  const fullName = `PROCURADO: ${b.name} [${mod.name}]`;
+  const maxHp = Math.floor(b.baseHp * scale * (mod.hpMult || 1.35));
+  const maxPosture = Math.max(18, Math.floor(maxHp * 0.55));
+
+  activeCombatInstance = {
+    name: fullName,
+    baseName: fullName,
+    hp: maxHp,
+    maxHp,
+    atk: Math.floor(b.baseAtk * scale * (mod.atkMult || 1.18)),
+    def: Math.floor((b.baseDef || 10) * scale),
+    xpDrop: Math.floor((85 + lvl * 28) * scale),
+    goldDrop: Math.floor((65 + lvl * 22) * scale),
+    statuses: [],
+    affixes: [mod.id],
+    isElite: true,
+    isBountyTarget: true,
+    bountyQuestId: quest.id,
+    aiType: mod.id === "armored" ? "defensive" : "aggressive",
+    maxPosture,
+    posture: maxPosture,
+  };
+
+  window.MONSTER_MOVESETS = window.MONSTER_MOVESETS || {};
+  window.MONSTER_MOVESETS[fullName] = getBountyMovesetForModifier(mod.id, b.name);
+
+  applyBountyVisualCard(b.portrait);
+  appendTerminalLog(`✦ ALVO PROCURADO RASTREADO: ${fullName} emergiu das sombras!`, "combat");
+  triggerToast(`⚔ Alvo encontrado: ${b.name}!`);
+
+  processEpicPassives("onStartCombat", h, computeLiveStats(), activeCombatInstance, {});
+  if (typeof startCombatTicker === "function") startCombatTicker();
+};
+
 window.startCombatTicker = function () {
   isCombatPaused = false;
   if (combatTickerInterval) clearInterval(combatTickerInterval);
+  if (window.MusicManager && typeof window.MusicManager.syncContext === "function") {
+    window.MusicManager.syncContext();
+  }
   
   const timeline = document.getElementById("combat-atb-timeline");
   if (timeline) timeline.classList.remove("hidden");
@@ -285,16 +311,35 @@ window.startCombatTicker = function () {
   if (activeCombatInstance) activeCombatInstance.atb = 0;
 
   combatTickerInterval = setInterval(() => {
-    if (!activeCombatInstance || isCombatPaused) return;
+    if (!activeCombatInstance || isCombatPaused || window.narrativeEventActive) return;
     
     const hero = getActiveHero();
-    const heroSpeed = hero.attributes.agilidade || 10;
-    const enemySpeed = activeCombatInstance.lvl ? 10 + activeCombatInstance.lvl : 12;
+    const liveAtbCalc = typeof computeLiveStats === "function" ? computeLiveStats() : null;
+    const atbSpeedBonus = (liveAtbCalc && liveAtbCalc.passives && liveAtbCalc.passives.atbSpeed) || 0;
+    // Velocidade ATB comprimida (curva raiz quadrada: diferença justa ~20-35%, nunca 3:1!)
+    const heroSpeed = (10 + Math.sqrt(Math.max(1, hero.attributes.agilidade || 10)) * 2.2) * (1 + atbSpeedBonus);
+    const enemyLvl = activeCombatInstance.lvl || hero.dungeonLevel || 1;
+    const isAgileEnemy =
+      Array.isArray(activeCombatInstance.affixes) && activeCombatInstance.affixes.includes("agile");
+    const enemySpeed = (15.5 + Math.min(25, enemyLvl) * 0.35) * (isAgileEnemy ? 1.18 : 1.0);
 
     // MODO WAIT (Ativo): Se for o turno do jogador, o ATB do monstro congela
     if ((heroCombatState.atb || 0) < 100) {
-      heroCombatState.atb = Math.min(100, (heroCombatState.atb || 0) + heroSpeed * 0.30);
-      activeCombatInstance.atb = Math.min(100, (activeCombatInstance.atb || 0) + enemySpeed * 0.30);
+      heroCombatState.atb = Math.min(100, (heroCombatState.atb || 0) + heroSpeed * 0.28);
+      activeCombatInstance.atb = Math.min(100, (activeCombatInstance.atb || 0) + enemySpeed * 0.28);
+    }
+
+    // Pré-planejamento assíncrono do Cérebro Tático Híbrido (Ollama + Utility AI) + Intenção Visível
+    if (
+      activeCombatInstance.atb >= 45 &&
+      activeCombatInstance.atb < 100 &&
+      typeof window.prepareUtilityAIDecision === "function"
+    ) {
+      activeCombatInstance.currentHp = activeCombatInstance.hp;
+      const liveCalc = typeof computeLiveStats === "function" ? computeLiveStats() : null;
+      if (liveCalc) {
+        window.prepareUtilityAIDecision(activeCombatInstance, hero, liveCalc, activeCombatInstance.atk);
+      }
     }
 
     const markerHero = document.getElementById("atb-marker-hero");
@@ -324,10 +369,28 @@ window.startCombatTicker = function () {
        }
        
        if (activeCombatInstance.staggerBroken) {
+         if (activeCombatInstance.staggerSkipTurn) {
+           // Perde de verdade 1 turno atordoado, mantendo a vulnerabilidade intacta para o Golpe de Misericórdia!
+           activeCombatInstance.staggerSkipTurn = false;
+           activeCombatInstance.atb = 0;
+           isCombatPaused = false;
+           appendTerminalLog(
+             `💫 ${activeCombatInstance.name} cambaleia de postura quebrada e perde o turno!`,
+             "reward",
+           );
+           return;
+         }
          const hasStun = activeCombatInstance.statuses.some((st) => st.type === "stun");
-         if (!hasStun) {
+         const hitsLeft = activeCombatInstance.staggerHitsRemaining || 0;
+         if (!hasStun && hitsLeft <= 0) {
            activeCombatInstance.posture = activeCombatInstance.maxPosture;
            activeCombatInstance.staggerBroken = false;
+           appendTerminalLog("🔄 O monstro recuperou o fôlego e retomou sua postura defensiva!", "combat");
+         } else if (hitsLeft > 0) {
+           // Ainda vulnerável ao Golpe de Misericórdia — não desperdiça antes do herói punir!
+           activeCombatInstance.posture = activeCombatInstance.maxPosture;
+           activeCombatInstance.staggerBroken = false;
+           activeCombatInstance.staggerHitsRemaining = 0;
            appendTerminalLog("🔄 O monstro recuperou o fôlego e retomou sua postura defensiva!", "combat");
          }
        }
@@ -391,6 +454,15 @@ window.castCombatSkill = function (skillId) {
     return;
   }
 
+  // Pilar 8: Validação de Cooldown da Habilidade
+  heroCombatState.skillCooldowns = heroCombatState.skillCooldowns || {};
+  const cdLeft = heroCombatState.skillCooldowns[sk.id] || 0;
+  if (cdLeft > 0) {
+    heroCombatState.turnReady = true;
+    if (window.AudioEngine) window.AudioEngine.play("ui_error");
+    return triggerToast(`⏳ ${sk.name} em recarga! Aguarde ${cdLeft} turno(s).`);
+  }
+
   // Novo: Validação de Traços de Herói (Raça, Classe, Profissão)
   if (typeof HeroTraits !== "undefined") {
     const castValidation = HeroTraits.canCast(hero, sk);
@@ -430,6 +502,11 @@ window.castCombatSkill = function (skillId) {
           triggerToast("🔥❄️ O frio extremo dobra o custo da sua magia de fogo!");
        }
     }
+    const costCalc = typeof computeLiveStats === "function" ? computeLiveStats() : null;
+    const manaRed = (costCalc && costCalc.passives && costCalc.passives.manaCostReduction) || 0;
+    if (manaRed > 0 && finalCost > 0) {
+      finalCost = Math.max(1, Math.round(finalCost * (1 - manaRed)));
+    }
 
     if (hero.currentMana < finalCost) {
       if (hero.class === "Arcanista") {
@@ -442,8 +519,10 @@ window.castCombatSkill = function (skillId) {
          hero.currentHp -= bloodCost;
          hero.currentMana = 0;
          appendTerminalLog(`🩸 MAGIA DE SANGUE! Faltavam ${missingMana} de Mana. Você canalizou sua força vital e sacrificou ${bloodCost} HP para conjurar!`, "danger");
+         if (window.AudioEngine) window.AudioEngine.play("bleed_bite");
          triggerScreenShake();
       } else {
+         if (window.AudioEngine) window.AudioEngine.play("ui_error");
          return triggerToast("Mana insuficiente para conjurar a habilidade.");
       }
     } else {
@@ -465,10 +544,30 @@ window.castCombatSkill = function (skillId) {
     }
   }
 
+  heroCombatState.skillCooldowns = heroCombatState.skillCooldowns || {};
+  heroCombatState.skillCooldowns[sk.id] = getSkillBaseCooldown(sk) + 1;
+
   isActionOnCooldown = true;
   setTimeout(() => {
     isActionOnCooldown = false;
   }, 750);
+
+  if (window.AudioEngine) {
+    const skType = String(sk.type || "").toLowerCase();
+    if (sk.costType === "focus" || sk.costType === "ultimate") {
+      window.AudioEngine.play("fusion_burst");
+    } else if (skType.includes("fogo") || skType.includes("fire")) {
+      window.AudioEngine.play("fire_cast");
+    } else if (skType.includes("gelo") || skType.includes("ice")) {
+      window.AudioEngine.play("ice_cast");
+    } else if (skType.includes("veneno") || skType.includes("poison")) {
+      window.AudioEngine.play("poison_cast");
+    } else if (skType.includes("luz") || skType.includes("sagrado") || skType.includes("holy")) {
+      window.AudioEngine.play("holy_choir");
+    } else if (skType.includes("sombra") || skType.includes("necro") || skType.includes("sang")) {
+      window.AudioEngine.play("ghost_summon");
+    }
+  }
 
   internalHeroActionExecution(sk);
 };
@@ -528,21 +627,31 @@ function internalHeroActionExecution(skillObj) {
   // ====================================================================
 
   const d20 = Math.floor(Math.random() /* nosonar */ * 20) + 1;
-  document.getElementById("dice-d20-visual").innerText = d20;
+  if (window.AudioEngine) {
+    window.AudioEngine.play("dice_roll", { volume: 0.72 });
+    if (d20 === 20) window.AudioEngine.play("gem_collect", { volume: 0.75 });
+  }
+  const d20El = document.getElementById("dice-d20-visual");
+  if (d20El) {
+    d20El.innerText = d20;
+    const d20Box = d20El.closest(".d20-premium-container");
+    if (d20Box && window.JuiceEngine) {
+      window.JuiceEngine.pulseElement(d20Box, "d20-roll-pop", 360);
+    }
+  }
 
   if (d20 > (runStats.bestRoll || 0)) {
     runStats.bestRoll = d20;
   }
 
-  if (d20 === 1) {
+  const isGlancingBlow = d20 === 1;
+  if (isGlancingBlow) {
     appendTerminalLog(
-      "💀 ROLAGEM D20 MÁQUINA = 1: FALHA CRÍTICA ABSOLUTA. A lâmina escorregou suada.",
-      "combat",
+      "💨 D20 = 1: GOLPE DE RASPÃO! O impacto perdeu força (65% do dano).",
+      "status",
     );
-    triggerScreenShake();
-    comboCounter = 0;
-    updateComboUI();
-  } else {
+  }
+  {
     const ef = _applySkillEffects(
       hero,
       calc,
@@ -560,13 +669,16 @@ function internalHeroActionExecution(skillObj) {
         ef.rawDmg,
         d20,
       );
+      if (isGlancingBlow && finalDmg > 0) {
+        finalDmg = Math.max(1, Math.floor(finalDmg * 0.65));
+      }
 
       if (finalDmg > 0) {
         comboCounter++;
         if (comboCounter > (runStats.maxCombo || 0)) {
           runStats.maxCombo = comboCounter;
         }
-        const comboMult = Math.min(1.5, getComboMultiplier()); // Cap: máx 1.5x
+        const comboMult = Math.min(1.25, 1 + Math.min(5, Math.max(0, comboCounter - 1)) * 0.05);
         if (comboMult > 1) {
           finalDmg = Math.floor(finalDmg * comboMult);
         }
@@ -575,8 +687,44 @@ function internalHeroActionExecution(skillObj) {
 
         enemy.hp -= finalDmg;
         enemy.currentHp = enemy.hp;
-        generateFloatingText(finalDmg, "damage", "enemy");
-        playWeaponSlashFX();
+        const wasCrit = Boolean(heroCombatState._lastHitWasCrit);
+        heroCombatState._lastHitWasCrit = false;
+
+        if (wasCrit) {
+          generateFloatingText(finalDmg, "crit", "enemy");
+          if (window.JuiceEngine && typeof window.JuiceEngine.playCriticalHitFX === "function") {
+            window.JuiceEngine.playCriticalHitFX("enemy");
+          } else {
+            playWeaponSlashFX(skillObj, true);
+            triggerScreenShake("heavy");
+          }
+        } else if (isGlancingBlow) {
+          generateFloatingText(finalDmg, "glancing", "enemy");
+          playWeaponSlashFX(skillObj, false);
+          triggerScreenShake("micro");
+        } else {
+          generateFloatingText(finalDmg, "damage", "enemy");
+          playWeaponSlashFX(skillObj, false);
+          triggerScreenShake(skillObj ? "medium" : "light");
+        }
+
+        // Ritmo de Fôlego: Ataque Básico recupera +6 Estamina (+10 na Retaguarda) — independente de vampirismo
+        if (!skillObj || skillObj.cost === 0) {
+          const breathRegen = heroCombatState.position === "retaguarda" ? 10 : 6;
+          const maxSt = Math.max(100, calc.maxStamina || 100);
+          hero.stamina = Math.min(maxSt, (hero.stamina || 0) + breathRegen);
+        }
+
+        // Consome a janela de Postura Quebrada APENAS após um ataque/skill ativo do Herói aproveitar o +45%!
+        if (isHittingBrokenEnemy && finalDmg > 0) {
+          enemy.staggerHitsRemaining = Math.max(0, (enemy.staggerHitsRemaining || 1) - 1);
+          if (enemy.staggerHitsRemaining <= 0) {
+            enemy.staggerBroken = false;
+            enemy.staggerSkipTurn = false;
+            enemy.posture = enemy.maxPosture;
+            enemy.atb = Math.max(0, (enemy.atb || 0) - 30);
+          }
+        }
         
         // --- BRUTALIDADE PRIMITIVA (ORC) ---
         if (hero.race === "Orcs" && (heroCombatState.orcCooldown || 0) <= 0) {
@@ -604,38 +752,40 @@ function internalHeroActionExecution(skillObj) {
         }
         // =========================================================================
 
-        // ================= NOVO: DANO DE POSTURA =================
+        // ================= DANO DE POSTURA SEPARADO DO HP (COMBATE 2.0) =================
         if (enemy.posture !== undefined && !isHittingBrokenEnemy) {
-          const staggerBonus = calc.passives.staggerBonus || 0; // multiplicador adicional
-          const postureDmg = Math.floor(finalDmg + finalDmg * staggerBonus);
+          const staggerBonus = calc.passives.staggerBonus || 0;
+          let basePostureHit = skillObj ? 24 : 14;
+          if (
+            skillObj &&
+            skillObj.effect &&
+            ["stun", "armor_break", "ignoreDef"].includes(skillObj.effect.type)
+          ) {
+            basePostureHit += 12;
+          }
+          const postureDmg = Math.floor(basePostureHit * (1 + staggerBonus));
           enemy.posture -= postureDmg;
 
           if (enemy.posture <= 0) {
-            enemy.posture = 0; // Fica em 0 até o próximo turno
-            enemy.staggerBroken = true; // Flag visual que persiste no render
-            enemy.statuses.push({ type: "stun", duration: 1 }); // 2 = sobrevive ao processamento do turno atual
+            enemy.posture = 0;
+            enemy.staggerBroken = true;
+            enemy.staggerHitsRemaining = 1;
+            enemy.staggerSkipTurn = true;
+            enemy.atb = Math.max(0, (enemy.atb || 0) - 45); // Atraso tático + 1 turno perdido garantido
             appendTerminalLog(
-              `🛡️💥 POSTURA QUEBRADA! O ${enemy.name} foi atordoado pelo impacto!`,
+              `🛡️💥 POSTURA QUEBRADA! ${enemy.name} cambaleou — próximo ataque/skill seu causará +45% de Golpe de Misericórdia!`,
               "reward",
             );
-            triggerScreenShake();
+            generateFloatingText("POSTURA QUEBRADA!", "stagger", "enemy");
+            if (window.JuiceEngine) {
+              const ec = window.JuiceEngine.getAnchorCenter("enemy");
+              window.JuiceEngine.spawnImpactRing(ec.x, ec.y, "#f59e0b", 150, 460);
+              window.JuiceEngine.spawnSparks(ec.x, ec.y, { count: 14, color: "#fbbf24", spread: 105, size: 5.5 });
+            }
+            triggerScreenShake("medium");
           }
         }
-        // =========================================================
-
-        // ANIMAÇÃO DE DANO NO MONSTRO
-        if (finalDmg > 0) {
-          const enemyImg = document.getElementById(MV_ID_ENEMY_IMG);
-          if (enemyImg) {
-            enemyImg.classList.remove(MV_CLASS_AVATAR_HIT);
-            void enemyImg.offsetWidth; // trigger reflow
-            enemyImg.classList.add(MV_CLASS_AVATAR_HIT);
-            setTimeout(() => {
-              const img = document.getElementById(MV_ID_ENEMY_IMG);
-              if (img) img.classList.remove(MV_CLASS_AVATAR_HIT);
-            }, 400);
-          }
-        }
+        // =========================================================================
 
         if (comboCounter >= 5) {
           appendTerminalLog(
@@ -658,17 +808,80 @@ function internalHeroActionExecution(skillObj) {
       checkBossPhaseTransition(enemy);
 
       if (skillObj && skillObj.effect) {
+        // Bônus de precisão de status por Rank (+5% por rank acima do 1)
+        const skRank = Math.max(1, (hero.skills && hero.skills[skillObj.id]) || 1);
+        const effWithRank =
+          skillObj.effect.chance !== undefined && skRank > 1
+            ? { ...skillObj.effect, chance: Math.min(0.95, skillObj.effect.chance + (skRank - 1) * 0.05) }
+            : skillObj.effect;
         // Aplica efeitos de status no inimigo mesmo que o dano seja 0
         // (ex: Grito Provocador é suporte com ratio:0 mas aplica Blind)
-        applyStatusToEnemy(skillObj.effect, finalDmg);
+        applyStatusToEnemy(effWithRank, finalDmg);
         if (finalDmg === 0 && ["blind", "stun", "freeze", "armor_break"].includes(skillObj.effect.type)) {
           appendTerminalLog(`📢 O Herói usou ${skillObj.name}!`, "combat");
         }
       }
+      if (skillObj && skillObj.secondaryEffect) {
+        applyStatusToEnemy(skillObj.secondaryEffect, finalDmg);
+      }
+
+      // ================= PASSIVAS ON-HIT DE EQUIPAMENTOS & RUNAS (AAA) =================
+      if (finalDmg > 0 && enemy && enemy.hp > 0) {
+        enemy.statuses = enemy.statuses || [];
+        if (enemy.freezeImmunityTurns > 0) enemy.freezeImmunityTurns--;
+
+        if (calc.passives.bleedChance > 0 && Math.random() < calc.passives.bleedChance) {
+          const bleedPwr = Math.max(6, Math.floor(finalDmg * 0.14));
+          enemy.statuses.push({ type: "bleed", duration: 3, power: bleedPwr });
+          appendTerminalLog(`🩸 HEMORRAGIA! Seu golpe abriu um corte profundo (${bleedPwr} dano/turno por 3t).`, "status");
+          generateFloatingText("SANGRAMENTO!", "damage", "enemy");
+          if (window.AudioEngine) window.AudioEngine.play("bleed_bite", { volume: 0.6 });
+        }
+
+        if (calc.passives.poisonChance > 0 && Math.random() < calc.passives.poisonChance) {
+          const poisPwr = Math.max(6, Math.floor(finalDmg * 0.12));
+          enemy.statuses.push({ type: "poison", duration: 3, power: poisPwr });
+          appendTerminalLog(`☣️ PEÇONHA! Seu equipamento envenenou ${enemy.name} (${poisPwr} dano inicial).`, "status");
+          generateFloatingText("ENVENENADO!", "status", "enemy");
+        }
+
+        if (calc.passives.burnPower > 0 && Math.random() < 0.22) {
+          const burnPwr = Math.max(8, Math.round(calc.passives.burnPower));
+          const burnDur = Math.max(3, calc.passives.burnDuration || 3);
+          enemy.statuses.push({ type: "burn", duration: burnDur, power: burnPwr });
+          appendTerminalLog(`🔥 INCÊNDIO! Chamas da sua forja consomem ${enemy.name} (${burnPwr}/turno por ${burnDur}t).`, "status");
+          generateFloatingText("QUEIMANDO!", "fire", "enemy");
+        }
+
+        if (calc.passives.shockChance > 0 && Math.random() < calc.passives.shockChance) {
+          const shockDmg = Math.max(4, Math.floor(finalDmg * 0.15));
+          enemy.hp = Math.max(0, enemy.hp - shockDmg);
+          enemy.currentHp = enemy.hp;
+          enemy.atb = Math.max(0, (enemy.atb || 0) - 20);
+          runStats.damageDealt = (runStats.damageDealt || 0) + shockDmg;
+          appendTerminalLog(`⚡ CHOQUE VOLTAICO! Descarga causou +${shockDmg} dano elétrico e atrasou ${enemy.name} (-20 ATB)!`, "reward");
+          generateFloatingText(`⚡ -${shockDmg}`, "crit", "enemy");
+        }
+
+        if (
+          calc.passives.freezeChance > 0 &&
+          !(enemy.freezeImmunityTurns > 0) &&
+          Math.random() < calc.passives.freezeChance
+        ) {
+          enemy.statuses.push({ type: "freeze", duration: 1, power: 0 });
+          enemy.freezeImmunityTurns = enemy.isBoss ? 3 : 2;
+          appendTerminalLog(`❄️ TOQUE GLACIAL! ${enemy.name} foi CONGELADO e perderá o próximo turno!`, "reward");
+          generateFloatingText("CONGELADO!", "status", "enemy");
+        }
+      }
+      // ================================================================================
 
       let lStealValue = 0;
       if (skillObj && skillObj.effect && skillObj.effect.type === "lifeSteal") {
         lStealValue += finalDmg * skillObj.effect.value;
+      }
+      if (skillObj && skillObj.secondaryEffect && skillObj.secondaryEffect.type === "lifeSteal") {
+        lStealValue += finalDmg * (skillObj.secondaryEffect.value || 0.2);
       }
       if (calc.passives.lifeSteal > 0) {
         lStealValue += finalDmg * calc.passives.lifeSteal;
@@ -718,6 +931,14 @@ function internalHeroActionExecution(skillObj) {
 
   // (O processamento de status do inimigo foi movido para o Ticker ATB dele)
 
+  // Reduz 1 turno de todos os Cooldowns de Habilidades do Herói
+  tickHeroSkillCooldowns();
+
+  // Atualiza a Intenção Visível do Inimigo com o novo estado do campo
+  if (typeof window.updateEnemyIntentBadge === "function" && activeCombatInstance) {
+    window.updateEnemyIntentBadge(activeCombatInstance, hero, calc, activeCombatInstance.atk);
+  }
+
   // ATB: O inimigo não ataca mais imediatamente aqui.
   // Apenas encerramos o turno do jogador e retomamos o Ticker do Combate.
   heroCombatState.atb = 0;
@@ -748,19 +969,47 @@ function internalHeroActionExecution(skillObj) {
     );
   }
 
+  const endCalc = computeLiveStats();
+  if (endCalc && endCalc.passives && endCalc.passives.manaRegenPct > 0 && hero.currentHp > 0) {
+    const mpRegen = Math.max(2, Math.round(endCalc.maxMp * endCalc.passives.manaRegenPct));
+    const actualMp = Math.min(endCalc.maxMp - (hero.currentMana || 0), mpRegen);
+    if (actualMp > 0) {
+      hero.currentMana = Math.min(endCalc.maxMp, (hero.currentMana || 0) + actualMp);
+      generateFloatingText(actualMp, "mana", "hero");
+    }
+  }
+  if (endCalc && endCalc.passives && endCalc.passives.hpRegenPct > 0 && hero.currentHp > 0 && hero.currentHp < endCalc.maxHp) {
+    const hpRegen = Math.max(2, Math.round(endCalc.maxHp * endCalc.passives.hpRegenPct));
+    const actualHp = Math.min(endCalc.maxHp - hero.currentHp, hpRegen);
+    if (actualHp > 0) {
+      hero.currentHp = Math.min(endCalc.maxHp, hero.currentHp + actualHp);
+      generateFloatingText(actualHp, "heal", "hero");
+      appendTerminalLog(`💚 Regeneração Vital restaurou +${actualHp} HP.`, "status");
+    }
+  }
+  if (endCalc && endCalc.passives && endCalc.passives.staminaRegen > 0 && hero.currentHp > 0) {
+    const stMax = Math.max(100, endCalc.maxStamina || 100);
+    const stRegen = Math.round(endCalc.passives.staminaRegen);
+    const actualSt = Math.min(stMax - (hero.stamina || 0), stRegen);
+    if (actualSt > 0) {
+      hero.stamina = Math.min(stMax, (hero.stamina || 0) + actualSt);
+    }
+  }
+
+  const durabilityWearChance = 0.35 * (1 - ((endCalc && endCalc.passives && endCalc.passives.durabilitySave) || 0));
   Object.keys(hero.equipment).forEach((slot) => {
     const item = hero.equipment[slot];
     if (
       item &&
       item.durability !== undefined &&
-      Math.random() /* nosonar */ < 0.35
+      item.durability > 0 &&
+      Math.random() /* nosonar */ < durabilityWearChance
     ) {
       item.durability = Math.max(0, item.durability - 1);
-      if (item.durability <= 0) {
-        hero.equipment[slot] = null;
+      if (item.durability === 0) {
         appendTerminalLog(
-          `⚠️ Seu item [${item.name}] estilhaçou-se no combate e quebrou!`,
-          "combat",
+          `⚠️ [${item.name}] ficou DANIFICADO (-35% status)! Repare na Forja — o item não foi perdido.`,
+          "danger",
         );
       }
     }
@@ -797,6 +1046,7 @@ function _applyBiomeMagicImpact(currentDmg, skillObj) {
 }
 
 function _calcHeroFinalDmg(hero, calc, skillObj, enemy, rawDmg, d20) {
+  heroCombatState._lastHitWasCrit = false;
   let finalDmg = rawDmg;
   
   if (heroCombatState.atkBuff) {
@@ -837,12 +1087,10 @@ function _calcHeroFinalDmg(hero, calc, skillObj, enemy, rawDmg, d20) {
     critChance = traitCrit / 100;
   }
 
-  if ((!isExhausted &&(Math.random() /* nosonar */ < critChance || d20 === 20 || heroCombatState.rangerHeadshot) && finalDmg > 0)) {
+  if ((!isExhausted && (Math.random() /* nosonar */ < critChance || d20 === 20 || heroCombatState.rangerHeadshot) && finalDmg > 0)) {
     finalDmg *= calc.passives.critDamage;
-    if (d20 === 20) {
-      finalDmg *= 1.5;
-    }
-    appendTerminalLog("💥 ACERTO CRÍTICO LETAL!", "reward");
+    heroCombatState._lastHitWasCrit = true;
+    appendTerminalLog(d20 === 20 ? "💥 D20 NATURAL = ACERTO CRÍTICO!" : "💥 ACERTO CRÍTICO LETAL!", "reward");
     
     // --- EPIC PASSIVE: FRENESI DE SANGUE ---
     if (calc.passives.epicPassives && calc.passives.epicPassives.includes("epic_blood_frenzy")) {
@@ -857,8 +1105,6 @@ function _calcHeroFinalDmg(hero, calc, skillObj, enemy, rawDmg, d20) {
     let critPayload = { rawDmg: finalDmg };
     critPayload = processEpicPassives("onCrit", hero, calc, enemy, critPayload);
     finalDmg = critPayload.rawDmg;
-    
-    triggerScreenShake();
   }
 
   if (isExhausted && finalDmg > 0) {
@@ -913,7 +1159,7 @@ function _calcHeroFinalDmg(hero, calc, skillObj, enemy, rawDmg, d20) {
       `💨 [MISS] O ataque falhou! O inimigo esquivou ou você errou o golpe!`,
       "status",
     );
-    generateFloatingText("MISS", "block", "enemy");
+    generateFloatingText("MISS", "block", "enemy", "miss");
     processEpicPassives("onMiss", hero, calc, enemy, {});
     return 0; // Miss completo
   }
@@ -936,10 +1182,25 @@ function _calcHeroFinalDmg(hero, calc, skillObj, enemy, rawDmg, d20) {
     if (skillObj && skillObj.effect && skillObj.effect.type === "ignoreDef") {
       armorPen += skillObj.effect.value;
     }
+    if (skillObj && skillObj.secondaryEffect && skillObj.secondaryEffect.type === "ignoreDef") {
+      armorPen += skillObj.secondaryEffect.value || 0.25;
+    }
 
     if (heroCombatState.rangerHeadshot) {
       armorPen = 1.0; // Ignora 100% da defesa
       heroCombatState.rangerHeadshot = false; // Consome o efeito
+    }
+
+    // --- PASSIVAS AAA: EXECUÇÃO (<35% HP) E MATADOR DE COLOSSOS (ELITE/BOSS) ---
+    if (calc.passives.executeDmg > 0 && enemy.maxHp > 0 && enemy.hp / enemy.maxHp <= 0.35) {
+      finalDmg = Math.floor(finalDmg * (1 + calc.passives.executeDmg));
+      appendTerminalLog(
+        `☠️ EXECUÇÃO (+${Math.round(calc.passives.executeDmg * 100)}%)! Alvo ferido recebeu golpe ampliado!`,
+        "reward",
+      );
+    }
+    if (calc.passives.bossDmg > 0 && (enemy.isBoss || enemy.isElite)) {
+      finalDmg = Math.floor(finalDmg * (1 + calc.passives.bossDmg));
     }
 
     // --- EPIC PASSIVE: CARRASCO IMPIEDOSO ---
@@ -974,34 +1235,27 @@ function _calcHeroFinalDmg(hero, calc, skillObj, enemy, rawDmg, d20) {
        enemy.aiDefendTurn = false; // Consome o escudo
     }
 
-    // --- NOVO: BÔNUS MASSIVO SE POSTURA QUEBRADA ---
+    // --- BÔNUS DE POSTURA QUEBRADA CALIBRADO (+45% em vez de +150%) ---
     if (enemy.staggerBroken) {
-      finalDmg = Math.floor(finalDmg * 2.5); // 150% de dano bônus no stagger
+      finalDmg = Math.floor(finalDmg * 1.45);
       appendTerminalLog(
-        `💥 GOLPE DE MISERICÓRDIA! O inimigo estava paralisado e indefeso! DANO MASSIVO!`,
+        `💥 GOLPE DE MISERICÓRDIA! Postura quebrada amplificou o impacto em +45%!`,
         "reward",
       );
     }
 
-    // --- NOVO: VARIÂNCIA DE DANO (RNG ±10%) ---
-    finalDmg = Math.floor(finalDmg * (0.9 + Math.random() /* nosonar */ * 0.2));
-
-    // Fórmula AAA de Retornos Decrescentes (mesma usada em LoL/Diablo)
+    // Fórmula AAA de Retornos Decrescentes + variância única limpa (±8%)
     const DEFENSE_CONSTANT = 100;
     finalDmg = Math.floor(
       Math.max(
         1,
-        finalDmg * (DEFENSE_CONSTANT / (DEFENSE_CONSTANT + effectiveDef)),
+        finalDmg *
+          (DEFENSE_CONSTANT / (DEFENSE_CONSTANT + effectiveDef)) *
+          (0.92 + Math.random() /* nosonar */ * 0.16),
       ),
     );
   }
-  
-  if (finalDmg > 0) {
-    // Adiciona variação aleatória de dano (90% a 110%) para não ficar estático
-    const variance = 0.9 + (Math.random() /* nosonar */ * 0.2);
-    finalDmg = Math.floor(finalDmg * variance);
-  }
-  
+
   return finalDmg;
 }
 
@@ -1020,6 +1274,7 @@ function _processSanitySystem(hero) {
   if (hero.class === "Paladino" && (hero.fe || 0) >= 100) {
       hero.fe = 0;
       hero.sanity = hero.maxSanity || 100;
+      if (window.AudioEngine) window.AudioEngine.play("holy_choir");
       appendTerminalLog("☀️ A LUZ PREVALECE! Sua Fé Intocável purificou as trevas de sua mente! (100 de Fé consumidos)", "reward");
       triggerScreenShake();
       return;
@@ -1029,11 +1284,13 @@ function _processSanitySystem(hero) {
   if (hero.class === "Necromante" && heroCombatState.activeMinions && heroCombatState.activeMinions.length > 0) {
       const sac = heroCombatState.activeMinions.shift();
       hero.sanity = hero.maxSanity || 100;
+      if (window.AudioEngine) window.AudioEngine.play("ghost_summon");
       appendTerminalLog(`💀 LOUCURA TRANSFERIDA! Você despejou seu terror na mente do ${sac.name}!`, "reward");
       triggerScreenShake();
       return;
   }
 
+  if (window.AudioEngine) window.AudioEngine.play("sanity_gasp");
   // --- TESTE DE DETERMINAÇÃO PADRÃO ---
   heroCombatState.determinationTested = true;
   const isVirtuous = Math.random() < 0.35; // 35% Virtude
@@ -1052,209 +1309,321 @@ function _processSanitySystem(hero) {
   triggerScreenShake();
 }
 
-function resolveEnemyAttack(success) {
+function resolveEnemyAttack(rawOutcome) {
   const hero = getActiveHero();
   const calc = computeLiveStats();
-  
-  // Reseta o bloqueio do turno passado, caso o herói não tenha atacado
-  if (activeCombatInstance.aiDefendTurn && !success) {
-      activeCombatInstance.aiDefendTurn = false;
+  if (!activeCombatInstance || !hero) return;
+
+  // Normaliza outcome (aceita "perfect" | "dodge" | "fail" | "none" ou boolean legado)
+  const outcome =
+    rawOutcome === true
+      ? "perfect"
+      : rawOutcome === false
+        ? "fail"
+        : rawOutcome || "fail";
+
+  if (activeCombatInstance.aiDefendTurn) {
+    activeCombatInstance.aiDefendTurn = false;
   }
 
-  if (success) {
-     heroCombatState.atb = 100;
-     appendTerminalLog("🛡️ ESQUIVA PERFEITA! Seu turno foi recuperado instantaneamente!", "reward");
-     if (activeCombatInstance.posture !== undefined) {
-         activeCombatInstance.posture = Math.max(0, activeCombatInstance.posture - 15); // Nerf: Postura quebra mais difícil
-         if (activeCombatInstance.posture <= 0) {
-            activeCombatInstance.staggerBroken = true;
-            activeCombatInstance.statuses.push({ type: "stun", duration: 1 });
-            appendTerminalLog("💥 O INIMIGO FOI ATORDOADO APÓS SEU PARRY PERFEITO!", "reward");
-            triggerScreenShake();
-         }
-     }
-  } else {
-     const action = executeMonsterAI(activeCombatInstance, hero, calc);
-     appendTerminalLog(`🧠 ${action.log}`, "combat");
-     
-     if (action.type === "defend") {
-        activeCombatInstance.aiDefendTurn = true;
+  activeCombatInstance.currentHp = activeCombatInstance.hp;
+  const action =
+    activeCombatInstance._pendingTurnAction ||
+    executeMonsterAI(activeCombatInstance, hero, calc);
+  activeCombatInstance._pendingTurnAction = null;
+
+  appendTerminalLog(`🧠 ${action.log}`, "combat");
+
+  if (action.type === "defend") {
+    activeCombatInstance.aiDefendTurn = true;
+    activeCombatInstance.atb = 0;
+    resumeCombatTicker();
+    if (typeof renderAllEngines === "function") renderAllEngines();
+    return;
+  }
+
+  if (action.type === "buff") {
+    activeCombatInstance.atb = 0;
+    resumeCombatTicker();
+    if (typeof renderAllEngines === "function") renderAllEngines();
+    return;
+  }
+
+  if (action.type === "heal") {
+    const healAmt = action.healAmount || Math.floor(activeCombatInstance.maxHp * 0.18);
+    activeCombatInstance.hp = Math.min(activeCombatInstance.maxHp, activeCombatInstance.hp + healAmt);
+    activeCombatInstance.currentHp = activeCombatInstance.hp;
+    generateFloatingText(healAmt, "heal", "enemy");
+    activeCombatInstance.atb = 0;
+    resumeCombatTicker();
+    if (typeof renderAllEngines === "function") renderAllEngines();
+    return;
+  }
+
+  // Avanço visual do inimigo ao atacar
+  const enemyImgLunge = document.getElementById(MV_ID_ENEMY_IMG);
+  if (enemyImgLunge && window.JuiceEngine) {
+    window.JuiceEngine.pulseElement(enemyImgLunge, "enemy-lunge", 300);
+  }
+
+  // Recompensa de Parry Perfeito / Esquiva (Combate 2.0: justo, sem imortalidade infinita!)
+  let qteDmgMult = 1.0;
+  let blockStatusEffect = false;
+  if (outcome === "perfect") {
+    qteDmgMult = 0.15; // -85% dano
+    blockStatusEffect = true;
+    heroCombatState.atb = Math.min(100, (heroCombatState.atb || 0) + 35);
+    appendTerminalLog("🛡️✨ PARRY PERFEITO! Dano reduzido em 85%, +15 Estamina, +35% ATB e impacto na postura!", "reward");
+    generateFloatingText("APARO PERFEITO! +15⚡", "parry", "hero");
+    if (window.JuiceEngine) {
+      const hc = window.JuiceEngine.getAnchorCenter("hero");
+      window.JuiceEngine.spawnImpactRing(hc.x, hc.y, "#fde047", 130, 420);
+      window.JuiceEngine.spawnSparks(hc.x, hc.y, { count: 14, color: "#fde047", spread: 95, size: 5 });
+      window.JuiceEngine.hitStop("rgba(251, 191, 36, 0.18)", 70);
+    }
+    triggerScreenShake("light");
+    if (activeCombatInstance.posture !== undefined) {
+      activeCombatInstance.posture = Math.max(0, activeCombatInstance.posture - 28);
+      if (activeCombatInstance.posture <= 0 && !activeCombatInstance.staggerBroken) {
+        activeCombatInstance.staggerBroken = true;
+        activeCombatInstance.staggerHitsRemaining = 1;
+        activeCombatInstance.staggerSkipTurn = true;
         activeCombatInstance.atb = 0;
-        resumeCombatTicker();
-        if (typeof renderAllEngines === "function") renderAllEngines();
-        return;
-     }
-     
-     if (action.type === "heal") {
-        const healAmt = Math.floor(activeCombatInstance.maxHp * 0.15);
-        activeCombatInstance.hp = Math.min(activeCombatInstance.maxHp, activeCombatInstance.hp + healAmt);
-        activeCombatInstance.currentHp = activeCombatInstance.hp;
-        generateFloatingText(healAmt, "heal", "enemy");
-        activeCombatInstance.atb = 0;
-        resumeCombatTicker();
-        if (typeof renderAllEngines === "function") renderAllEngines();
-        return;
-     }
-
-     if (action.type === "debuff") {
-        applyStatusToHero({ type: "poison", duration: 3, power: Math.max(5, Math.floor(action.dmg * 0.5)) });
-     }
-     
-     // Novo Sistema de Status Únicos de Chefes/Elites
-     if (action.effect && action.effect !== "vampiric") {
-        applyStatusToHero({ type: action.effect, duration: 2, power: Math.max(2, Math.floor(action.dmg * 0.1)) });
-     }
-
-     let enemyRawDmg = action.dmg;
-     
-     // --- IMUNIDADE A DANO (BÁRBARO) ---
-     if (heroCombatState.immuneToDamage) {
-        enemyRawDmg = 0;
-        appendTerminalLog(`🛡️ SUA FÚRIA CEGA IGNORA A DOR! O ataque do inimigo não surtiu efeito!`, "reward");
-        heroCombatState.immuneToDamage = false; // Consome a imunidade
-     }
-
-     const totalDef = calc.defense + (heroCombatState.defBuff || 0);
-     let damageTaken = Math.floor(Math.max(1, enemyRawDmg * (100 / (100 + Math.max(0, totalDef)))));
-
-     // Proteção extra se tiver imunidade
-     if (enemyRawDmg === 0) damageTaken = 0;
-
-     if (typeof HeroTraits !== "undefined") {
-       // Assume físico se a IA não especificou tipo de dano mágico
-       let attackType = action.skillType || "Físico";
-       damageTaken = HeroTraits.getTakeDamageMod(hero, attackType, damageTaken);
-     }
-
-     // --- EPIC PASSIVE: CORAÇÃO DE TROLL (FRAQUEZA A FOGO) ---
-     if (calc.passives.epicPassives && calc.passives.epicPassives.includes("epic_troll_heart") && action.skillType === "Fogo") {
-         damageTaken *= 2;
-         appendTerminalLog("🔥 CORAÇÃO DE TROLL! Sua regeneração acelerada faz a carne queimar horrivelmente! Dano de fogo dobrado!", "danger");
-     }
-
-     if (action.effect === "vampiric") {
-        const healAmt = Math.floor(damageTaken * 0.5);
-        activeCombatInstance.hp = Math.min(activeCombatInstance.maxHp, activeCombatInstance.hp + healAmt);
-        activeCombatInstance.currentHp = activeCombatInstance.hp;
-        generateFloatingText(healAmt, "heal", "enemy");
-     }
-
-     if (hero.class === "Paladino" && Math.random() < 0.1) {
-       damageTaken = 0;
-       appendTerminalLog("🛡️ ÉGIDE DIVINA! Sua fé bloqueou 100% do ataque inimigo.", "reward");
-     }
-
-     // --- TRIGGERS EPIC PASSIVES (onDamageTaken) ---
-     let damagePayload = { damageTaken, attackType: action.skillType || "Físico", isCrit: heroCombatState.staggerBroken };
-     damagePayload = processEpicPassives("onDamageTaken", hero, calc, activeCombatInstance, damagePayload);
-     damageTaken = damagePayload.damageTaken;
-
-     // --- EPIC PASSIVE: CARAPAÇA PEÇONHENTA ---
-     if (calc.passives.epicPassives && calc.passives.epicPassives.includes("epic_poison_shell") && damageTaken > 0 && (!action.skillType || action.skillType === "Físico")) {
-         activeCombatInstance.statuses = activeCombatInstance.statuses || [];
-         activeCombatInstance.statuses.push({ type: "poison", duration: 3, power: 15 });
-         appendTerminalLog("🕷️ CARAPAÇA PEÇONHENTA! O impacto no seu equipamento liberou um gás tóxico, envenenando severamente o inimigo!", "reward");
-     }
-
-     // --- SISTEMA DE POSTURA DO HERÓI (ESTAMINA) ---
-     if (heroCombatState.staggerBroken) {
-        damageTaken *= 2; // Inimigo crita automaticamente um herói fadigado
-        appendTerminalLog(`⚠️ GOLPE FULMINANTE! Você estava sem guarda (Estamina 0) e sofreu Crítico!`, "danger");
-        heroCombatState.staggerBroken = false; // Consome o stagger após o golpe crítico
-     }
-
-     // --- SISTEMA DE SANIDADE (DARKEST DUNGEON) ---
-     _processSanitySystem(hero);
-
-     if (damageTaken > 0) {
-        // O herói perde estamina ao apanhar
-        if (hero.stamina > 0) {
-           hero.stamina = Math.max(0, hero.stamina - Math.floor(damageTaken * 0.2));
-           if (hero.stamina <= 0) {
-              if (hero.class === "Guerreiro") {
-                 appendTerminalLog(`🛡️💥 SUA GUARDA FOI QUEBRADA! Mas a dor só alimenta seu ódio! (Adrenalina: Defesa ZERADA, Turno Imediato)`, "reward");
-                 heroCombatState.staggerBroken = false;
-                 heroCombatState.defBuff = -9999;
-                 heroCombatState.atb = 100;
-                 heroCombatState.statuses = []; // Limpa debuffs
-                 triggerScreenShake();
-              } else {
-                 heroCombatState.staggerBroken = true;
-                 appendTerminalLog(`🛡️💥 SUA GUARDA FOI QUEBRADA! O próximo ataque inimigo será devastador!`, "danger");
-                 triggerScreenShake();
-              }
-           }
+        // Turno imediato para o herói punir com Golpe de Misericórdia (+45%) sem perder a janela!
+        heroCombatState.atb = 100;
+        appendTerminalLog(
+          "💥⚡ POSTURA QUEBRADA PELO PARRY! Turno imediato (100% ATB) — aplique seu Golpe de Misericórdia (+45% dano)!",
+          "reward",
+        );
+        generateFloatingText("POSTURA QUEBRADA!", "stagger", "enemy");
+        if (window.JuiceEngine) {
+          const ec = window.JuiceEngine.getAnchorCenter("enemy");
+          window.JuiceEngine.spawnImpactRing(ec.x, ec.y, "#f59e0b", 150, 460);
         }
-        
-        // ================= NOVO: MINION SHIELD =================
-        heroCombatState.activeMinions = heroCombatState.activeMinions || [];
-       let actualDamageToHero = damageTaken;
+        triggerScreenShake("medium");
+      }
+    }
+  } else if (outcome === "dodge") {
+    qteDmgMult = 0.45; // -55% dano
+    blockStatusEffect = true;
+    appendTerminalLog("💨 ESQUIVA ÁGIL! Você desviou do centro do golpe (-55% dano).", "status");
+    generateFloatingText("ESQUIVA!", "dodge", "hero");
+    if (window.JuiceEngine) {
+      const hc = window.JuiceEngine.getAnchorCenter("hero");
+      window.JuiceEngine.spawnImpactRing(hc.x, hc.y, "#38bdf8", 105, 360);
+    }
+  }
 
-       if (heroCombatState.activeMinions.length > 0) {
-          heroCombatState.activeMinions.sort((a, b) => {
-             const priority = { "guardiao": 1, "guerreiro": 2, "mago": 3 };
-             return priority[a.id] - priority[b.id];
-          });
+  if (!blockStatusEffect && action.type === "debuff") {
+    applyStatusToHero({ type: "poison", duration: 3, power: Math.max(5, Math.floor(action.dmg * 0.45)) });
+  }
 
-          while (heroCombatState.activeMinions.length > 0 && actualDamageToHero > 0) {
-             let minion = heroCombatState.activeMinions[0];
-             if (minion.hp >= actualDamageToHero) {
-               minion.hp -= actualDamageToHero;
-               appendTerminalLog(`🛡️ O ${minion.name} absorveu ${actualDamageToHero} de dano! (${minion.icon} restam ${minion.hp} HP)`, "normal");
-               actualDamageToHero = 0;
-             } else {
-               actualDamageToHero -= minion.hp;
-               heroCombatState.activeMinions.shift(); // Destroys it
-               appendTerminalLog(`💀 Escudo Quebrado! O ${minion.name} foi destroçado!`, "combat");
-             }
-          }
-       }
-       // =======================================================
+  if (!blockStatusEffect && action.effect && action.effect !== "vampiric") {
+    applyStatusToHero({ type: action.effect, duration: 2, power: Math.max(2, Math.floor(action.dmg * 0.1)) });
+  }
 
-       hero.currentHp -= actualDamageToHero;
-       
-       // --- ÚLTIMO SUSPIRO (BÁRBARO) - Passiva de Sobrevivência ---
-       // Requer Adrenalina CHEIA (100) para ativar. Consome toda a Adrenalina.
-       if (hero.currentHp <= 0 && ["Bárbaro", "Barbaro"].includes(hero.class) && !heroCombatState.barbarianLastStandUsed && (hero.adrenalina || 0) >= 100) {
-          hero.currentHp = 1;
-          hero.adrenalina = 0; // Consome toda a Adrenalina
-          heroCombatState.barbarianLastStandUsed = true;
-          heroCombatState.atkBuff = (heroCombatState.atkBuff || 0) + 100;
-          heroCombatState.immuneToDamage = true;
-          appendTerminalLog(`🩸 ÚLTIMO SUSPIRO! Sua Adrenalina explodiu! Você se recusa a morrer! (HP cravado em 1, Imunidade a Dano e +100% de Ataque pelo próximo turno)`, "reward");
-          triggerScreenShake();
-       }
-       
-       runStats.damageTaken = (runStats.damageTaken || 0) + damageTaken;
-       
-       if (hero.class === "Guerreiro") {
-         hero.furia = Math.min(100, (hero.furia || 0) + 10);
-       } else if (["Bárbaro", "Barbaro"].includes(hero.class)) {
-         hero.adrenalina = Math.min(100, (hero.adrenalina || 0) + 10);
-       }
+  let enemyRawDmg = action.dmg;
 
-       if (activeCombatInstance.affixes && activeCombatInstance.affixes.includes("vampiric")) {
-          const heal = Math.floor(damageTaken * 0.3);
-          activeCombatInstance.currentHp = Math.min(activeCombatInstance.maxHp, activeCombatInstance.currentHp + heal);
-          activeCombatInstance.hp = activeCombatInstance.currentHp;
-          appendTerminalLog(`🦇 O inimigo [Vampírico] curou-se em ${heal} HP!`, "status");
-       }
+  // --- EVASÃO PASSIVA DE EQUIPAMENTOS / CLASSE / RUNAS ---
+  let evadedPassively = false;
+  if (
+    enemyRawDmg > 0 &&
+    outcome !== "perfect" &&
+    !heroCombatState.immuneToDamage &&
+    calc.passives.evasion > 0 &&
+    Math.random() < calc.passives.evasion
+  ) {
+    evadedPassively = true;
+    enemyRawDmg = 0;
+    blockStatusEffect = true;
+    appendTerminalLog(
+      `💨✨ EVASÃO PASSIVA (${Math.round(calc.passives.evasion * 100)}%)! Você deslizou para fora do golpe sem sofrer dano!`,
+      "reward",
+    );
+    generateFloatingText("EVASÃO!", "dodge", "hero");
+    if (window.AudioEngine) window.AudioEngine.play("dodge_whoosh", { volume: 0.75 });
+  }
 
-       if (activeCombatInstance.tags && activeCombatInstance.tags.poisonHit) {
-          heroCombatState.statuses = heroCombatState.statuses || [];
-          heroCombatState.statuses.push({ type: "poison", duration: 3, power: Math.max(5, Math.floor(damageTaken * 0.3)) });
-          appendTerminalLog(`☣️ A peçonha escorreu! Você foi ENVENENADO!`, "combat");
-       }
+  // --- IMUNIDADE A DANO (BÁRBARO) ---
+  if (!evadedPassively && heroCombatState.immuneToDamage) {
+    enemyRawDmg = 0;
+    appendTerminalLog(`🛡️ SUA FÚRIA CEGA IGNORA A DOR! O ataque do inimigo não surtiu efeito!`, "reward");
+    heroCombatState.immuneToDamage = false;
+  }
 
-       triggerDamageVignette(hero.currentHp, calc.maxHp);
-       appendTerminalLog(`🩸 Ataque Brutal! Você sofreu ${damageTaken} de DANO REAL!`, "combat");
-       triggerScreenShake();
-     }
+  // Mitigação calibrada com teto suave (máx 65% por Armadura + máx 45% por Passivas = teto 75% antes de Parry/Esquiva)
+  const totalDef = calc.defense + (heroCombatState.defBuff || 0);
+  const effectiveHeroDef = Math.max(0, totalDef * (1 - (action.ignoreDefPct || 0)));
+  const armorFactor = Math.max(0.35, 100 / (100 + effectiveHeroDef));
+  const attackType = action.skillType || "Físico";
+  const passiveResist = Math.min(
+    0.45,
+    attackType === "Físico" ? calc.passives.damageReduction || 0 : calc.passives.magicResist || 0,
+  );
+  const combinedFactor = Math.max(0.25, armorFactor * (1 - passiveResist));
+
+  let damageTaken = enemyRawDmg === 0 ? 0 : Math.max(1, Math.floor(enemyRawDmg * combinedFactor * qteDmgMult));
+
+  if (heroCombatState.closedGuard && damageTaken > 0) {
+    heroCombatState.closedGuard = false;
+    damageTaken = Math.max(1, Math.floor(damageTaken * 0.6));
+    appendTerminalLog("🛡️ GUARDA FECHADA! Sua postura defensiva reduziu o impacto em 40%!", "reward");
+  } else if (heroCombatState.closedGuard) {
+    heroCombatState.closedGuard = false;
+  }
+
+  if (typeof HeroTraits !== "undefined" && damageTaken > 0) {
+    damageTaken = HeroTraits.getTakeDamageMod(hero, attackType, damageTaken);
+  }
+
+  // --- EPIC PASSIVE: CORAÇÃO DE TROLL (FRAQUEZA A FOGO) ---
+  if (calc.passives.epicPassives && calc.passives.epicPassives.includes("epic_troll_heart") && attackType === "Fogo") {
+    damageTaken *= 2;
+    appendTerminalLog("🔥 CORAÇÃO DE TROLL! Dano de fogo dobrado!", "danger");
+  }
+
+  if (action.effect === "vampiric" && damageTaken > 0) {
+    const healAmt = Math.floor(damageTaken * 0.45);
+    activeCombatInstance.hp = Math.min(activeCombatInstance.maxHp, activeCombatInstance.hp + healAmt);
+    activeCombatInstance.currentHp = activeCombatInstance.hp;
+    generateFloatingText(healAmt, "heal", "enemy");
+  }
+
+  if (hero.class === "Paladino" && damageTaken > 0 && Math.random() < 0.1) {
+    damageTaken = Math.floor(damageTaken * 0.35);
+    appendTerminalLog("🛡️ ÉGIDE DIVINA! Sua fé absorveu 65% do golpe inimigo.", "reward");
+  }
+
+  // --- TRIGGERS EPIC PASSIVES (onDamageTaken) ---
+  let damagePayload = { damageTaken, attackType, isCrit: false };
+  damagePayload = processEpicPassives("onDamageTaken", hero, calc, activeCombatInstance, damagePayload);
+  damageTaken = damagePayload.damageTaken;
+
+  // --- EPIC PASSIVE: CARAPAÇA PEÇONHENTA ---
+  if (calc.passives.epicPassives && calc.passives.epicPassives.includes("epic_poison_shell") && damageTaken > 0 && attackType === "Físico") {
+    activeCombatInstance.statuses = activeCombatInstance.statuses || [];
+    activeCombatInstance.statuses.push({ type: "poison", duration: 3, power: 15 });
+    appendTerminalLog("🕷️ CARAPAÇA PEÇONHENTA! O impacto liberou gás tóxico, envenenando o inimigo!", "reward");
+  }
+
+  // --- SISTEMA DE SANIDADE (DARKEST DUNGEON) ---
+  _processSanitySystem(hero);
+
+  if (damageTaken > 0) {
+    // ================= MINION SHIELD =================
+    heroCombatState.activeMinions = heroCombatState.activeMinions || [];
+    let actualDamageToHero = damageTaken;
+
+    if (heroCombatState.activeMinions.length > 0) {
+      heroCombatState.activeMinions.sort((a, b) => {
+        const priority = { guardiao: 1, guerreiro: 2, mago: 3 };
+        return priority[a.id] - priority[b.id];
+      });
+
+      while (heroCombatState.activeMinions.length > 0 && actualDamageToHero > 0) {
+        let minion = heroCombatState.activeMinions[0];
+        if (minion.hp >= actualDamageToHero) {
+          minion.hp -= actualDamageToHero;
+          appendTerminalLog(`🛡️ O ${minion.name} absorveu ${actualDamageToHero} de dano! (${minion.icon} restam ${minion.hp} HP)`, "normal");
+          actualDamageToHero = 0;
+        } else {
+          actualDamageToHero -= minion.hp;
+          heroCombatState.activeMinions.shift();
+          appendTerminalLog(`💀 Escudo Quebrado! O ${minion.name} foi destroçado!`, "combat");
+        }
+      }
+    }
+
+    hero.currentHp -= actualDamageToHero;
+
+    // --- ÚLTIMO SUSPIRO (BÁRBARO) ---
+    if (hero.currentHp <= 0 && ["Bárbaro", "Barbaro"].includes(hero.class) && !heroCombatState.barbarianLastStandUsed && (hero.adrenalina || 0) >= 100) {
+      hero.currentHp = 1;
+      hero.adrenalina = 0;
+      heroCombatState.barbarianLastStandUsed = true;
+      heroCombatState.atkBuff = (heroCombatState.atkBuff || 0) + 100;
+      heroCombatState.immuneToDamage = true;
+      appendTerminalLog(`🩸 ÚLTIMO SUSPIRO! Sua Adrenalina explodiu! HP cravado em 1, Imunidade e +100% Ataque!`, "reward");
+      triggerScreenShake();
+    }
+
+    runStats.damageTaken = (runStats.damageTaken || 0) + damageTaken;
+
+    if (hero.class === "Guerreiro") {
+      hero.furia = Math.min(100, (hero.furia || 0) + 10);
+    } else if (["Bárbaro", "Barbaro"].includes(hero.class)) {
+      hero.adrenalina = Math.min(100, (hero.adrenalina || 0) + 10);
+    }
+
+    if (activeCombatInstance.affixes && activeCombatInstance.affixes.includes("vampiric")) {
+      const heal = Math.floor(damageTaken * 0.3);
+      activeCombatInstance.hp = Math.min(activeCombatInstance.maxHp, activeCombatInstance.hp + heal);
+      activeCombatInstance.currentHp = activeCombatInstance.hp;
+      appendTerminalLog(`🦇 O inimigo [Vampírico] curou-se em ${heal} HP!`, "status");
+    }
+
+    if (!blockStatusEffect && activeCombatInstance.tags && activeCombatInstance.tags.poisonHit) {
+      heroCombatState.statuses = heroCombatState.statuses || [];
+      heroCombatState.statuses.push({ type: "poison", duration: 3, power: Math.max(5, Math.floor(damageTaken * 0.3)) });
+      appendTerminalLog(`☣️ A peçonha escorreu! Você foi ENVENENADO!`, "combat");
+    }
+
+    triggerDamageVignette(hero.currentHp, calc.maxHp);
+    appendTerminalLog(`🩸 Você sofreu ${damageTaken} de DANO REAL!`, "combat");
+    generateFloatingText(damageTaken, "damage", "hero");
+    const heroCardRecoil = document.getElementById("player-avatar-combat");
+    if (heroCardRecoil && window.JuiceEngine) {
+      window.JuiceEngine.pulseElement(heroCardRecoil, "hero-recoil", 320);
+      if (damageTaken >= calc.maxHp * 0.22) {
+        window.JuiceEngine.hitStop("rgba(220, 38, 38, 0.2)", 80);
+      }
+    }
+    triggerScreenShake(damageTaken >= calc.maxHp * 0.22 ? "heavy" : outcome === "fail" ? "medium" : "micro");
+  }
+
+  // --- REFLEXÃO DE DANO & AURA DE ESPINHOS (PASSIVAS + HABILIDADE ATIVA) ---
+  const activeReflectStatus = (heroCombatState.statuses || []).find(
+    (st) => st && (st.type === "reflect" || st.type === "reflectDmg") && st.duration > 0,
+  );
+  const statusReflectPct = activeReflectStatus
+    ? Number(activeReflectStatus.ratio ?? (Number(activeReflectStatus.power) || 50) / 100)
+    : 0;
+  const passiveReflectPct = (Number(calc.passives.reflectDmg) || 0) + (Number(calc.passives.thorns) || 0);
+  const totalReflectPct = statusReflectPct + passiveReflectPct;
+
+  if (totalReflectPct > 0 && enemyRawDmg > 0 && activeCombatInstance && activeCombatInstance.hp > 0) {
+    // Base justa: usa dano pós-armadura mesmo se o jogador acertou Parry/Esquiva, para Espinhos não serem punidos por bom timing
+    const reflectBase =
+      outcome === "perfect" || outcome === "dodge"
+        ? Math.max(damageTaken, Math.floor(enemyRawDmg * combinedFactor))
+        : damageTaken;
+    const reflectedDmg = Math.max(1, Math.floor(reflectBase * totalReflectPct));
+
+    activeCombatInstance.hp = Math.max(0, activeCombatInstance.hp - reflectedDmg);
+    activeCombatInstance.currentHp = activeCombatInstance.hp;
+    runStats.damageDealt = (runStats.damageDealt || 0) + reflectedDmg;
+
+    if (window.JuiceEngine && typeof window.JuiceEngine.playThornsReflectFX === "function") {
+      window.JuiceEngine.playThornsReflectFX();
+    }
+    generateFloatingText(`ESPINHOS -${reflectedDmg}`, "thorns", "enemy");
+    appendTerminalLog(
+      `🌹💥 ESPINHOS PUNITIVOS! Sua reflexão (${Math.round(totalReflectPct * 100)}%) devolveu ${reflectedDmg} de dano a ${activeCombatInstance.name}!`,
+      "reward",
+    );
+
+    if (activeCombatInstance.hp <= 0 && hero.currentHp > 0) {
+      activeCombatInstance.atb = 0;
+      return finalizeCombatWin();
+    }
   }
 
   activeCombatInstance.atb = 0;
+  if (typeof window.updateEnemyIntentBadge === "function") {
+    window.updateEnemyIntentBadge(activeCombatInstance, hero, calc, activeCombatInstance.atk);
+  }
   resumeCombatTicker();
-  
+
   if (hero.currentHp <= 0) {
     handleHeroDeath();
   }
@@ -1513,17 +1882,28 @@ function finalizeCombatWin() {
 
   clearDamageVignette();
 
-  // Se o monstro não tiver xp/gold no banco de dados, gera dinamicamente baseado na Vida Máxima e no desafio (Andar)
+  // XP e Ouro dinâmicos calibrados (curva pesada e justa)
   let xpW =
     activeCombatInstance.xp ||
-    Math.floor((activeCombatInstance.maxHp || 100) * 1.5);
+    Math.floor((activeCombatInstance.maxHp || 80) * 0.55);
   let goldW =
     activeCombatInstance.gold ||
-    Math.floor((activeCombatInstance.maxHp || 100) * 0.5);
+    Math.floor((activeCombatInstance.maxHp || 80) * 0.35);
 
   if (activeCombatInstance.isBoss) {
-    xpW = Math.floor(xpW * 2.5);
-    goldW = Math.floor(goldW * 2);
+    xpW = Math.floor(xpW * 2.0);
+    goldW = Math.floor(goldW * 1.8);
+  } else if (activeCombatInstance.isElite) {
+    xpW = Math.floor(xpW * 1.35);
+    goldW = Math.floor(goldW * 1.4);
+  }
+
+  // Penalidade anti-overlevel: evita ficar parrudo farmando no Andar 1
+  const floorExpectedMaxLvl = Math.max(2, (hero.dungeonLevel || 1) * 2);
+  if (hero.level >= floorExpectedMaxLvl + 6) {
+    xpW = Math.max(4, Math.floor(xpW * 0.35));
+  } else if (hero.level >= floorExpectedMaxLvl + 3) {
+    xpW = Math.max(6, Math.floor(xpW * 0.65));
   }
 
   if (
@@ -1546,9 +1926,70 @@ function finalizeCombatWin() {
     goldW *= 5;
   }
 
+  if (hero.tavernBuff && hero.tavernBuff.stat === "goldXpMult" && hero.tavernBuff.combatsLeft > 0) {
+    const bonus = 1 + (hero.tavernBuff.value || 0.2);
+    xpW = Math.floor(xpW * bonus);
+    goldW = Math.floor(goldW * bonus);
+  }
+
+  if (hero.tavernRumor) {
+    goldW = Math.floor(goldW * 1.5);
+    hero.tavernRumor = false;
+    const rumorRarity = rollRarityForFloor(hero.dungeonLevel || 1, true, false);
+    const rumorLoot = generateProceduralLoot(hero.dungeonLevel, rumorRarity, activeCombatInstance);
+    hero.inventory.push(rumorLoot);
+    appendTerminalLog(
+      `Rumor da Taverna confirmado! +50% Ouro e saque bônus: ${rumorLoot.name} [${rumorLoot.rarity}]!`,
+      "reward",
+    );
+  }
+
+  const mammonLvl = (hero.pantheon && hero.pantheon.god_greed) || 0;
+  const mammonPatronBonus = hero.pantheonPatron === "god_greed" && mammonLvl >= 1 ? 0.25 : 0;
+  const pantheonGoldBonus = mammonLvl * 0.05 + mammonPatronBonus;
+  const winCalc = typeof computeLiveStats === "function" ? computeLiveStats() : null;
+  const gearGoldBonus = (winCalc && winCalc.passives && winCalc.passives.goldFind) || 0;
+  const totalGoldBonus = pantheonGoldBonus + gearGoldBonus;
+  if (totalGoldBonus > 0) {
+    const extraGold = Math.floor(goldW * totalGoldBonus);
+    goldW += extraGold;
+    if (extraGold > 0) {
+      appendTerminalLog(
+        `💰 Bônus de Ouro: +${extraGold} PO (+${Math.round(totalGoldBonus * 100)}% ouro).`,
+        "reward",
+      );
+    }
+  }
+
+  const gearXpBonus = (winCalc && winCalc.passives && winCalc.passives.xpBonus) || 0;
+  if (gearXpBonus > 0) {
+    const extraXp = Math.floor(xpW * gearXpBonus);
+    xpW += extraXp;
+    if (extraXp > 0) {
+      appendTerminalLog(
+        `📘 Erudição dos Equipamentos: +${extraXp} XP (+${Math.round(gearXpBonus * 100)}% XP).`,
+        "reward",
+      );
+    }
+  }
+
+  if (window.AchievementsEngine && typeof window.AchievementsEngine.getRenownBonuses === "function") {
+    const renown = window.AchievementsEngine.getRenownBonuses(hero);
+    if (renown && renown.xpGoldMult > 0) {
+      xpW = Math.floor(xpW * (1 + renown.xpGoldMult));
+      goldW = Math.floor(goldW * (1 + renown.xpGoldMult));
+    }
+  }
+
   if (activeCombatInstance && activeCombatInstance.baseName) {
     const mName = activeCombatInstance.baseName;
     hero.bestiary[mName] = (hero.bestiary[mName] || 0) + 1;
+    if (window.AchievementsEngine && typeof window.AchievementsEngine.recordStat === "function") {
+      window.AchievementsEngine.recordStat("kills", 1);
+      if (activeCombatInstance.isBoss) {
+        window.AchievementsEngine.recordStat("bossKills", 1, mName);
+      }
+    }
   }
 
   runStats.monstersKilled = (runStats.monstersKilled || 0) + 1;
@@ -1581,23 +2022,33 @@ function finalizeCombatWin() {
       "reward",
     );
 
-    const bossLoot1 = generateProceduralLoot(hero.dungeonLevel, "Lendario", activeCombatInstance);
+    const bossRarity = rollRarityForFloor(hero.dungeonLevel || 1, false, true);
+    const bossLoot1 = generateProceduralLoot(hero.dungeonLevel, bossRarity, activeCombatInstance);
     bossLoot1.name = `Despojo do ${activeCombatInstance.baseName}`;
     hero.inventory.push(bossLoot1);
+    appendTerminalLog(
+      `Espólio do Guardião: ${bossLoot1.name} [${bossLoot1.rarity}]!`,
+      "reward",
+    );
 
-    if (Math.random() /* nosonar */ < 0.1) {
-      const bossLoot2 = generateProceduralLoot(hero.dungeonLevel, "Mitico", activeCombatInstance);
-      hero.inventory.push(bossLoot2);
-      appendTerminalLog(
-        `🚨 GOTA MÍTICA! O Boss dropou o item divino: ${bossLoot2.name}!`,
-        "reward",
-      );
+    if ((hero.dungeonLevel || 1) >= 11) {
+      const mythicBonusChance = (hero.dungeonLevel || 1) >= 21 ? 0.08 : (hero.dungeonLevel || 1) >= 16 ? 0.03 : 0.01;
+      if (Math.random() /* nosonar */ < mythicBonusChance) {
+        const bossLoot2 = generateProceduralLoot(hero.dungeonLevel, "Mitico", activeCombatInstance);
+        hero.inventory.push(bossLoot2);
+        appendTerminalLog(
+          `🚨 GOTA MÍTICA! O Boss dropou o item divino: ${bossLoot2.name}!`,
+          "reward",
+        );
+      }
     }
 
     _generateBossRelics(hero, activeCombatInstance);
 
     if (addExperience(xpW)) {
       triggerToast("⭐ LEVEL UP DA ESPADA ⭐");
+    } else if (window.AudioEngine) {
+      window.AudioEngine.play("boss_victory");
     }
 
     hero.inBossRestArea = true;
@@ -1613,18 +2064,28 @@ function finalizeCombatWin() {
     "status",
   );
 
-  const poolMats = ALL_MATERIALS.slice(0, 14);
+  const curFloor = hero.dungeonLevel || 1;
+  const matPoolLimit = curFloor <= 5 ? 8 : curFloor <= 10 ? 12 : curFloor <= 15 ? 15 : 19;
+  const poolMats = ALL_MATERIALS.slice(0, Math.min(matPoolLimit, ALL_MATERIALS.length));
   const randMat =
     poolMats[Math.floor(Math.random() /* nosonar */ * poolMats.length)];
-  hero.materials[randMat.id] += 1;
+  hero.materials[randMat.id] = (hero.materials[randMat.id] || 0) + 1;
 
   let dropMsg = `1x ${randMat.name}`;
+  let rareDropFound = false;
 
-  const dropChance = activeCombatInstance.isElite ? 0.6 : 0.15;
+  const dropChance = activeCombatInstance.isElite ? 0.38 : 0.1;
   if (Math.random() /* nosonar */ < dropChance) {
-    const mobDrop = generateProceduralLoot(hero.dungeonLevel, null, activeCombatInstance);
+    const rolledRarity = rollRarityForFloor(curFloor, Boolean(activeCombatInstance.isElite), false);
+    const mobDrop = generateProceduralLoot(curFloor, rolledRarity, activeCombatInstance);
     hero.inventory.push(mobDrop);
     dropMsg += ` | 📦 Drop: ${mobDrop.name} (${mobDrop.rarity})`;
+    if (["Raro", "Epico", "Lendario", "Mitico"].includes(mobDrop.rarity)) {
+      rareDropFound = true;
+    }
+  }
+  if (window.AudioEngine) {
+    window.AudioEngine.play(rareDropFound ? "gem_collect" : "coins");
   }
 
   appendTerminalLog(
@@ -1632,15 +2093,10 @@ function finalizeCombatWin() {
     "reward",
   );
 
-  hero.quests.forEach((q) => {
-    if (q.status === "ativo" && q.type === "Kill") {
-      q.progress++;
-      if (q.progress >= q.target) {
-        q.progress = q.target;
-        triggerToast(`Mural de Caçadas concluído: Extermínio! (${q.title})`);
-      }
-    }
-  });
+  updateQuestsAfterCombatWin(hero, activeCombatInstance, computeLiveStats());
+  tickActiveElixir(hero);
+  tickTavernBuff(hero);
+  tickCampBuff(hero);
 
   if (addExperience(xpW)) {
     triggerToast("⭐ TRANSCENDÊNCIA LEVEL UP ⭐");
@@ -1658,6 +2114,51 @@ function finalizeCombatWin() {
   activeCombatInstance = null;
   commitStorage();
   renderAllEngines();
+}
+
+function doesQuestAdvanceOnWin(q, ctx) {
+  if (q.type === "Kill") return true;
+  if (q.type === "NightHunt") return ctx.isNightNow;
+  if (q.type === "ElitePurge") return ctx.wasEliteOrBoss;
+  if (q.type === "BloodTrial") {
+    return (
+      (q.trialRule === "no_potion" && ctx.usedNoPotion) ||
+      (q.trialRule === "high_hp" && ctx.highHpFinish)
+    );
+  }
+  return false;
+}
+
+function updateQuestsAfterCombatWin(hero, enemy, liveStats) {
+  const ctx = {
+    isNightNow: !!(hero.gameTime && hero.gameTime.isNight),
+    wasEliteOrBoss: !!(
+      enemy.isElite ||
+      enemy.isBountyTarget ||
+      hero.isFightingGuardian ||
+      /veterano|guardião|elite|procurado|☠️/i.test(enemy.name || "")
+    ),
+    usedNoPotion: (heroCombatState.potionsUsed || 0) === 0,
+    highHpFinish: hero.currentHp >= Math.floor(liveStats.maxHp * 0.5),
+  };
+
+  (hero.quests || []).forEach((q) => {
+    if (q.status !== "ativo") return;
+    let advanced = false;
+
+    if (q.type === "Bounty" && enemy.bountyQuestId === q.id) {
+      q.progress = q.target || 1;
+      advanced = true;
+    } else if (doesQuestAdvanceOnWin(q, ctx)) {
+      q.progress = (q.progress || 0) + 1;
+      advanced = true;
+    }
+
+    if (advanced && q.progress >= q.target) {
+      q.progress = q.target;
+      triggerToast(`✦ Contrato Pronto para Coleta: ${q.title}!`);
+    }
+  });
 }
 
 function _generateLoreFragments(hero, activeCombatInstance) {
@@ -1704,23 +2205,26 @@ function _generateLoreFragments(hero, activeCombatInstance) {
     }
 
     if (droppedFragment) {
+      const fragChapter =
+        droppedFragment.chapter ||
+        droppedFragment.chapters ||
+        String(droppedFragment.id || "").split("_")[1] ||
+        "catacumbas";
       const alreadyOwned = hero.inventory.some(
         (i) =>
-          i.type === "lore_fragment" && i.fragmentId === droppedFragment.id,
+          i && i.type === "lore_fragment" && i.fragmentId === droppedFragment.id,
       );
       const alreadyRead =
         hero.loreChapters &&
-        hero.loreChapters[droppedFragment.chapter] &&
-        hero.loreChapters[droppedFragment.chapter].fragments &&
-        hero.loreChapters[droppedFragment.chapter].fragments.includes(
-          droppedFragment.id,
-        );
+        hero.loreChapters[fragChapter] &&
+        Array.isArray(hero.loreChapters[fragChapter].fragments) &&
+        hero.loreChapters[fragChapter].fragments.includes(droppedFragment.id);
 
       if (!alreadyOwned && !alreadyRead) {
         hero.inventory.push({
           id: `frag_${droppedFragment.id}_${Date.now()}`,
           fragmentId: droppedFragment.id,
-          chapter: droppedFragment.chapter,
+          chapter: fragChapter,
           type: "lore_fragment",
           name: droppedFragment.name,
           desc: droppedFragment.desc,
@@ -1821,21 +2325,79 @@ function _generateBossRelics(hero, activeCombatInstance) {
 
 window.drinkPotionFromCombat = function (type) {
   const h = getActiveHero();
-  if (!activeCombatInstance) {
-    return;
-  }
-  if (heroCombatState.potionsUsed >= 2) {
-    return triggerToast(
-      "🤢 Toxicidade Arcana! Seu corpo rejeita mais poções neste combate.",
-    );
-  }
+  if (!h) return;
 
   const strType = type === "hp" ? "consumivel_hp" : "consumivel_mp";
   const idx = h.inventory.findIndex(
     (i) => i.type === strType || i.type === "consumivel",
   );
+
+  // Uso de poção FORA DE COMBATE (sem toxicidade nem contra-ataque)
+  if (!activeCombatInstance) {
+    const calc = computeLiveStats();
+    if (type === "hp" && h.currentHp >= calc.maxHp) {
+      return triggerToast("Sua Vida já está no máximo!");
+    }
+    if (type === "mp" && h.currentMana >= calc.maxMp) {
+      return triggerToast("Sua Mana já está no máximo!");
+    }
+    if (idx === -1) {
+      return triggerToast(
+        type === "hp"
+          ? "Você não possui Poções de Vida no inventário!"
+          : "Você não possui Poções de Mana no inventário!",
+      );
+    }
+
+    if (typeof window.consumeInventoryStackUnit === "function") {
+      window.consumeInventoryStackUnit(h, idx);
+    } else {
+      h.inventory.splice(idx, 1);
+    }
+    if (type === "hp") {
+      let healAmt = calc.maxHp - h.currentHp;
+      if (typeof HeroTraits !== "undefined") {
+        healAmt = HeroTraits.getHealReceivedMod(h, healAmt);
+      }
+      const healMultPot1 =
+        (Number(calc.passives && calc.passives.healPower) || 1) *
+        (1 + ((calc.passives && calc.passives.healBonus) || 0));
+      healAmt *= healMultPot1;
+      h.currentHp = Math.min(calc.maxHp, h.currentHp + Math.floor(healAmt));
+      generateFloatingText(Math.floor(healAmt), "heal", "hero");
+      if (window.JuiceEngine && typeof window.JuiceEngine.playPotionHealFX === "function") {
+        window.JuiceEngine.playPotionHealFX("hero");
+      }
+      triggerToast("Elixir de Vida consumido — Vitalidade restaurada!");
+    } else {
+      const mpGain = Math.max(0, calc.maxMp - (h.currentMana || 0));
+      h.currentMana = calc.maxMp;
+      if (mpGain > 0) generateFloatingText(mpGain, "mana", "hero");
+      if (window.JuiceEngine && typeof window.JuiceEngine.playPotionManaFX === "function") {
+        window.JuiceEngine.playPotionManaFX("hero");
+      }
+      triggerToast("Elixir de Mana consumido — Reserva Arcana restaurada!");
+    }
+    tickHeroSkillCooldowns();
+    commitStorage();
+    renderAllEngines();
+    return;
+  }
+
+  const potionStats = typeof computeLiveStats === "function" ? computeLiveStats() : null;
+  const maxPotionsAllowed = (potionStats && potionStats.maxPotionsPerCombat) || 2;
+  if (heroCombatState.potionsUsed >= maxPotionsAllowed) {
+    return triggerToast(
+      `🤢 Toxicidade Arcana (${maxPotionsAllowed}/${maxPotionsAllowed})! Seu corpo rejeita mais poções neste combate.`,
+    );
+  }
+
   if (idx > -1) {
-    h.inventory.splice(idx, 1);
+    if (typeof window.consumeInventoryStackUnit === "function") {
+      window.consumeInventoryStackUnit(h, idx);
+    } else {
+      h.inventory.splice(idx, 1);
+    }
     heroCombatState.potionsUsed = (heroCombatState.potionsUsed || 0) + 1;
 
     if (type === "hp") {
@@ -1844,15 +2406,30 @@ window.drinkPotionFromCombat = function (type) {
       if (typeof HeroTraits !== "undefined") {
         healAmt = HeroTraits.getHealReceivedMod(h, healAmt);
       }
+      const healMultPot1 =
+        (Number(calc.passives && calc.passives.healPower) || 1) *
+        (1 + ((calc.passives && calc.passives.healBonus) || 0));
+      healAmt *= healMultPot1;
       h.currentHp = Math.min(calc.maxHp, h.currentHp + Math.floor(healAmt));
-      generateFloatingText(200, "heal", "hero");
+      generateFloatingText(Math.max(1, Math.floor(healAmt)), "heal", "hero", "potion_hp");
+      if (window.JuiceEngine && typeof window.JuiceEngine.playPotionHealFX === "function") {
+        window.JuiceEngine.playPotionHealFX("hero");
+      }
     } else {
-      h.currentMana = computeLiveStats().maxMp;
+      const calc = computeLiveStats();
+      const mpGain = Math.max(0, calc.maxMp - (h.currentMana || 0));
+      h.currentMana = calc.maxMp;
+      if (mpGain > 0) generateFloatingText(mpGain, "mana", "hero", "potion_mp");
+      else if (window.AudioEngine) window.AudioEngine.play("potion_mp");
+      if (window.JuiceEngine && typeof window.JuiceEngine.playPotionManaFX === "function") {
+        window.JuiceEngine.playPotionManaFX("hero");
+      }
     }
     appendTerminalLog(
-      `O líquido espesso desceu inflamando o corpo. (Toxicidade: ${heroCombatState.potionsUsed}/2)`,
+      `O líquido espesso desceu inflamando o corpo. (Toxicidade: ${heroCombatState.potionsUsed}/${maxPotionsAllowed})`,
       "system",
     );
+    tickHeroSkillCooldowns();
     commitStorage();
     renderAllEngines();
 
@@ -1903,11 +2480,16 @@ window.retreatFromFight = function () {
   const hero = getActiveHero();
   // RESTRIÇÃO: Não pode fugir do Guardião/Boss do andar
   if (hero && hero.isFightingGuardian) {
+    if (window.AudioEngine) window.AudioEngine.play("ui_error");
     return triggerToast(
       "☠️ O Guardião bloqueia todas as saídas! Não há como fugir desta luta!",
     );
   }
   activeCombatInstance = null;
+  if (window.AudioEngine) window.AudioEngine.play("retreat_run");
+  if (window.AchievementsEngine && typeof window.AchievementsEngine.recordStat === "function") {
+    window.AchievementsEngine.recordStat("retreats", 1);
+  }
   appendTerminalLog(
     "🏃 Covardia Estratégica. Você evadiu pelas sombras e retornou.",
     "story",
@@ -1936,6 +2518,12 @@ function addExperience(amount) {
 
   // Animação de Level Up
   if (leveled) {
+    if (window.AudioEngine) {
+      window.AudioEngine.play("levelup");
+    }
+    if (window.JuiceEngine) {
+      window.JuiceEngine.spawnLevelUpBurst();
+    }
     if (window.writeAutoDiary) {
       const levelMsgs = [
         `A essência de sangue corrói minhas veias, mas me fortalece. Nível ${hero.level} atingido.`,
@@ -1973,6 +2561,131 @@ function addExperience(amount) {
   return leveled;
 }
 
+function tickActiveElixir(hero) {
+  if (!hero || !hero.activeElixir) return;
+  hero.activeElixir.combatsLeft = (hero.activeElixir.combatsLeft || 1) - 1;
+  if (hero.activeElixir.combatsLeft <= 0) {
+    const expiredName = hero.activeElixir.name || "Elixir";
+    hero.activeElixir = null;
+    triggerToast(`Efeito de ${expiredName} se dissipou.`);
+  }
+}
+
+function tickTavernBuff(hero) {
+  if (!hero || !hero.tavernBuff) return;
+  hero.tavernBuff.combatsLeft = (hero.tavernBuff.combatsLeft || 1) - 1;
+  if (hero.tavernBuff.combatsLeft <= 0) {
+    const expiredName = hero.tavernBuff.name || "Banquete";
+    hero.tavernBuff = null;
+    triggerToast(`Bônus de ${expiredName} chegou ao fim.`);
+  }
+}
+
+function tickCampBuff(hero) {
+  if (!hero || !hero.campBuff) return;
+  hero.campBuff.combatsLeft = (hero.campBuff.combatsLeft || 1) - 1;
+  if (hero.campBuff.combatsLeft <= 0) {
+    const expiredName = hero.campBuff.name || "Preparo de Campo";
+    hero.campBuff = null;
+    triggerToast(`Bônus de ${expiredName} chegou ao fim.`);
+  }
+}
+
+function applyElixirBuff(hero, item) {
+  if (!item || !item.buffData) return;
+  hero.activeElixir = {
+    name: item.name,
+    stat: item.buffData.stat,
+    value: item.buffData.value,
+    poisonValue: item.buffData.poisonValue || 0,
+    combatsLeft: item.buffData.combatsLeft || 3,
+    shortLabel: item.buffData.shortLabel || item.name,
+    svg: item.icon || "/assets/images/icons/status/regen.svg",
+    color: item.color || "#c084fc",
+  };
+}
+
+function consumeByType(hero, item, calc) {
+  const heroAvatarVisible = (() => {
+    const el = document.getElementById("player-avatar-combat");
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  })();
+  const vfxAnchor = heroAvatarVisible ? "hero" : "pointer";
+
+  if (item.type === "consumivel_hp" || item.type === "consumivel") {
+    let rawHeal = item.fullHeal ? calc.maxHp : item.power || 150;
+    if (typeof HeroTraits !== "undefined") {
+      rawHeal = HeroTraits.getHealReceivedMod(hero, rawHeal);
+    }
+    const healMultPot3 =
+      (Number(calc.passives && calc.passives.healPower) || 1) *
+      (1 + ((calc.passives && calc.passives.healBonus) || 0));
+    rawHeal *= healMultPot3;
+    const healed = Math.min(Math.floor(rawHeal), calc.maxHp - hero.currentHp);
+    hero.currentHp = Math.min(calc.maxHp, hero.currentHp + Math.floor(rawHeal));
+    generateFloatingText(Math.max(0, healed), "heal", vfxAnchor, "potion_hp");
+    if (window.JuiceEngine && typeof window.JuiceEngine.playPotionHealFX === "function") {
+      window.JuiceEngine.playPotionHealFX(vfxAnchor);
+    }
+    return `${item.name} consumido! +${healed} HP recuperado.`;
+  }
+
+  if (item.type === "consumivel_mp") {
+    const amt = item.power || 100;
+    const restored = Math.min(amt, calc.maxMp - hero.currentMana);
+    hero.currentMana = Math.min(calc.maxMp, hero.currentMana + amt);
+    generateFloatingText(Math.max(0, restored), "mana", vfxAnchor, "potion_mp");
+    if (window.JuiceEngine && typeof window.JuiceEngine.playPotionManaFX === "function") {
+      window.JuiceEngine.playPotionManaFX(vfxAnchor);
+    }
+    return `${item.name} consumido! +${restored} Mana restaurada.`;
+  }
+
+  if (item.type === "consumivel_stamina") {
+    const amt = item.power || 60;
+    const restored = Math.min(amt, calc.maxStamina - (hero.stamina || 0));
+    hero.stamina = Math.min(calc.maxStamina, (hero.stamina || 0) + amt);
+    if (window.AudioEngine) window.AudioEngine.play("potion_hp");
+    return `${item.name} consumido! +${restored} Estamina restaurada.`;
+  }
+
+  if (item.type === "consumivel_sanity") {
+    const mpAmt = item.power || 100;
+    const sanAmt = item.sanityPower || 35;
+    hero.maxSanity = hero.maxSanity || 100;
+    hero.currentMana = Math.min(calc.maxMp, hero.currentMana + mpAmt);
+    hero.sanity = Math.min(hero.maxSanity, (hero.sanity ?? hero.maxSanity) + sanAmt);
+    if (window.AudioEngine) window.AudioEngine.play("potion_mp");
+    if (window.JuiceEngine && typeof window.JuiceEngine.playPotionManaFX === "function") {
+      window.JuiceEngine.playPotionManaFX(vfxAnchor);
+    }
+    return `${item.name} consumido! +${mpAmt} Mana e +${sanAmt} Sanidade.`;
+  }
+
+  if (item.type === "consumivel_buff") {
+    applyElixirBuff(hero, item);
+    if (window.AudioEngine) window.AudioEngine.play("potion_cork");
+    return `${item.name} ativado! (${item.buffData ? item.buffData.shortLabel : "Buff"} por ${item.buffData ? item.buffData.combatsLeft : 3} combates)`;
+  }
+
+  if (item.type === "consumivel_panacea") {
+    hero.currentHp = calc.maxHp;
+    hero.currentMana = calc.maxMp;
+    hero.stamina = calc.maxStamina;
+    if (item.buffData) applyElixirBuff(hero, item);
+    generateFloatingText(calc.maxHp, "heal", vfxAnchor, "holy_choir");
+    if (window.JuiceEngine) {
+      if (typeof window.JuiceEngine.playPotionHealFX === "function") window.JuiceEngine.playPotionHealFX(vfxAnchor);
+      if (typeof window.JuiceEngine.playPotionManaFX === "function") window.JuiceEngine.playPotionManaFX(vfxAnchor);
+    }
+    return `${item.name} consumida! Vitalidade, Mana e Estamina restauradas ao máximo.`;
+  }
+
+  return null;
+}
+
 window.useConsumable = function (index) {
   const hero = getActiveHero();
   const item = hero.inventory[index];
@@ -1981,33 +2694,146 @@ window.useConsumable = function (index) {
   }
 
   const calc = computeLiveStats();
-
-  if (item.type === "consumivel_hp" || item.type === "consumivel") {
-    let rawHeal = item.power || 150;
-    if (typeof HeroTraits !== "undefined") {
-      rawHeal = HeroTraits.getHealReceivedMod(hero, rawHeal);
-    }
-    const healed = Math.min(rawHeal, calc.maxHp - hero.currentHp);
-    hero.currentHp = Math.min(calc.maxHp, hero.currentHp + rawHeal);
-    hero.inventory.splice(index, 1);
-    generateFloatingText(healed, "heal", "hero");
-    triggerToast(`🩸 ${item.name} consumido! +${healed} HP recuperado.`);
-  } else if (item.type === "consumivel_mp") {
-    const restored = Math.min(item.power || 100, calc.maxMp - hero.currentMana);
-    hero.currentMana = Math.min(
-      calc.maxMp,
-      hero.currentMana + (item.power || 100),
-    );
-    hero.inventory.splice(index, 1);
-    triggerToast(`🔮 ${item.name} consumido! +${restored} Mana restaurada.`);
-  } else {
-    triggerToast(`⚠️ ${item.name} não é um consumível.`);
+  const message = consumeByType(hero, item, calc);
+  if (!message) {
+    triggerToast(`${item.name} não é um consumível.`);
     return;
   }
 
+  if (typeof window.consumeInventoryStackUnit === "function") {
+    window.consumeInventoryStackUnit(hero, index);
+  } else {
+    hero.inventory.splice(index, 1);
+  }
+  triggerToast(message);
   commitStorage();
   renderAllEngines();
 };
+
+// =========================================================================
+//  TABELA DE RARIDADE POR BIOMA (PROGRESSÃO HARD DARK-FANTASY)
+// =========================================================================
+const RARITY_POWER_MULTS = {
+  Normal: 1.0,
+  Comum: 1.0,
+  Incomum: 1.2,
+  Magico: 1.2,
+  Raro: 1.45,
+  Epico: 1.75,
+  Lendario: 2.2,
+  Mitico: 2.85,
+};
+
+const BIOME_RARITY_TABLES = [
+  // Bioma 1 — Catacumbas Sombrias (Andares 1–5): Épico apenas 1%, zero Lendário/Mítico em comuns!
+  {
+    maxFloor: 5,
+    normal: [
+      { name: "Comum", w: 62 },
+      { name: "Incomum", w: 29 },
+      { name: "Raro", w: 8 },
+      { name: "Epico", w: 1.0 },
+    ],
+    boss: [
+      { name: "Raro", w: 79 },
+      { name: "Epico", w: 20 },
+      { name: "Lendario", w: 1 },
+    ],
+  },
+  // Bioma 2 — Pântano / Magma (Andares 6–10)
+  {
+    maxFloor: 10,
+    normal: [
+      { name: "Comum", w: 48 },
+      { name: "Incomum", w: 32 },
+      { name: "Raro", w: 16 },
+      { name: "Epico", w: 3.5 },
+      { name: "Lendario", w: 0.5 },
+    ],
+    boss: [
+      { name: "Raro", w: 55 },
+      { name: "Epico", w: 40 },
+      { name: "Lendario", w: 5 },
+    ],
+  },
+  // Bioma 3 — Forja Profana / Floresta (Andares 11–15)
+  {
+    maxFloor: 15,
+    normal: [
+      { name: "Comum", w: 35 },
+      { name: "Incomum", w: 33 },
+      { name: "Raro", w: 22 },
+      { name: "Epico", w: 8.0 },
+      { name: "Lendario", w: 1.8 },
+      { name: "Mitico", w: 0.2 },
+    ],
+    boss: [
+      { name: "Epico", w: 79 },
+      { name: "Lendario", w: 20 },
+      { name: "Mitico", w: 1 },
+    ],
+  },
+  // Bioma 4 — Abismo de Cristal (Andares 16–20)
+  {
+    maxFloor: 20,
+    normal: [
+      { name: "Comum", w: 24 },
+      { name: "Incomum", w: 30 },
+      { name: "Raro", w: 26 },
+      { name: "Epico", w: 14.5 },
+      { name: "Lendario", w: 4.5 },
+      { name: "Mitico", w: 1.0 },
+    ],
+    boss: [
+      { name: "Epico", w: 57 },
+      { name: "Lendario", w: 40 },
+      { name: "Mitico", w: 3 },
+    ],
+  },
+  // Bioma 5 — Cidadela / Eclipse+ (Andares 21+)
+  {
+    maxFloor: 9999,
+    normal: [
+      { name: "Comum", w: 16 },
+      { name: "Incomum", w: 24 },
+      { name: "Raro", w: 28 },
+      { name: "Epico", w: 20.0 },
+      { name: "Lendario", w: 9.5 },
+      { name: "Mitico", w: 2.5 },
+    ],
+    boss: [
+      { name: "Lendario", w: 90 },
+      { name: "Mitico", w: 10 },
+    ],
+  },
+];
+
+function rollRarityForFloor(floor = 1, isElite = false, isBoss = false) {
+  const f = Math.max(1, Number(floor) || 1);
+  const tier =
+    BIOME_RARITY_TABLES.find((t) => f <= t.maxFloor) ||
+    BIOME_RARITY_TABLES[BIOME_RARITY_TABLES.length - 1];
+
+  const baseEntries = isBoss ? tier.boss : tier.normal;
+  const entries = baseEntries.map((e) => ({
+    name: e.name,
+    w: isElite && !isBoss && e.name !== "Comum" ? e.w * 1.5 : e.w,
+  }));
+
+  const total = entries.reduce((sum, e) => sum + e.w, 0);
+  let roll = Math.random() /* nosonar */ * total;
+  for (const e of entries) {
+    roll -= e.w;
+    if (roll <= 0) return e.name;
+  }
+  return entries[0].name;
+}
+
+if (typeof window !== "undefined") {
+  window.BIOME_RARITY_TABLES = BIOME_RARITY_TABLES;
+  window.RARITY_POWER_MULTS = RARITY_POWER_MULTS;
+  window.rollRarityForFloor = rollRarityForFloor;
+}
 
 function generateProceduralLoot(dungeonLvl, forceRarity = null, enemy = null) {
   const types = [
@@ -2058,31 +2884,25 @@ function generateProceduralLoot(dungeonLvl, forceRarity = null, enemy = null) {
   ];
 
   const rarities = [
-    { name: "Comum", chance: 45, passives: 0, mult: 1.0 },
-    { name: "Incomum", chance: 30, passives: 0, mult: 1.3 },
-    { name: "Raro", chance: 15, passives: 1, mult: 1.8 },
-    { name: "Epico", chance: 7.5, passives: 2, mult: 2.5 },
-    { name: "Lendario", chance: 2.3, passives: 3, mult: 4.0 },
-    { name: "Mitico", chance: 0.2, passives: 4, mult: 7.5 },
+    { name: "Comum", passives: 0, mult: 1.0 },
+    { name: "Incomum", passives: 1, mult: 1.2 },
+    { name: "Magico", passives: 1, mult: 1.2 },
+    { name: "Raro", passives: 2, mult: 1.45 },
+    { name: "Epico", passives: 3, mult: 1.75 },
+    { name: "Lendario", passives: 4, mult: 2.2 },
+    { name: "Mitico", passives: 4, mult: 2.85 },
   ];
 
-  let rObj;
-  if (forceRarity) {
-    rObj = rarities.find((r) => r.name === forceRarity) || rarities[0];
-  } else {
-    const roll = Math.random() /* nosonar */ * 100;
-    let current = 0;
-    for (const r of rarities) {
-      current += r.chance;
-      if (roll <= current) {
-        rObj = r;
-        break;
-      }
-    }
-    if (!rObj) {
-      rObj = rarities[0];
-    }
-  }
+  const chosenRarityName =
+    forceRarity ||
+    rollRarityForFloor(
+      dungeonLvl || 1,
+      Boolean(enemy && enemy.isElite),
+      Boolean(enemy && enemy.isBoss),
+    );
+  const rObj =
+    rarities.find((r) => r.name === chosenRarityName) ||
+    rarities.find((r) => r.name === "Comum");
 
   const t = types[Math.floor(Math.random() /* nosonar */ * types.length)];
   const baseN =
@@ -2090,9 +2910,10 @@ function generateProceduralLoot(dungeonLvl, forceRarity = null, enemy = null) {
   const adj =
     adjectives[Math.floor(Math.random() /* nosonar */ * adjectives.length)];
 
-  const powerBase = dungeonLvl * 7 + 20;
-  const finalPower = Math.floor(
-    powerBase * rObj.mult * (0.8 + Math.random() /* nosonar */ * 0.4),
+  const powerBase = Math.floor((dungeonLvl || 1) * 4.5 + 8);
+  const finalPower = Math.max(
+    4,
+    Math.floor(powerBase * rObj.mult * (0.88 + Math.random() /* nosonar */ * 0.24)),
   );
 
   let setName = "";
@@ -2128,32 +2949,28 @@ function generateProceduralLoot(dungeonLvl, forceRarity = null, enemy = null) {
     ["capacete", "armadura", "luvas", "botas", "escudo"].includes(item.type)
   ) {
     item.defense = finalPower;
+  } else if (item.type === "anel") {
+    item.damage = Math.max(3, Math.floor(finalPower * 0.22));
+    item.power = finalPower;
+  } else if (item.type === "colar") {
+    item.defense = Math.max(3, Math.floor(finalPower * 0.22));
+    item.hpBonus = Math.max(8, Math.floor(finalPower * 0.85));
+    item.mpBonus = Math.max(5, Math.floor(finalPower * 0.45));
+    item.power = finalPower;
   } else {
     item.power = finalPower;
   }
 
-  if (rObj.passives > 0) {
-    const selectedPassives = [];
-    const pool = [...ITEM_PASSIVES_POOL];
-    for (let i = 0; i < rObj.passives; i++) {
-      if (pool.length === 0) {
-        break;
-      }
-      const pIdx = Math.floor(Math.random() /* nosonar */ * pool.length);
-      const pass = structuredClone(pool[pIdx]);
-      pass.value = pass.value * (rObj.mult * 0.7);
+  if (typeof window !== "undefined" && typeof window.resolveEquipmentArtIcon === "function") {
+    const resolvedIcon = window.resolveEquipmentArtIcon(item);
+    if (resolvedIcon) item.icon = resolvedIcon;
+  }
 
-      if (pass.label.includes("%")) {
-        pass.label = pass.label.replace(
-          /\d+%/,
-          Math.round(pass.value * 100) + "%",
-        );
-      } else if (pass.label.includes("+")) {
-        pass.label = pass.label.replace(/\+\d+/, "+" + Math.round(pass.value));
-      }
-      selectedPassives.push(pass);
-      pool.splice(pIdx, 1);
-    }
+  if (rObj.passives > 0) {
+    const selectedPassives =
+      typeof window !== "undefined" && typeof window.pickItemPassives === "function"
+        ? window.pickItemPassives(item.type, rObj.passives, Math.max(0.85, rObj.mult * 0.72), "balanced")
+        : [];
     if (selectedPassives.length > 0) {
       item.intrinsic = selectedPassives[0];
       if (selectedPassives.length > 1) {
@@ -2370,37 +3187,27 @@ function renderDungeonTab() {
   document.getElementById("enemy-stats-meta").innerText =
     `${window.t ? window.t("combat.danoBruto") : "Dano de Impacto Bruto Base:"} ${activeCombatInstance.atk}`;
 
-  // Render Status Effect Tray Enemy
+  // Render Status Effect Tray Enemy (Medalhões SVG Dark-Fantasy)
   const tray = document.getElementById("enemy-status-tray");
-  tray.innerHTML = "";
-  activeCombatInstance.statuses.forEach((st) => {
-    let cName = "status-badge ";
-    if (st.type === "burn") {
-      cName += "status-burn";
-    }
-    if (st.type === "freeze") {
-      cName += "status-freeze";
-    }
-    if (st.type === "poison") {
-      cName += "status-poison";
-    }
-    if (st.type === "stun") {
-      cName += "status-stun";
-    }
-    if (st.type === "blind") {
-      cName += "status-blind";
-    }
-    tray.innerHTML += `<span class="${cName}" onmouseenter="showStatusTooltip('${st.type}', ${st.duration}, event, ${st.power || 0})" onmouseleave="hideStatusTooltip()">${st.type.toUpperCase()} (${st.duration}t)</span>`;
-  });
+  if (tray) {
+    tray.innerHTML = (activeCombatInstance.statuses || [])
+      .map((st) =>
+        typeof window.buildStatusMedallionHtml === "function"
+          ? window.buildStatusMedallionHtml(st, false)
+          : `<span class="status-badge status-${st.type}" onmouseenter="showStatusTooltip('${st.type}', ${st.duration}, event, ${st.power || 0})" onmouseleave="hideStatusTooltip()">${st.type.toUpperCase()} (${st.duration}t)</span>`
+      )
+      .join("");
+  }
 
   // Renderiza Botões de Habilidades do Grimório no Combate Dinamicamente
   const skDeck = document.getElementById("combat-skills-injection-deck");
   skDeck.innerHTML = "";
+  const hotkeyLabels = ["5", "6", "7", "8", "9", "0", "-"];
   let skillIndex = 0;
   MASTER_SKILLS_DATA[hero.class].forEach((sk) => {
     const r = hero.skills[sk.id] || 0;
     if (r > 0 && hero.equippedSkills && hero.equippedSkills.includes(sk.id)) {
-      const hotkey = 5 + skillIndex;
+      const hotkey = hotkeyLabels[skillIndex] || String(5 + skillIndex);
       skDeck.innerHTML += `<button class="btn btn-secondary" style="font-size:0.9rem; padding:12px; background: linear-gradient(90deg, #1e1b4b, #050102); text-align:left; letter-spacing:0;" onclick="castCombatSkill('${sk.id}')" onmouseenter="showSkillTooltip(MASTER_SKILLS_DATA['${hero.class}'].find(s=>s.id==='${sk.id}'), event, ${r})" onmouseleave="hideSkillTooltip()"><span class="hotkey-hint">${hotkey}</span> 🔮 ${sk.name} (Rank ${r}) — Exige ${sk.cost} de Reserva Mana</button>`;
       skillIndex++;
     }
@@ -2658,117 +3465,7 @@ window.checkCorpseRecovery = function () {
   }
 };
 
-// ====================== MECÂNICA DO PANTEÃO ======================
-window.renderPantheonTab = function () {
-  const hero = getActiveHero();
-  const mesh = document.getElementById("pantheon-mesh");
-  if (!mesh) {
-    return;
-  }
-  mesh.innerHTML = "";
-
-  PANTHEON_GODS.forEach((god) => {
-    const currentLevel = hero.pantheon[god.id] || 0;
-    const isMaxed = currentLevel >= god.maxLevel;
-
-    // Calcula o custo dinâmico (aumenta 50% a cada nível)
-    let costHTML = "";
-    if (!isMaxed) {
-      const costMult = Math.pow(1.5, currentLevel);
-      Object.keys(god.costBase).forEach((k) => {
-        const amount = Math.floor(god.costBase[k] * costMult);
-        if (k === "ouro") {
-          costHTML += `<span style="color:var(--gold-glowing)">${amount} 🪙</span><br>`;
-        } else {
-          const matName = ALL_MATERIALS.find((m) => m.id === k)?.name || k;
-          costHTML += `<span style="color:#cbd5e1">${amount}x ${matName}</span><br>`;
-        }
-      });
-    }
-
-    const borderColor = isMaxed ? "var(--gold-glowing)" : "#3b0764"; // Roxo escuro se não max
-
-    mesh.innerHTML += `
-            <div class="panel" style="background: rgba(10,5,15,0.9); text-align:center; border: 1px solid ${borderColor}; padding: 25px;">
-                <h3 style="color:#d8b4fe; margin-bottom:10px; font-size:1.4rem;">${god.name}</h3>
-                <p style="font-size:0.85rem; color:var(--text-muted); min-height: 40px;">${god.desc}</p>
-                
-                <div style="margin: 15px 0; padding: 12px; background: rgba(0,0,0,0.7); border: 1px dashed var(--gold-dim); border-radius: 4px;">
-                    <strong style="color:var(--stamina-green); font-size: 1.1rem;">Bônus: ${(currentLevel * god.effectValue * (god.effectType.includes("Mp") ? 1 : 100)).toFixed(0)}${god.effectType.includes("Mp") ? "" : "%"}</strong><br>
-                    <span style="font-size:0.8rem; color:#aaa; font-weight:bold;">Nível de Devoção: ${currentLevel}/${god.maxLevel}</span>
-                </div>
-                
-                ${
-                  !isMaxed
-                    ? `
-                    <div style="font-size: 0.85rem; font-weight: bold; margin-bottom: 15px; min-height: 60px;">
-                        <div style="color:var(--red-blood); margin-bottom:5px; text-transform:uppercase; font-size:0.75rem;">Exigência do Sacrifício:</div>
-                        ${costHTML}
-                    </div>
-                    <button class="btn" style="background: linear-gradient(180deg, #581c87, #3b0764); border-color:#a855f7; width:100%;" onclick="sacrificeToGod('${god.id}')">🩸 Ofertar Tributo</button>
-                `
-                    : `
-                    <div style="font-size: 0.95rem; font-weight: bold; color: var(--gold-glowing); margin-top: 30px; text-transform:uppercase;">Deus Satisfeito</div>
-                `
-                }
-            </div>
-        `;
-  });
-};
-
-window.sacrificeToGod = function (godId) {
-  const hero = getActiveHero();
-  const god = PANTHEON_GODS.find((g) => g.id === godId);
-  if (!god) {
-    return;
-  }
-
-  const currentLevel = hero.pantheon[god.id] || 0;
-  if (currentLevel >= god.maxLevel) {
-    return;
-  }
-
-  const costMult = Math.pow(1.5, currentLevel);
-  let canAfford = true;
-  const costs = {};
-
-  // Verificador de Caixa
-  Object.keys(god.costBase).forEach((k) => {
-    costs[k] = Math.floor(god.costBase[k] * costMult);
-    if (k === "ouro") {
-      if (hero.gold < costs[k]) {
-        canAfford = false;
-      }
-    } else {
-      if ((hero.materials[k] || 0) < costs[k]) {
-        canAfford = false;
-      }
-    }
-  });
-
-  if (!canAfford) {
-    return triggerToast(
-      "Os Deuses rejeitam sua oferenda miserável. Reúna mais recursos.",
-    );
-  }
-
-  // Pagamento do Sacrifício
-  Object.keys(costs).forEach((k) => {
-    if (k === "ouro") {
-      hero.gold -= costs[k];
-    } else {
-      hero.materials[k] -= costs[k];
-    }
-  });
-
-  hero.pantheon[god.id] = currentLevel + 1;
-  triggerScreenShake();
-  commitStorage();
-  renderAllEngines();
-  triggerToast(
-    `⚡ O CÉU TREME! <strong>${god.name}</strong> absorveu a oferenda. Seu poder aumentou!`,
-  );
-};
+// ====================== MECÂNICA DO PANTEÃO MOVIDA PARA src/PantheonEngine.js ======================
 
 // ====================== MOTOR DO BESTIÁRIO MACABRO ======================
 function getBestiaryKillCount(monsterName) {
@@ -2902,6 +3599,13 @@ function processStatusArray(arr, targetName) {
         "status",
       );
     }
+    if (st.type === "bleed") {
+      dmgAccumulated += st.power;
+      appendTerminalLog(
+        `🩸 A hemorragia drena ${st.power} de vida de ${targetName}!`,
+        "status",
+      );
+    }
     if (st.type === "poison") {
       dmgAccumulated += st.power;
       st.power = Math.floor(st.power * 1.5);
@@ -2968,9 +3672,138 @@ function applyStatusToEnemy(effectObj, skillDamage) {
 
 
 
+const BESTIARY_IMAGE_MAP = {
+  // === BIOMA 1: Catacumbas Sombrias ===
+  "Rato Mutante": "rato_mutante",
+  "Rato Tumular": "rato_tumular",
+  "Esqueleto de Guarda": "esqueleto_guarda",
+  "Esqueleto Mago": "esqueleto_mago",
+  Zumbi: "zumbi_putrefo",
+  "Roda de Esqueletos": "roda_esqueletos",
+  "Morcego Vampiro": "morcego_vampiro",
+  "Carrasco Zumbi": "carrasco_zumbi",
+  "Aranha das Criptas": "aranha_criptas",
+  "Lodo Carnívoro": "lodo_carnivoro",
+  Dulahn: "dulahn_algoz",
+  Algoz: "dulahn_algoz",
+  "Cavaleiro do Crisol": "cavaleiro_crisol",
+  Crisol: "cavaleiro_crisol",
+  "Morte Menor": "morte_menor",
+  "Paladino Corrompido": "paladino_corrompido",
+  "Amálgama de Ossos": "amalgama_ossos",
+  Amálgama: "amalgama_ossos",
+  Necromante: "lorde_necromante_do_abismo",
+  "Lich Desperto": "lich_desperto_do_abismo",
+  // === BIOMA 2: Pântano de Peste ===
+  "Sapo Demoníaco": "sapo_demoniaco",
+  Sapo: "sapo_demoniaco",
+  "Cultista do Lodo": "cultista_do_lodo",
+  Cultista: "cultista_do_lodo",
+  "Lodo Ácido": "lodo_acido",
+  "Corvo da Podridão": "corvo_da_podridao",
+  Corvo: "corvo_da_podridao",
+  "Sanguessuga Gigante": "sanguessuga_gigante",
+  Sanguessuga: "sanguessuga_gigante",
+  "Verme da Lama": "verme_da_lama",
+  Verme: "verme_da_lama",
+  "Bruxa Menor": "bruxa_menor",
+  "Cão Infectado": "cao_infectado",
+  "Troll de Podridão": "troll_de_podridao",
+  Troll: "troll_de_podridao",
+  "Árvore Podre": "arvore_podre_andante",
+  Vex: "vex_bruxa",
+  "Bruxa do Pântano": "vex_bruxa",
+  "Macaco Guardião": "macaco_guardiao",
+  Omen: "o_omen_caido",
+  Hidra: "hidra_corrompida",
+  // === BIOMA 3: Forja Profana dos Abismos ===
+  "Diabrete Ferreiro": "diabrete_ferreiro",
+  "Golem de Magma": "golem_de_magma",
+  "Súcubo Torturadora": "sucubo_torturadora",
+  "Mineiro Enlouquecido": "mineiro_enlouquecido",
+  "Demônio de Fornalha": "demonio_fornalha_menor",
+  "Verme de Magma": "verme_de_magma",
+  "Morcego de Fogo": "morcego_de_fogo",
+  "Escravo de Cinzas": "escravo_de_cinzas",
+  "Lagarto Escamoso": "lagarto_escamoso",
+  "Elemental do Fogo": "elemental_do_fogo",
+  Ignis: "ignis_arauto_chamas",
+  Zodd: "zodd_imortal",
+  "Perseguidor Flutuante": "perseguidor_flutuante",
+  "Dragão de Magma Terrestre": "dragao_magma_terrestre",
+  "Dragão de Magma": "dragao_magma_terrestre",
+  "Demônio Capra": "demonio_capra",
+  "Senhor da Forja": "senhor_da_forja",
+  "Abominação de Carne Derretida": "abominacao_carne_derretida",
+  "Abominação de Carne": "abominacao_carne_derretida",
+  // === BIOMA 4: Cavernas de Magma ===
+  "Elementar de Fogo": "elemental_do_fogo",
+  "Lagarto de Lava": "lagarto_de_lava",
+  "Diabrete Flamejante": "diabrete_flamejante",
+  "Cão Infernal": "cao_infernal",
+  "Salamandra de Obsidiana": "salamandra_de_obsidiana",
+  "Esqueleto Carbonizado": "esqueleto_carbonizado",
+  "Pássaro de Fogo": "passaro_de_fogo",
+  "Verme de Rocha": "verme_de_rocha",
+  "Cultista de Chamas": "cultista_de_chamas",
+  "Gigante de Cinzas": "escravo_de_cinzas",
+  "Golem de Magma Ancião": "golem_de_magma",
+  "Guarda-fogo Ancestral": "ignis_arauto_chamas",
+  "Cavaleiro Negro de Fumaça": "cavaleiro_crisol",
+  "Wyvern Vermelho Menor": "dragao_magma_terrestre",
+  "Centopei de Lava": "verme_de_magma",
+  "Centopeia de Lava": "verme_de_magma",
+  "Dragão Filhote (Fúria Cega)": "dragao_magma_terrestre",
+  "Dragão Filhote": "dragao_magma_terrestre",
+  // === BOSSES ===
+  Açougueiro: "o_acougueiro_carniceiro_abissal",
+  Forja: "o_acougueiro_carniceiro_abissal",
+  Cristal: "rei_de_cristal_estilhacado",
+  Artorias: "artorias_o_corrompido",
+  Belial: "belial_avatar_mentiroso",
+  Diablo: "diablo_o_absoluto_mal_supremo",
+  Priscilla: "priscilla_a_desperta",
+  Eclipse: "senhor_do_eclipse_eterno",
+  "Rei Esqueleto": "rei_esqueleto_ancestral_senhor_dos_ossos",
+};
+
+const BESTIARY_IMAGE_ENTRIES = Object.entries(BESTIARY_IMAGE_MAP).sort(
+  (a, b) => b[0].length - a[0].length,
+);
+
+window.resolveEnemyBestiaryImage = function (enemyName) {
+  const cleanName = String(enemyName || "")
+    .replace(/^☠️\s*/, "")
+    .replace(/^Guardião Escarlate:\s*/i, "")
+    .replace(/^Veterano:\s*/i, "")
+    .replace(/\[.*?\]/g, "")
+    .trim()
+    .toLowerCase();
+  for (const [key, val] of BESTIARY_IMAGE_ENTRIES) {
+    if (cleanName.includes(key.toLowerCase())) {
+      return `bestiary/${val}.webp`;
+    }
+  }
+  return null;
+};
+
+window.applyEnemyDisplayImage = function (enemyName) {
+  const enemyImg = document.getElementById(MV_ID_ENEMY_IMG);
+  if (!enemyImg) return false;
+  const imgPath = window.resolveEnemyBestiaryImage(enemyName);
+  if (imgPath) {
+    enemyImg.src = imgPath;
+    enemyImg.style.display = "block";
+    return true;
+  }
+  enemyImg.style.display = "none";
+  return false;
+};
+
 function checkBossPhaseTransition(enemy) {
   if (enemy.isBoss && enemy.phase2 && !enemy.inPhase2) {
-    const hpPercent = enemy.currentHp / enemy.maxHp;
+    const liveHp = enemy.hp !== undefined ? enemy.hp : enemy.currentHp;
+    const hpPercent = liveHp / Math.max(1, enemy.maxHp || 1);
 
     if (hpPercent <= enemy.phase2.threshold) {
       enemy.inPhase2 = true;
@@ -2979,14 +3812,13 @@ function checkBossPhaseTransition(enemy) {
       const hero = getActiveHero();
       const scale = 1 + hero.dungeonLevel * 0.15;
 
-      enemy.name = enemy.phase2.name;
+      enemy.name = `☠️ ${enemy.phase2.name}`;
       enemy.atk = Math.floor(enemy.phase2.atk * scale);
       enemy.def = Math.floor((enemy.phase2.def || 0) * scale);
 
-      enemy.currentHp += enemy.phase2.healOnTransform;
-      if (enemy.currentHp > enemy.maxHp) {
-        enemy.currentHp = enemy.maxHp;
-      }
+      const healedHp = Math.min(enemy.maxHp, liveHp + (enemy.phase2.healOnTransform || 0));
+      enemy.hp = healedHp;
+      enemy.currentHp = healedHp;
 
       const enemyBoard = document.getElementById(CE_ID_ENEMY_CARD);
       if (enemyBoard) {
@@ -2999,11 +3831,26 @@ function checkBossPhaseTransition(enemy) {
         nameDisplay.classList.add("boss-phase-2-text");
       }
 
+      // Troca imediata da arte do Boss para a Fase 2 Desperta!
+      if (typeof window.applyEnemyDisplayImage === "function") {
+        window.applyEnemyDisplayImage(enemy.phase2.name);
+      }
+
+      if (window.JuiceEngine) {
+        const ec = window.JuiceEngine.getAnchorCenter("enemy");
+        window.JuiceEngine.spawnImpactRing(ec.x, ec.y, "#f97316", 180, 560);
+        window.JuiceEngine.spawnSparks(ec.x, ec.y, { count: 22, color: "#fb923c", spread: 130, gravity: -20, size: 5.5 });
+      }
+
       document.body.classList.add(CE_CLASS_APPLY_SHAKE);
       setTimeout(() => {
         document.body.classList.remove(CE_CLASS_APPLY_SHAKE);
       }, 500);
 
+      if (window.AudioEngine) {
+        window.AudioEngine.play("boss_roar");
+        window.AudioEngine.play("dark_sting");
+      }
       appendTerminalLog(`🔥🔥 FASE 2: ${enemy.phase2.message} 🔥🔥`, "status");
     }
   }

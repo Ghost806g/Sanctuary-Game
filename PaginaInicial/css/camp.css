@@ -1,0 +1,922 @@
+/* ==========================================================================
+   ACAMPAMENTO DE SOBREVIVÊNCIA — DARK FANTASY AAA OVERHAUL (TELA CHEIA)
+   ========================================================================== */
+
+.panel.camp-hub-panel {
+  position: relative;
+  overflow: hidden;
+  min-height: calc(100vh - 82px);
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: #080908;
+  background-image:
+    radial-gradient(circle at 50% 62%, rgba(234, 88, 12, 0.14) 0%, transparent 56%),
+    linear-gradient(180deg, rgba(7, 9, 12, 0.42) 0%, rgba(8, 10, 11, 0.22) 48%, rgba(9, 7, 6, 0.56) 100%),
+    url('/assets/images/camp_bg.jpg');
+  background-size: cover;
+  background-position: center 48%;
+  background-repeat: no-repeat;
+  padding: 20px 24px 24px;
+}
+
+/* ---------- HEADER ---------- */
+.camp-topbar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(234, 88, 12, 0.28);
+}
+
+.camp-title-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.camp-title-sigil {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 35% 30%, rgba(234, 88, 12, 0.34), rgba(16, 9, 6, 0.9));
+  border: 1px solid rgba(251, 146, 60, 0.5);
+  box-shadow: 0 0 20px rgba(234, 88, 12, 0.26);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #fb923c;
+}
+
+.camp-svg-icon {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  background-color: currentColor;
+  -webkit-mask-image: var(--cmp-icon);
+  mask-image: var(--cmp-icon);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.camp-title-text h2 {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #f6e7c8;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9), 0 0 22px rgba(234, 88, 12, 0.3);
+}
+
+.camp-title-sub {
+  font-size: 0.78rem;
+  color: #c2b5a3;
+  letter-spacing: 0.03em;
+  margin-top: 2px;
+}
+
+.camp-pills {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.camp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 6px;
+  background: rgba(11, 9, 8, 0.72);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(234, 88, 12, 0.3);
+  font-family: 'Cinzel', serif;
+  font-size: 0.76rem;
+  color: #ebdcca;
+}
+
+.camp-pill strong {
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.camp-pill.pill-base strong {
+  color: #34d399;
+}
+
+.camp-pill.pill-buff {
+  border-color: rgba(251, 146, 60, 0.54);
+  background: linear-gradient(135deg, rgba(68, 28, 12, 0.78), rgba(14, 9, 7, 0.8));
+  box-shadow: 0 0 14px rgba(234, 88, 12, 0.22);
+}
+
+/* ---------- SUB-NAVIGATION TABS ---------- */
+.camp-subtabs {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.camp-subtab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 11px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(217, 169, 98, 0.22);
+  background: rgba(11, 9, 8, 0.64);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  color: #cbbba5;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.15s ease, box-shadow 0.16s ease;
+}
+
+.camp-subtab-btn:hover {
+  border-color: rgba(251, 146, 60, 0.5);
+  background: rgba(26, 15, 10, 0.78);
+  transform: translateY(-1px);
+}
+
+.camp-subtab-btn.active {
+  border-color: #f97316;
+  background: linear-gradient(135deg, rgba(94, 38, 14, 0.74), rgba(16, 10, 8, 0.84));
+  color: #fff7ed;
+  box-shadow: 0 4px 18px rgba(234, 88, 12, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.camp-subtab-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.camp-subtab-sub {
+  font-size: 0.69rem;
+  color: #a89984;
+}
+
+.camp-subtab-btn.active .camp-subtab-sub {
+  color: #fed7aa;
+}
+
+/* ---------- SHARED STATION CONTAINER ---------- */
+.camp-station-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.camp-station-view.hidden {
+  display: none !important;
+}
+
+.camp-glass-card {
+  background: rgba(10, 9, 8, 0.64);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(217, 169, 98, 0.24);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.camp-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.camp-card-head h3 {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f6c978;
+}
+
+.camp-card-hint {
+  font-size: 0.71rem;
+  color: #a89b88;
+}
+
+/* ---------- SHARED ACTION BUTTONS & ROWS ---------- */
+.camp-service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.camp-service-card {
+  display: grid;
+  grid-template-columns: 46px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 13px;
+  border-radius: 8px;
+  background: rgba(14, 11, 9, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid var(--svc-color, #f97316);
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.15s ease;
+}
+
+.camp-service-card:hover {
+  background: rgba(24, 17, 13, 0.88);
+  border-color: var(--svc-color, #f97316);
+  transform: translateY(-1px);
+}
+
+.camp-service-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08), rgba(7, 5, 4, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--svc-color, #fb923c);
+}
+
+.camp-service-body h4 {
+  margin: 0 0 3px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.87rem;
+  color: #f7ead1;
+}
+
+.camp-service-body p {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #b7aa97;
+  line-height: 1.35;
+}
+
+.camp-action-btn {
+  padding: 8px 13px;
+  border-radius: 6px;
+  border: 1px solid rgba(249, 115, 22, 0.52);
+  background: linear-gradient(180deg, rgba(180, 74, 16, 0.82), rgba(102, 36, 9, 0.9));
+  color: #fff7ed;
+  font-family: 'Cinzel', serif;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.camp-action-btn:hover:not(:disabled) {
+  filter: brightness(1.14);
+  transform: translateY(-1px);
+}
+
+.camp-action-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+}
+
+.camp-action-btn.btn-danger {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: linear-gradient(180deg, rgba(153, 27, 27, 0.82), rgba(82, 14, 16, 0.9));
+  color: #fee2e2;
+}
+
+.camp-action-btn.btn-emerald {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: linear-gradient(180deg, rgba(16, 118, 82, 0.82), rgba(6, 68, 48, 0.9));
+  color: #d1fae5;
+}
+
+.camp-action-btn.btn-violet {
+  border-color: rgba(192, 132, 252, 0.5);
+  background: linear-gradient(180deg, rgba(109, 40, 217, 0.78), rgba(59, 17, 120, 0.88));
+  color: #ede9fe;
+}
+
+/* ---------- STATION 1: FOGUEIRA & VIGÍLIA ---------- */
+.camp-bonfire-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.camp-vitals-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.camp-vital-box {
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(8, 6, 5, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.camp-vital-lbl {
+  font-family: 'Cinzel', serif;
+  font-size: 0.63rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #9e8f7b;
+}
+
+.camp-vital-val {
+  font-family: 'Cinzel', serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #f4e6cc;
+}
+
+.camp-retreat-warn {
+  margin-top: 6px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.camp-retreat-warn.is-penalty {
+  background: rgba(127, 29, 29, 0.34);
+  border: 1px solid rgba(239, 68, 68, 0.42);
+  color: #fecaca;
+}
+
+.camp-retreat-warn.is-safe {
+  background: rgba(6, 78, 59, 0.32);
+  border: 1px solid rgba(52, 211, 153, 0.38);
+  color: #a7f3d0;
+}
+
+/* ---------- STATION 2: ESTRUTURAS DA BASE ---------- */
+.camp-structures-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 14px;
+}
+
+.camp-struct-card {
+  padding: 14px;
+  border-radius: 9px;
+  background: rgba(12, 10, 9, 0.74);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-top: 3px solid var(--str-color, #f97316);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 11px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+.camp-struct-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.camp-struct-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.camp-struct-lvl-badge {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--str-color, #f97316);
+  color: var(--str-color, #fbbf24);
+  white-space: nowrap;
+}
+
+.camp-struct-bonus {
+  font-size: 0.78rem;
+  color: #e6dac6;
+  line-height: 1.4;
+}
+
+.camp-struct-bonus strong {
+  color: #6ee7b7;
+}
+
+.camp-struct-reqs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.camp-mat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(52, 211, 153, 0.34);
+  font-size: 0.71rem;
+  color: #a7f3d0;
+}
+
+.camp-mat-chip.missing {
+  border-color: rgba(239, 68, 68, 0.42);
+  color: #fca5a5;
+}
+
+.camp-mat-chip img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+/* ---------- STATION 3: CAMPO DE TREINO (5 ATRIBUTOS) ---------- */
+.camp-training-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  background: rgba(12, 10, 9, 0.72);
+  border: 1px solid rgba(251, 146, 60, 0.26);
+  font-size: 0.78rem;
+  color: #d6c8b4;
+}
+
+.camp-training-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 14px;
+}
+
+.camp-train-card {
+  padding: 15px 14px;
+  border-radius: 9px;
+  background: rgba(12, 10, 9, 0.74);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-top: 3px solid var(--tr-color, #ef4444);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 11px;
+  transition: transform 0.15s ease, border-color 0.16s ease;
+}
+
+.camp-train-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--tr-color, #ef4444);
+}
+
+.camp-train-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.camp-train-attr-val {
+  font-family: 'Cinzel', serif;
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: var(--tr-color, #fbbf24);
+}
+
+.camp-train-title {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.92rem;
+  color: #f7ead1;
+}
+
+.camp-train-desc {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #b4a796;
+  line-height: 1.38;
+}
+
+.camp-train-cost {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'Cinzel', serif;
+  font-size: 0.74rem;
+  color: #fbbf24;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* ---------- STATION 4: NPCS DO ACAMPAMENTO ---------- */
+.camp-npcs-grid {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 18px;
+  align-items: stretch;
+  flex: 1;
+}
+
+.camp-npc-roster {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.camp-npc-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(14, 11, 9, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid var(--npc-color, #f97316);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.camp-npc-card:hover {
+  transform: translateX(3px);
+  background: rgba(24, 17, 13, 0.88);
+  border-color: var(--npc-color, #f97316);
+}
+
+.camp-npc-card.active {
+  background: linear-gradient(135deg, rgba(46, 24, 14, 0.86), rgba(14, 10, 8, 0.88));
+  border-color: var(--npc-color, #f97316);
+  box-shadow: 0 0 18px rgba(234, 88, 12, 0.2);
+}
+
+.camp-npc-thumb {
+  width: 58px;
+  height: 58px;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1px solid var(--npc-color, #f97316);
+  flex-shrink: 0;
+  background: #14100d;
+}
+
+.camp-npc-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.camp-npc-name {
+  font-family: 'Cinzel', serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--npc-color, #f6e7c8);
+}
+
+.camp-npc-role {
+  font-size: 0.67rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #b7a892;
+}
+
+.camp-npc-desc {
+  font-size: 0.73rem;
+  color: #9e9180;
+  line-height: 1.28;
+}
+
+.camp-npc-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.camp-npc-header {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
+.camp-npc-portrait {
+  width: 118px;
+  height: 146px;
+  border-radius: 10px;
+  object-fit: cover;
+  object-position: center 18%;
+  border: 2px solid var(--npc-color, #f97316);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+  flex-shrink: 0;
+  background: #120d0a;
+}
+
+.camp-npc-quote-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.camp-npc-quote-name {
+  margin: 0 0 4px;
+  font-family: 'Cinzel', serif;
+  font-size: 1.35rem;
+  color: var(--npc-color, #fb923c);
+}
+
+.camp-npc-quote-role {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a89984;
+  margin-bottom: 10px;
+}
+
+.camp-npc-quote {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(7, 5, 4, 0.72);
+  border-left: 3px solid var(--npc-color, #f97316);
+  font-style: italic;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #e9dfd0;
+}
+
+.camp-feedback-banner {
+  padding: 11px 14px;
+  border-radius: 8px;
+  background: rgba(20, 14, 10, 0.82);
+  border: 1px solid rgba(251, 146, 60, 0.42);
+  font-size: 0.8rem;
+  color: #fed7aa;
+  animation: textFloatUp 0.3s ease-out;
+}
+
+@media (max-width: 1080px) {
+  .camp-subtabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .camp-bonfire-grid,
+  .camp-npcs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .camp-subtabs {
+    grid-template-columns: 1fr;
+  }
+  .camp-vitals-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ==========================================================================
+   EASTER EGG — ESPADA ESQUECIDA DO CRIADOR (CANTO INFERIOR DIREITO)
+   ========================================================================== */
+.camp-station-view {
+  position: relative;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.camp-station-view > * {
+  pointer-events: auto;
+}
+
+.camp-secret-sword-hotspot {
+  position: absolute;
+  right: 0.5%;
+  bottom: 0;
+  width: 15%;
+  height: 30%;
+  min-width: 145px;
+  min-height: 185px;
+  z-index: 4;
+  pointer-events: auto;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  outline: none;
+  cursor: default;
+  border-radius: 36% 18% 0 18%;
+  transition: filter 0.25s ease;
+}
+
+.camp-secret-sword-hotspot.is-awakened {
+  background: radial-gradient(circle at 55% 58%, rgba(251, 191, 36, 0.22) 0%, transparent 66%);
+  animation: campSwordGlint 1.4s ease-in-out infinite;
+}
+
+@keyframes campSwordGlint {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.creator-relic-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at center, rgba(36, 12, 18, 0.86), rgba(5, 4, 6, 0.94));
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  animation: fadeIn 0.24s ease-out;
+}
+
+.creator-relic-modal {
+  width: min(560px, 94vw);
+  border-radius: 12px;
+  padding: 24px 26px 22px;
+  background:
+    radial-gradient(circle at top center, rgba(244, 63, 94, 0.16), transparent 62%),
+    linear-gradient(180deg, rgba(22, 14, 15, 0.98), rgba(11, 8, 10, 0.99));
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.88),
+    0 0 38px rgba(244, 63, 94, 0.2),
+    inset 0 1px 0 rgba(254, 240, 138, 0.2);
+  color: #f3eadc;
+  text-align: center;
+}
+
+.creator-relic-kicker {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #fbbf24;
+  margin-bottom: 6px;
+}
+
+.creator-relic-deity {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #fef3c7;
+  text-shadow: 0 2px 14px rgba(244, 63, 94, 0.55);
+}
+
+.creator-relic-sub {
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fda4af;
+  margin-top: 3px;
+  margin-bottom: 16px;
+}
+
+.creator-relic-speech {
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: rgba(8, 6, 8, 0.78);
+  border-left: 3px solid #f43f5e;
+  font-style: italic;
+  font-size: 0.9rem;
+  line-height: 1.58;
+  color: #f1e6d6;
+  margin-bottom: 16px;
+}
+
+.creator-relic-item-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(64, 18, 28, 0.65), rgba(18, 12, 10, 0.88));
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.14);
+  margin-bottom: 18px;
+}
+
+.creator-relic-item-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 9px;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.22), rgba(14, 9, 9, 0.94));
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.creator-relic-item-icon img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.55));
+}
+
+.creator-relic-badge {
+  display: inline-block;
+  font-family: 'Cinzel', serif;
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(244, 63, 94, 0.24);
+  border: 1px solid rgba(251, 113, 133, 0.55);
+  color: #fecdd3;
+  margin-bottom: 4px;
+}
+
+.creator-relic-item-name {
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fde68a;
+  margin-bottom: 3px;
+}
+
+.creator-relic-item-stats {
+  font-size: 0.8rem;
+  color: #e2d6c3;
+}
+
+.creator-relic-item-passive {
+  font-size: 0.78rem;
+  color: #6ee7b7;
+  margin-top: 2px;
+}
+
+.creator-relic-close-btn {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  background: linear-gradient(135deg, rgba(153, 27, 27, 0.85), rgba(120, 53, 15, 0.9));
+  color: #fef3c7;
+  font-family: 'Cinzel', serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.creator-relic-close-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.12);
+  box-shadow: 0 6px 20px rgba(244, 63, 94, 0.35);
+}

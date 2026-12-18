@@ -1,0 +1,791 @@
+/* ==========================================================================
+   A GUILDA DOS RENEGADOS — MESA DE GUERRA, ELENCO & SALÃO COMUNAL (AAA)
+   ========================================================================== */
+
+.panel.guild-hub-panel {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: none !important;
+  min-height: calc(100vh - 82px);
+  margin: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background-color: #080608;
+  background-image:
+    radial-gradient(circle at 78% 68%, rgba(245, 158, 11, 0.14) 0%, transparent 48%),
+    radial-gradient(circle at 22% 24%, rgba(185, 28, 28, 0.13) 0%, transparent 50%),
+    linear-gradient(180deg, rgba(8, 6, 8, 0.54) 0%, rgba(10, 7, 9, 0.34) 48%, rgba(6, 5, 8, 0.72) 100%),
+    url('/assets/images/guild_hall_bg.jpg');
+  background-size: cover;
+  background-position: center 42%;
+  background-repeat: no-repeat;
+  padding: 20px 24px 28px !important;
+  box-sizing: border-box;
+}
+
+/* ---------- TOPBAR ---------- */
+.guild-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(251, 191, 36, 0.24);
+}
+
+.guild-title-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.guild-sigil {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 35% 30%, rgba(220, 38, 38, 0.3), rgba(14, 9, 10, 0.94));
+  border: 1px solid rgba(251, 191, 36, 0.48);
+  box-shadow: 0 0 22px rgba(220, 38, 38, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fde68a;
+  flex-shrink: 0;
+}
+
+.guild-svg-icon {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  background-color: currentColor;
+  -webkit-mask-image: var(--g-icon);
+  mask-image: var(--g-icon);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.guild-title-block h2 {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 1.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fef3c7;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92), 0 0 22px rgba(245, 158, 11, 0.3);
+}
+
+.guild-title-sub {
+  font-size: 0.78rem;
+  color: #c7bdb0;
+  margin-top: 2px;
+}
+
+.guild-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.guild-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(12, 9, 10, 0.74);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(201, 169, 98, 0.3);
+  font-family: 'Cinzel', serif;
+  font-size: 0.74rem;
+  color: #ece3d5;
+  white-space: nowrap;
+}
+
+.guild-pill strong {
+  color: #fbbf24;
+}
+
+.guild-pill.pill-synergy-on {
+  border-color: rgba(52, 211, 153, 0.6);
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.62), rgba(10, 10, 12, 0.84));
+}
+
+.guild-pill.pill-synergy-on strong {
+  color: #6ee7b7;
+}
+
+/* ---------- STATION TABS ---------- */
+.guild-stations-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.guild-station-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.guild-station-btn {
+  width: auto !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 9, 11, 0.76);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  color: #c8bfb2;
+  font-family: 'Cinzel', serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+}
+
+.guild-station-btn:hover {
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #fef3c7;
+  transform: translateY(-1px);
+}
+
+.guild-station-btn.active {
+  border-color: #fbbf24;
+  background: linear-gradient(180deg, rgba(146, 64, 14, 0.52), rgba(28, 14, 10, 0.88));
+  color: #fef3c7;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.24);
+}
+
+.guild-station-btn .guild-svg-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.guild-quick-summon-btn {
+  width: auto !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 7px;
+  border: 1px solid #fbbf24;
+  background: linear-gradient(180deg, rgba(161, 98, 7, 0.78), rgba(69, 26, 3, 0.92));
+  color: #fef9c3;
+  font-family: 'Cinzel', serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.25);
+  transition: filter 0.15s ease, transform 0.14s ease;
+}
+
+.guild-quick-summon-btn:hover:not(:disabled) {
+  filter: brightness(1.16);
+  transform: translateY(-1px);
+}
+
+.guild-quick-summon-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* ---------- WORKSPACE BODY ---------- */
+.guild-stage-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.guild-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(251, 191, 36, 0.18);
+}
+
+.guild-section-title {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fde68a;
+}
+
+.guild-section-hint {
+  font-size: 0.74rem;
+  color: #b8aea0;
+}
+
+/* ---------- VANGUARD (2 HORIZONTAL HEROIC SLOTS) ---------- */
+.guild-vanguard-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.guild-empty-slot {
+  min-height: 184px;
+  border-radius: 10px;
+  padding: 20px;
+  background: rgba(11, 8, 11, 0.56);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px dashed rgba(251, 191, 36, 0.34);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  color: #a99f90;
+}
+
+.guild-empty-emblem {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  color: #d6b66f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.guild-empty-slot strong {
+  font-family: 'Cinzel', serif;
+  font-size: 0.86rem;
+  color: #e6dac6;
+  letter-spacing: 0.04em;
+}
+
+.guild-empty-slot span {
+  font-size: 0.74rem;
+  max-width: 300px;
+  line-height: 1.4;
+}
+
+/* Active Vanguard Card (Horizontal Split) */
+.guild-vanguard-card {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(30, 17, 16, 0.78), rgba(10, 8, 12, 0.86));
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid var(--ally-color, #fbbf24);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.58), 0 0 24px var(--ally-glow, rgba(251, 191, 36, 0.24));
+  display: grid;
+  grid-template-columns: 136px 1fr;
+  min-height: 188px;
+}
+
+.guild-vg-portrait {
+  position: relative;
+  background: #070508;
+  overflow: hidden;
+  border-right: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.guild-vg-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 16%;
+  display: block;
+}
+
+.guild-vg-body {
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ---------- ROSTER CARDS GRID ---------- */
+.guild-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.guild-ally-card {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(11, 9, 12, 0.7);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-top: 3px solid var(--ally-color, #94a3b8);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.guild-ally-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--ally-color, #fbbf24);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.62), 0 0 22px var(--ally-glow, rgba(251, 191, 36, 0.22));
+}
+
+.guild-card-media {
+  position: relative;
+  height: 178px;
+  background: #070508;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.guild-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.guild-ally-card:hover .guild-card-media img {
+  transform: scale(1.04);
+}
+
+.guild-card-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, transparent 45%, rgba(9, 7, 11, 0.92) 100%);
+  pointer-events: none;
+}
+
+.guild-badge-tl,
+.guild-badge-tr {
+  position: absolute;
+  top: 9px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(8, 6, 10, 0.84);
+  border: 1px solid var(--ally-color, #fbbf24);
+  font-family: 'Cinzel', serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ally-color, #fde68a);
+}
+
+.guild-badge-tl { left: 9px; }
+.guild-badge-tr { right: 9px; color: #fde68a; border-color: rgba(251, 191, 36, 0.55); }
+
+.guild-card-body {
+  padding: 13px 14px 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.guild-ally-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.guild-ally-name {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ally-color, #fde68a);
+  line-height: 1.25;
+}
+
+.guild-ally-arcana {
+  font-family: 'Cinzel', serif;
+  font-size: 0.65rem;
+  color: #a89d8e;
+  white-space: nowrap;
+}
+
+.guild-ally-desc {
+  margin: 3px 0 0;
+  font-size: 0.74rem;
+  color: #bfb5a6;
+  line-height: 1.38;
+}
+
+/* Passive Box */
+.guild-passive-box {
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(6, 5, 9, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid var(--ally-color, #fbbf24);
+}
+
+.guild-passive-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.guild-bond-mult {
+  font-size: 0.64rem;
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+.guild-passive-desc {
+  margin-top: 3px;
+  font-size: 0.72rem;
+  color: #d6cbbd;
+  line-height: 1.35;
+}
+
+/* Bond Bar */
+.guild-bond-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'Cinzel', serif;
+  font-size: 0.66rem;
+  color: #afa495;
+  margin-bottom: 4px;
+}
+
+.guild-bond-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.guild-bond-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ally-color, #f59e0b), #fef08a);
+  transition: width 0.3s ease;
+}
+
+/* Card Action Buttons (scoped, never hijacked by .btn width:100%) */
+.guild-card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.guild-act-btn {
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(18, 13, 17, 0.86);
+  color: #eae0d2;
+  font-family: 'Cinzel', serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: filter 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
+}
+
+.guild-act-btn:hover:not(:disabled) {
+  filter: brightness(1.16);
+  border-color: rgba(251, 191, 36, 0.6);
+  transform: translateY(-1px);
+}
+
+.guild-act-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.guild-act-btn.btn-primary {
+  grid-column: 1 / -1;
+  border-color: var(--ally-color, #fbbf24);
+  background: linear-gradient(180deg, rgba(146, 64, 14, 0.72), rgba(56, 22, 8, 0.92));
+  color: #fef9c3;
+}
+
+.guild-act-btn.btn-danger {
+  grid-column: 1 / -1;
+  border-color: rgba(239, 68, 68, 0.58);
+  background: linear-gradient(180deg, rgba(127, 29, 29, 0.72), rgba(45, 10, 12, 0.92));
+  color: #fecaca;
+}
+
+.guild-act-btn.btn-expedition {
+  border-color: rgba(52, 211, 153, 0.48);
+  color: #a7f3d0;
+}
+
+.guild-act-btn.btn-bond {
+  border-color: rgba(251, 191, 36, 0.42);
+  color: #fde68a;
+}
+
+/* ---------- SUMMON ALTAR STATION ---------- */
+.guild-summon-hero {
+  border-radius: 11px;
+  padding: 20px 22px;
+  background: linear-gradient(145deg, rgba(32, 18, 22, 0.76), rgba(10, 8, 12, 0.86));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(251, 191, 36, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.guild-summon-copy h3 {
+  margin: 0 0 6px;
+  font-family: 'Cinzel', serif;
+  font-size: 1.18rem;
+  color: #fef3c7;
+}
+
+.guild-summon-copy p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #c8beb0;
+  max-width: 560px;
+  line-height: 1.45;
+}
+
+.guild-summon-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.guild-summon-main-btn {
+  width: auto !important;
+  padding: 11px 22px;
+  border-radius: 8px;
+  border: 1px solid #fbbf24;
+  background: linear-gradient(180deg, #ca8a04, #78350f);
+  color: #fefce8;
+  font-family: 'Cinzel', serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.34);
+  transition: filter 0.15s ease, transform 0.14s ease;
+}
+
+.guild-summon-main-btn:hover:not(:disabled) {
+  filter: brightness(1.16);
+  transform: translateY(-1px);
+}
+
+.guild-summon-main-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.guild-codex-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.guild-codex-tile {
+  border-radius: 9px;
+  overflow: hidden;
+  background: rgba(10, 8, 12, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 2px solid var(--ally-color, #94a3b8);
+  text-align: center;
+}
+
+.guild-codex-tile.is-unknown img {
+  filter: grayscale(1) brightness(0.24) contrast(1.2);
+}
+
+.guild-codex-thumb {
+  height: 132px;
+  overflow: hidden;
+  position: relative;
+  background: #060508;
+}
+
+.guild-codex-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 16%;
+  display: block;
+}
+
+.guild-codex-info {
+  padding: 8px 8px 10px;
+}
+
+.guild-codex-name {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ally-color, #e5ddd0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.guild-codex-sub {
+  font-size: 0.64rem;
+  color: #9e9384;
+  margin-top: 2px;
+}
+
+/* ---------- COMMUNAL HALL UPGRADES ---------- */
+.guild-hall-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.guild-upg-card {
+  border-radius: 10px;
+  padding: 16px;
+  background: rgba(11, 9, 12, 0.7);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-top: 3px solid #d97706;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.guild-upg-card.is-owned {
+  border-color: rgba(52, 211, 153, 0.45);
+  border-top-color: #34d399;
+  background: linear-gradient(155deg, rgba(6, 52, 40, 0.54), rgba(10, 9, 12, 0.84));
+}
+
+.guild-upg-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.guild-upg-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  background: radial-gradient(circle at 35% 30%, rgba(251, 191, 36, 0.24), rgba(10, 8, 12, 0.94));
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.guild-upg-card.is-owned .guild-upg-icon {
+  border-color: #34d399;
+  color: #6ee7b7;
+}
+
+.guild-upg-title {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.94rem;
+  color: #fef3c7;
+}
+
+.guild-upg-bonus {
+  font-size: 0.74rem;
+  color: #6ee7b7;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.guild-upg-desc {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #bfb5a6;
+  line-height: 1.4;
+}
+
+.guild-upg-owned-seal {
+  text-align: center;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6ee7b7;
+}
+
+.guild-empty-roster {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 36px 20px;
+  border-radius: 10px;
+  background: rgba(10, 8, 12, 0.64);
+  border: 1px dashed rgba(251, 191, 36, 0.3);
+  color: #c2b8a8;
+  font-family: 'Cinzel', serif;
+  font-size: 0.86rem;
+}
+
+@media (max-width: 1180px) {
+  .guild-vanguard-slots { grid-template-columns: 1fr; }
+  .guild-roster-grid,
+  .guild-hall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guild-codex-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .guild-roster-grid,
+  .guild-hall-grid { grid-template-columns: 1fr; }
+  .guild-vanguard-card { grid-template-columns: 104px 1fr; }
+  .guild-codex-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

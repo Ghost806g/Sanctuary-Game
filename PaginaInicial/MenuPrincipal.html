@@ -20,6 +20,29 @@
     <div class="bg-overlay"></div>
     <div id="tsparticles"></div>
 
+    <!-- Seletor de Perfil / Save Estilo Console -->
+    <div id="profile-dock" class="profile-dock">
+      <img
+        id="profile-dock-avatar"
+        class="profile-dock-avatar"
+        src="./assets/tarot/tarot_class_warrior.webp"
+        alt="Perfil Ativo"
+      />
+      <div class="profile-dock-info">
+        <span class="profile-dock-kicker">Perfil Ativo</span>
+        <span id="profile-dock-name" class="profile-dock-name">Carregando...</span>
+        <span id="profile-dock-meta" class="profile-dock-meta">Consultando Registros...</span>
+      </div>
+      <button
+        type="button"
+        id="profile-switch-btn"
+        class="profile-switch-btn"
+        onclick="playClick(); showSavesModal();"
+      >
+        Trocar Save
+      </button>
+    </div>
+
     <header>
       <img
         src="app-icon.jpg"
@@ -46,15 +69,12 @@
       <div class="menu-grid">
         <div
           class="menu-card"
-          onclick="
-            playClick();
-            showSavesModal();
-          "
+          onclick="startActiveJourney()"
         >
           <h2>▶ DESCER ÀS PROFUNDEZAS</h2>
           <p>Enfrente o abismo que consome tudo.</p>
           <div class="last-save-info" id="last-save-display"></div>
-          <button class="btn">INICIAR JORNADA</button>
+          <button class="btn" id="btn-start-journey">CONTINUAR JORNADA</button>
         </div>
 
         <div
@@ -97,57 +117,31 @@
       </div>
     </main>
 
-    <!-- Modal de Saves (MySQL) -->
-    <div
-      id="saves-modal"
-      style="
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.9);
-        z-index: 9999;
-        justify-content: center;
-        align-items: center;
-        flex-direction: column;
-      "
-    >
-      <h2
-        style="
-          color: var(--gold-glowing);
-          font-family: &quot;Cinzel Decorative&quot;, serif;
-          margin-bottom: 20px;
-          font-size: 2.5rem;
-        "
-      >
-        Registros Akáshicos
-      </h2>
-      <p style="color: var(--text-muted); margin-bottom: 20px">
-        Selecione uma alma para continuar a jornada.
-      </p>
-      <div
-        id="saves-list-container"
-        style="
-          display: flex;
-          flex-direction: column;
-          gap: 15px;
-          max-height: 60vh;
-          overflow-y: auto;
-          width: 80%;
-          max-width: 600px;
-        "
-      >
-        <!-- Rendered by JS -->
+    <!-- Modal de Troca de Perfil / Saves -->
+    <div id="saves-modal" class="saves-modal-backdrop" onclick="if (event.target === this) hideSavesModal();">
+      <div class="saves-modal-box">
+        <div class="saves-modal-head">
+          <h2>Trocar Perfil (Registros Akáshicos)</h2>
+          <p>Selecione qual Nephalem ficará ativo no menu antes de iniciar sua jornada.</p>
+        </div>
+
+        <div id="saves-list-container" class="saves-list-scroll">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="saves-modal-foot">
+          <button
+            type="button"
+            onclick="hideSavesModal(); startRitual(event);"
+            style="border-color: #f59e0b; color: #fde68a;"
+          >
+            + Despertar Novo Nephalem
+          </button>
+          <button type="button" onclick="hideSavesModal()">
+            Fechar
+          </button>
+        </div>
       </div>
-      <button
-        class="btn"
-        onclick="hideSavesModal()"
-        style="margin-top: 30px; width: 200px"
-      >
-        Voltar
-      </button>
     </div>
 
     <!-- Modal de Créditos -->

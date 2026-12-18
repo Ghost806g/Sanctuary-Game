@@ -1,0 +1,776 @@
+/* ==========================================================================
+   A TAVERNA DOS EXILADOS — DARK FANTASY AAA OVERHAUL (TELA CHEIA)
+   ========================================================================== */
+
+.panel.tavern-hub-panel {
+  position: relative;
+  overflow: hidden;
+  min-height: calc(100vh - 82px);
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: #090605;
+  background-image:
+    radial-gradient(circle at 50% 44%, rgba(245, 158, 11, 0.14) 0%, transparent 56%),
+    radial-gradient(circle at 18% 38%, rgba(217, 119, 6, 0.12) 0%, transparent 48%),
+    linear-gradient(180deg, rgba(10, 7, 5, 0.44) 0%, rgba(10, 7, 5, 0.24) 48%, rgba(8, 5, 4, 0.56) 100%),
+    url('/assets/images/tavern_bg.jpg');
+  background-size: cover;
+  background-position: center 45%;
+  background-repeat: no-repeat;
+  padding: 20px 24px 24px;
+}
+
+/* ---------- HEADER ---------- */
+.tavern-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.24);
+}
+
+.tavern-title-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tavern-title-sigil {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 35% 30%, rgba(245, 158, 11, 0.28), rgba(14, 9, 6, 0.88));
+  border: 1px solid rgba(245, 158, 11, 0.44);
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #fbbf24;
+}
+
+.tavern-svg-icon {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  background-color: currentColor;
+  -webkit-mask-image: var(--tav-icon);
+  mask-image: var(--tav-icon);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.tavern-title-text h2 {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #f6e7c6;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.88), 0 0 22px rgba(245, 158, 11, 0.26);
+}
+
+.tavern-title-sub {
+  font-size: 0.78rem;
+  color: #c2b29b;
+  letter-spacing: 0.03em;
+  margin-top: 2px;
+}
+
+.tavern-pills {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.tavern-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 6px;
+  background: rgba(12, 8, 6, 0.7);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(217, 169, 98, 0.3);
+  font-family: 'Cinzel', serif;
+  font-size: 0.76rem;
+  color: #e9dec7;
+}
+
+.tavern-pill strong {
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.tavern-pill.pill-night {
+  border-color: rgba(167, 139, 250, 0.45);
+  color: #ddd6fe;
+}
+
+.tavern-pill.pill-night strong {
+  color: #c4b5fd;
+}
+
+.tavern-pill.pill-buff {
+  border-color: rgba(251, 191, 36, 0.52);
+  background: linear-gradient(135deg, rgba(64, 34, 12, 0.78), rgba(14, 9, 6, 0.78));
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.2);
+}
+
+.tavern-pill.pill-rumor {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: linear-gradient(135deg, rgba(10, 48, 36, 0.78), rgba(10, 12, 11, 0.78));
+  color: #a7f3d0;
+}
+
+/* ---------- SUB-NAVIGATION TABS ---------- */
+.tavern-subtabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.tavern-subtab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(217, 169, 98, 0.22);
+  background: rgba(12, 8, 6, 0.62);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  color: #cbbba3;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.15s ease, box-shadow 0.16s ease;
+}
+
+.tavern-subtab-btn:hover {
+  border-color: rgba(251, 191, 36, 0.48);
+  background: rgba(24, 15, 10, 0.76);
+  transform: translateY(-1px);
+}
+
+.tavern-subtab-btn.active {
+  border-color: #f59e0b;
+  background: linear-gradient(135deg, rgba(84, 42, 14, 0.72), rgba(16, 10, 7, 0.8));
+  color: #fef3c7;
+  box-shadow: 0 4px 18px rgba(245, 158, 11, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.tavern-subtab-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tavern-subtab-sub {
+  font-size: 0.71rem;
+  color: #a89984;
+}
+
+.tavern-subtab-btn.active .tavern-subtab-sub {
+  color: #e7cfa1;
+}
+
+/* ---------- SHARED STATION CONTAINER ---------- */
+.tavern-station-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tavern-station-view.hidden {
+  display: none !important;
+}
+
+.tavern-glass-card {
+  background: rgba(11, 8, 6, 0.62);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(217, 169, 98, 0.25);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.tavern-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tavern-card-head h3 {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f3cd78;
+}
+
+.tavern-card-hint {
+  font-size: 0.72rem;
+  color: #a89984;
+}
+
+/* ---------- STATION 1: BALCÃO & LAREIRA ---------- */
+.tavern-hearth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.tavern-service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tavern-service-card {
+  display: grid;
+  grid-template-columns: 46px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 13px;
+  border-radius: 8px;
+  background: rgba(15, 11, 8, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid var(--svc-color, #f59e0b);
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.15s ease;
+}
+
+.tavern-service-card:hover {
+  background: rgba(24, 16, 11, 0.86);
+  border-color: var(--svc-color, #f59e0b);
+  transform: translateY(-1px);
+}
+
+.tavern-service-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08), rgba(7, 5, 4, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--svc-color, #fbbf24);
+}
+
+.tavern-service-body h4 {
+  margin: 0 0 3px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.88rem;
+  color: #f8ecd2;
+}
+
+.tavern-service-body p {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #b5a795;
+  line-height: 1.35;
+}
+
+.tavern-action-btn {
+  padding: 8px 13px;
+  border-radius: 6px;
+  border: 1px solid rgba(245, 158, 11, 0.48);
+  background: linear-gradient(180deg, rgba(161, 88, 18, 0.76), rgba(92, 46, 10, 0.88));
+  color: #fef3c7;
+  font-family: 'Cinzel', serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.tavern-action-btn:hover:not(:disabled) {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+.tavern-action-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+}
+
+.tavern-action-btn.btn-emerald {
+  border-color: rgba(52, 211, 153, 0.48);
+  background: linear-gradient(180deg, rgba(16, 118, 82, 0.78), rgba(6, 68, 48, 0.88));
+  color: #d1fae5;
+}
+
+.tavern-action-btn.btn-violet {
+  border-color: rgba(192, 132, 252, 0.5);
+  background: linear-gradient(180deg, rgba(109, 40, 217, 0.74), rgba(59, 17, 120, 0.86));
+  color: #ede9fe;
+}
+
+/* Hero Vitals strip inside Hearth */
+.tavern-vitals-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tavern-vital-box {
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(8, 6, 5, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tavern-vital-lbl {
+  font-family: 'Cinzel', serif;
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #9e8f7b;
+}
+
+.tavern-vital-val {
+  font-family: 'Cinzel', serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #f4e6cc;
+}
+
+/* ---------- STATION 2: EXILADOS NAS MESAS ---------- */
+.tavern-exiles-grid {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 18px;
+  align-items: stretch;
+  flex: 1;
+}
+
+.tavern-exile-roster {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tavern-exile-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(13, 9, 7, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid var(--npc-color, #fbbf24);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.tavern-exile-card:hover {
+  transform: translateX(3px);
+  background: rgba(24, 17, 13, 0.86);
+  border-color: var(--npc-color, #fbbf24);
+}
+
+.tavern-exile-card.active {
+  background: linear-gradient(135deg, rgba(38, 25, 16, 0.86), rgba(14, 10, 8, 0.88));
+  border-color: var(--npc-color, #fbbf24);
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.18);
+}
+
+.tavern-exile-thumb {
+  width: 58px;
+  height: 58px;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1px solid var(--npc-color, #fbbf24);
+  flex-shrink: 0;
+  background: #14100d;
+}
+
+.tavern-exile-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tavern-exile-name {
+  font-family: 'Cinzel', serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--npc-color, #f6e7c6);
+}
+
+.tavern-exile-role {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #b7a892;
+}
+
+.tavern-exile-desc {
+  font-size: 0.73rem;
+  color: #9e9180;
+  line-height: 1.28;
+}
+
+/* Exile Dialogue & Services Panel */
+.tavern-dialogue-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tavern-dialogue-header {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
+.tavern-dialogue-portrait {
+  width: 118px;
+  height: 146px;
+  border-radius: 10px;
+  object-fit: cover;
+  object-position: center 18%;
+  border: 2px solid var(--npc-color, #fbbf24);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+  flex-shrink: 0;
+  background: #120d0a;
+}
+
+.tavern-dialogue-quote-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.tavern-dialogue-name {
+  margin: 0 0 4px;
+  font-family: 'Cinzel', serif;
+  font-size: 1.35rem;
+  color: var(--npc-color, #fbbf24);
+}
+
+.tavern-dialogue-subtitle {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a89984;
+  margin-bottom: 10px;
+}
+
+.tavern-dialogue-quote {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(7, 5, 4, 0.7);
+  border-left: 3px solid var(--npc-color, #fbbf24);
+  font-style: italic;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #e9dfd0;
+}
+
+.tavern-npc-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tavern-smuggler-result {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(20, 14, 10, 0.82);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  font-size: 0.82rem;
+  color: #fde68a;
+  animation: textFloatUp 0.3s ease-out;
+}
+
+/* ---------- STATION 3: DADOS MALDITOS ---------- */
+.tavern-dice-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.tavern-dice-arena {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tavern-bet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tavern-bet-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tavern-bet-chip {
+  padding: 7px 13px;
+  border-radius: 6px;
+  border: 1px solid rgba(217, 169, 98, 0.28);
+  background: rgba(12, 8, 6, 0.78);
+  color: #d6c7b0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.tavern-bet-chip:hover:not(:disabled) {
+  border-color: #fbbf24;
+}
+
+.tavern-bet-chip.active {
+  border-color: #fbbf24;
+  background: linear-gradient(135deg, rgba(161, 98, 7, 0.75), rgba(66, 32, 6, 0.88));
+  color: #fef3c7;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.28);
+}
+
+.tavern-bet-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tavern-dice-table {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 16px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 50%, rgba(120, 62, 20, 0.2), rgba(8, 6, 5, 0.82));
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+
+.tavern-dice-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.tavern-dice-side-title {
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d6c5ab;
+}
+
+.tavern-dice-pair {
+  display: flex;
+  gap: 12px;
+}
+
+.bone-die {
+  width: 64px;
+  height: 64px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #efe2c6 0%, #cdb890 65%, #9f865d 100%);
+  border: 2px solid #785d37;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65), inset 0 2px 3px rgba(255, 255, 255, 0.6);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 8px;
+  place-items: center;
+  position: relative;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.bone-die.can-reroll {
+  cursor: pointer;
+  border-color: #f59e0b;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.6);
+}
+
+.bone-die.can-reroll:hover {
+  transform: translateY(-3px) rotate(-3deg);
+}
+
+.bone-die.is-hidden {
+  background: linear-gradient(145deg, #271f1a 0%, #14100d 100%);
+  border-color: rgba(217, 169, 98, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cinzel', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: rgba(245, 158, 11, 0.55);
+}
+
+.bone-die.is-rolling {
+  animation: diceTumble 0.32s ease;
+}
+
+@keyframes diceTumble {
+  0% { transform: scale(0.9) rotate(-14deg); }
+  50% { transform: scale(1.08) rotate(12deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.bone-pip {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3b1d0d, #120804);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.tavern-dice-total {
+  font-family: 'Cinzel', serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+.tavern-dice-vs {
+  font-family: 'Cinzel', serif;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: rgba(245, 158, 11, 0.65);
+  letter-spacing: 0.1em;
+}
+
+.tavern-dice-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tavern-dice-banner {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(8, 6, 5, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+  font-family: 'Cinzel', serif;
+  font-size: 0.86rem;
+  color: #dfd2be;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tavern-dice-banner.banner-win {
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #6ee7b7;
+  background: rgba(6, 52, 38, 0.55);
+}
+
+.tavern-dice-banner.banner-lose {
+  border-color: rgba(248, 113, 113, 0.5);
+  color: #fca5a5;
+  background: rgba(58, 14, 16, 0.55);
+}
+
+.tavern-dice-banner.banner-draw {
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+
+/* Dice Rules & Stats Sidebar */
+.tavern-dice-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.tavern-dice-stat {
+  padding: 10px 8px;
+  border-radius: 7px;
+  background: rgba(8, 6, 5, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+
+.tavern-dice-stat span {
+  display: block;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #9e8f7b;
+}
+
+.tavern-dice-stat strong {
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  color: #fbbf24;
+}
+
+.tavern-dice-rules {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.76rem;
+  color: #bfb19d;
+  line-height: 1.4;
+}
+
+@media (max-width: 1020px) {
+  .tavern-hearth-grid,
+  .tavern-exiles-grid,
+  .tavern-dice-grid {
+    grid-template-columns: 1fr;
+  }
+  .tavern-subtabs {
+    grid-template-columns: 1fr;
+  }
+  .tavern-vitals-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

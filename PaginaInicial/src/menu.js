@@ -1,3 +1,5 @@
+import "./engine/AudioEngine.js";
+
 const COLOR_BLUE_RGB = "59, 130, 246";
 const CLASS_PHASE_ACTIVE = "phase-active";
 const CLASS_RUNE_LIT = "rune-lit";
@@ -23,6 +25,7 @@ function runCinematicIntro() {
   setTimeout(() => {
     title.classList.add("anim-title");
     spawnEmbers(title);
+    if (window.AudioEngine) window.AudioEngine.play("intro_boom", { volume: 0.78 });
   }, 900);
 
   // Fase 3: Subtítulo com typewriter
@@ -64,74 +67,246 @@ function spawnEmbers(anchor) {
 }
 
 // =====================================================
-// GERENCIADOR DE SAVES E CARREGAMENTO
+// GERENCIADOR DE PERFIS / SAVES ESTILO CONSOLE
 // =====================================================
-window.showSavesModal = async function () {
-  document.getElementById("saves-modal").style.display = "flex";
-  const container = document.getElementById("saves-list-container");
-  container.innerHTML =
-    "<p style='color:#fff;'>Buscando Registros Akáshicos...</p>";
+const ACTIVE_PROFILE_KEY = "SANCTUARY_ACTIVE_PROFILE_ID";
+let cachedProfiles = [];
+let activeProfile = null;
 
+function getClassTarotPortrait(cls) {
+  const map = {
+    Guerreiro: "./assets/tarot/tarot_class_warrior.webp",
+    Arcanista: "./assets/tarot/tarot_class_arcanist.webp",
+    Ranger: "./assets/tarot/tarot_class_ranger.webp",
+    Barbaro: "./assets/tarot/tarot_class_barbarian.webp",
+    "Bárbaro": "./assets/tarot/tarot_class_barbarian.webp",
+    Paladino: "./assets/tarot/tarot_class_paladin.webp",
+    Necromante: "./assets/tarot/tarot_class_necromancer.webp",
+  };
+  return map[cls] || "./assets/tarot/tarot_class_warrior.webp";
+}
+
+async function fetchProfilesSafe() {
+  let heroes = [];
   try {
-    let heroes = [];
-    if (window.dbService) {
+    if (window.dbService && typeof window.dbService.getHeroes === "function") {
       heroes = await window.dbService.getHeroes();
     }
+  } catch (e) {
+    console.warn("Falha ao buscar perfis no dbService:", e);
+  }
 
+  // Fallback transparente: importa herói legado do localStorage se o banco estiver vazio
+  if ((!heroes || heroes.length === 0) && window.dbService) {
+    try {
+      const legacyRaw = localStorage.getItem("SANCTUARY_APEX_V5");
+      if (legacyRaw) {
+        let parsed = JSON.parse(legacyRaw);
+        if (parsed.appState) parsed = parsed.appState;
+        const legacyHero = parsed && Array.isArray(parsed.slots) ? parsed.slots[parsed.activeSlotIndex || 0] : null;
+        if (legacyHero && legacyHero.name) {
+          const newId = await window.dbService.saveHero({
+            name: legacyHero.name,
+            class: legacyHero.class || "Guerreiro",
+            race: legacyHero.race || "Humano",
+            level: legacyHero.level || 1,
+            gold: legacyHero.gold || 0,
+            save_data: legacyHero,
+            current_hp: legacyHero.currentHp || 100,
+            current_mana: legacyHero.currentMana || 50,
+          });
+          heroes = await window.dbService.getHeroes();
+          if (newId) localStorage.setItem(ACTIVE_PROFILE_KEY, String(newId));
+        }
+      }
+    } catch (legacyErr) {
+      console.warn("Falha ao migrar save legado:", legacyErr);
+    }
+  }
+
+  cachedProfiles = Array.isArray(heroes) ? heroes : [];
+  return cachedProfiles;
+}
+
+function renderActiveProfileUI() {
+  const dockAvatar = document.getElementById("profile-dock-avatar");
+  const dockName = document.getElementById("profile-dock-name");
+  const dockMeta = document.getElementById("profile-dock-meta");
+  const dockBtn = document.getElementById("profile-switch-btn");
+  const lastSaveDisplay = document.getElementById("last-save-display");
+  const playBtn = document.getElementById("btn-start-journey");
+
+  if (!activeProfile) {
+    if (dockAvatar) dockAvatar.src = "./assets/tarot/tarot_class_warrior.webp";
+    if (dockName) dockName.textContent = "Nenhum Perfil";
+    if (dockMeta) dockMeta.textContent = "Crie uma alma para jogar";
+    if (dockBtn) dockBtn.textContent = "Criar Save";
+    if (lastSaveDisplay) {
+      lastSaveDisplay.innerHTML = "Nenhum Nephalem desperto ainda";
+    }
+    if (playBtn) playBtn.textContent = "DESPERTAR ALMA";
+    return;
+  }
+
+  const sd = activeProfile.save_data || {};
+  const floor = sd.dungeonLevel || 1;
+  const lvl = sd.level || activeProfile.level || 1;
+  const cls = sd.class || activeProfile.class || "Guerreiro";
+  const name = sd.name || activeProfile.name || "Nephalem";
+
+  if (dockAvatar) dockAvatar.src = getClassTarotPortrait(cls);
+  if (dockName) dockName.textContent = name;
+  if (dockMeta) dockMeta.textContent = `${cls} · Nv. ${lvl} · Andar ${floor}`;
+  if (dockBtn) dockBtn.textContent = "Trocar Save";
+  if (lastSaveDisplay) {
+    lastSaveDisplay.innerHTML = `Perfil Ativo: <strong>${name}</strong> (${cls} Nv. ${lvl})`;
+  }
+  if (playBtn) playBtn.textContent = "CONTINUAR JORNADA";
+}
+
+async function loadLastSaveInfo() {
+  const heroes = await fetchProfilesSafe();
+  if (heroes.length === 0) {
+    activeProfile = null;
+    localStorage.removeItem(ACTIVE_PROFILE_KEY);
+    renderActiveProfileUI();
+    return;
+  }
+
+  const savedId = localStorage.getItem(ACTIVE_PROFILE_KEY);
+  const found = savedId
+    ? heroes.find((h) => String(h.id) === String(savedId))
+    : null;
+  activeProfile = found || heroes[0];
+  localStorage.setItem(ACTIVE_PROFILE_KEY, String(activeProfile.id));
+  renderActiveProfileUI();
+}
+
+window.startActiveJourney = async function () {
+  playClick();
+  if (!activeProfile) {
+    await loadLastSaveInfo();
+  }
+  if (!activeProfile) {
+    showSavesModal();
+    return;
+  }
+  loadMySQLHero(activeProfile.id);
+};
+
+window.selectProfileHero = function (id) {
+  playClick();
+  const found = cachedProfiles.find((h) => String(h.id) === String(id));
+  if (!found) return;
+  activeProfile = found;
+  localStorage.setItem(ACTIVE_PROFILE_KEY, String(found.id));
+  renderActiveProfileUI();
+  hideSavesModal();
+};
+
+window.deleteProfileHero = async function (id, heroName) {
+  playClick();
+  if (!confirm(`Apagar permanentemente o perfil "${heroName}"? Esta ação não pode ser desfeita.`)) {
+    return;
+  }
+  if (window.AudioEngine) window.AudioEngine.play("paper_tear");
+  try {
+    if (window.dbService && typeof window.dbService.deleteHero === "function") {
+      await window.dbService.deleteHero(id);
+    }
+    if (activeProfile && String(activeProfile.id) === String(id)) {
+      activeProfile = null;
+      localStorage.removeItem(ACTIVE_PROFILE_KEY);
+    }
+    await loadLastSaveInfo();
+    await showSavesModal();
+  } catch (e) {
+    console.error("Erro ao deletar perfil:", e);
+    alert("Erro ao apagar perfil: " + String(e));
+  }
+};
+
+window.showSavesModal = async function () {
+  const modal = document.getElementById("saves-modal");
+  if (!modal) return;
+  if (window.AudioEngine) window.AudioEngine.play("ui_modal");
+  modal.style.display = "flex";
+  const container = document.getElementById("saves-list-container");
+  container.innerHTML =
+    "<p style='color:#cbd5e1;text-align:center;'>Consultando Registros Akáshicos...</p>";
+
+  try {
+    const heroes = await fetchProfilesSafe();
     container.innerHTML = "";
+
     if (heroes.length === 0) {
       container.innerHTML =
-        "<p style='color:#fca5a5;'>Nenhum Nephalem despertou ainda. Realize o Ritual.</p>";
+        "<p style='color:#fca5a5;text-align:center;padding:18px 0;'>Nenhum Nephalem despertou ainda. Clique abaixo para criar sua primeira alma.</p>";
       return;
     }
 
-    heroes.forEach((h) => {
-      const div = document.createElement("div");
-      div.style.background = "#1a0505";
-      div.style.border = "1px solid #7f1d1d";
-      div.style.padding = "15px";
-      div.style.borderRadius = "8px";
-      div.style.display = "flex";
-      div.style.justifyContent = "space-between";
-      div.style.alignItems = "center";
-      div.style.cursor = "pointer";
-      div.onmouseenter = () => (div.style.background = "#2a0505");
-      div.onmouseleave = () => (div.style.background = "#1a0505");
+    const activeId = activeProfile ? String(activeProfile.id) : localStorage.getItem(ACTIVE_PROFILE_KEY);
 
-      div.innerHTML = `
-            <div>
-                <h3 style="color:#fbbf24; margin-bottom:5px;">${h.name}</h3>
-                <p style="color:#aaa; font-size:0.9rem;">${h.class} - Nv. ${h.level}</p>
-            </div>
-            <button class="btn btn-secondary" onclick="loadMySQLHero(${h.id})">Despertar</button>
-        `;
-      container.appendChild(div);
+    heroes.forEach((h) => {
+      const sd = h.save_data || {};
+      const name = sd.name || h.name || "Nephalem";
+      const cls = sd.class || h.class || "Guerreiro";
+      const race = sd.race || h.race || "";
+      const lvl = sd.level || h.level || 1;
+      const floor = sd.dungeonLevel || 1;
+      const gold = Number(sd.gold ?? h.gold ?? 0).toLocaleString("pt-BR");
+      const isActive = String(h.id) === String(activeId);
+
+      const row = document.createElement("div");
+      row.className = `save-slot-row${isActive ? " is-active" : ""}`;
+      row.innerHTML = `
+        <img class="save-slot-avatar" src="${getClassTarotPortrait(cls)}" alt="${name}" />
+        <div class="save-slot-meta">
+          <div class="save-slot-title-line">
+            <span class="save-slot-name">${name}</span>
+            ${isActive ? '<span class="save-active-badge">Ativo</span>' : ""}
+          </div>
+          <div class="save-slot-sub">${cls}${race ? " · " + race : ""} · Nv. ${lvl} · Andar ${floor} · ${gold} PO</div>
+        </div>
+        <div class="save-slot-actions">
+          ${
+            isActive
+              ? `<button type="button" class="save-slot-btn btn-play" data-play-id="${h.id}">Jogar</button>`
+              : `<button type="button" class="save-slot-btn" data-select-id="${h.id}">Selecionar</button>
+                 <button type="button" class="save-slot-btn btn-play" data-play-id="${h.id}">Jogar</button>`
+          }
+          <button type="button" class="save-slot-btn btn-delete" data-del-id="${h.id}">Apagar</button>
+        </div>
+      `;
+
+      const selBtn = row.querySelector("[data-select-id]");
+      if (selBtn) selBtn.addEventListener("click", () => window.selectProfileHero(h.id));
+      const playBtn = row.querySelector("[data-play-id]");
+      if (playBtn) playBtn.addEventListener("click", () => window.loadMySQLHero(h.id));
+      const delBtn = row.querySelector("[data-del-id]");
+      if (delBtn) delBtn.addEventListener("click", () => window.deleteProfileHero(h.id, name));
+
+      container.appendChild(row);
     });
   } catch (e) {
     console.error(e);
     container.innerHTML =
-      "<p style='color:#ef4444;'>Erro ao conectar com o BD: " +
+      "<p style='color:#ef4444;text-align:center;'>Erro ao carregar perfis: " +
       String(e) +
       "</p>";
   }
 };
 
 window.hideSavesModal = function () {
-  document.getElementById("saves-modal").style.display = "none";
+  const modal = document.getElementById("saves-modal");
+  if (modal) modal.style.display = "none";
 };
 
 window.loadMySQLHero = function (id) {
-  sessionStorage.setItem("SANCTUARY_LOAD_HERO_ID", id);
+  localStorage.setItem(ACTIVE_PROFILE_KEY, String(id));
+  sessionStorage.setItem("SANCTUARY_LOAD_HERO_ID", String(id));
   window.location.href = "Jogo.html?v=" + Date.now();
 };
-
-function loadLastSaveInfo() {
-  // Lógica antiga local removida para dar foco no MySQL.
-  const display = document.getElementById("last-save-display");
-  if (display) {
-    display.innerHTML = `Conectado aos Registros Akáshicos (MySQL)`;
-  }
-}
 
 // =====================================================
 // PARTÍCULAS
@@ -151,6 +326,7 @@ tsParticles.load("tsparticles", {
 
 // Modal Créditos
 function showCredits() {
+  if (window.AudioEngine) window.AudioEngine.play("ui_modal");
   document.getElementById("credits-modal").style.display = "flex";
 }
 function hideCredits() {
@@ -165,13 +341,22 @@ let isPlaying = true;
 music.volume = 0.22;
 
 function fadeInMusic() {
+  const audioPrefs = window.AudioEngine && typeof window.AudioEngine.getPrefs === "function"
+    ? window.AudioEngine.getPrefs()
+    : null;
+  if (audioPrefs && (audioPrefs.muted || audioPrefs.bgmMuted)) {
+    isPlaying = false;
+    if (toggleBtn) toggleBtn.textContent = "▶ Tocar";
+    return;
+  }
+  const targetVol = audioPrefs ? Math.min(0.45, Math.max(0.06, audioPrefs.bgmVolume * 0.7)) : 0.22;
   music.volume = 0;
   music.play().catch(() => {});
   let vol = 0;
   const fade = setInterval(() => {
     vol += 0.009;
-    music.volume = Math.min(vol, 0.22);
-    if (vol >= 0.22) {
+    music.volume = Math.min(vol, targetVol);
+    if (vol >= targetVol) {
       clearInterval(fade);
     }
   }, 220);
@@ -205,11 +390,9 @@ function toggleMusic() {
 }
 
 function playClick() {
-  const click = new Audio(
-    "https://freesound.org/data/previews/342/342749_3248244-lq.mp3",
-  );
-  click.volume = 0.4;
-  click.play().catch(() => {});
+  if (window.AudioEngine) {
+    window.AudioEngine.play("click");
+  }
 }
 
 // =====================================================
@@ -1120,6 +1303,7 @@ function selectCard(card, key, selectionKey, nextPhase, containerId, database) {
 
   card.classList.add("flipped");
   card.classList.add("card-chosen");
+  if (window.AudioEngine) window.AudioEngine.play("card_draw");
   ritualState[selectionKey] = key;
 
   const container = document.getElementById(containerId);
@@ -1301,7 +1485,7 @@ function setupCrystallization() {
 // ===================== SELAR O PACTO (CONFIRMAÇÃO FINAL) =====================
 
 function sealThePact() {
-  playClick();
+  if (window.AudioEngine) window.AudioEngine.play("fusion_burst");
   const heroName = ritualState.heroName;
 
   document.getElementById("btn-seal-pact").style.display = "none";

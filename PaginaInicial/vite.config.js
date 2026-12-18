@@ -4,6 +4,21 @@ import { resolve } from 'path';
 export default defineConfig({
   root: './',
   publicDir: 'public',
+  plugins: [
+    {
+      name: 'redirect-root-to-menu',
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          if (req.url === '/' || req.url === '/index.html') {
+            res.writeHead(302, { Location: '/MenuPrincipal.html' });
+            res.end();
+            return;
+          }
+          next();
+        });
+      }
+    }
+  ],
   build: {
     rollupOptions: {
       input: {
@@ -22,6 +37,11 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:3001',
         changeOrigin: true
+      },
+      '/ollama': {
+        target: 'http://127.0.0.1:11434',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/ollama/, '')
       }
     }
   }

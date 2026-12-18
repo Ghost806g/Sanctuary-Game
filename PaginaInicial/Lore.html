@@ -4,10 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Lore & Bestiário - Apex Build</title>
-    <link rel="stylesheet" href="css/global.css" />
-    <link rel="stylesheet" href="css/lore_dark.css" />
+    <link rel="stylesheet" href="css/global.css?v=15" />
+    <link rel="stylesheet" href="css/lore_dark.css?v=14" />
+    <link rel="stylesheet" href="css/worldmap.css?v=2" />
+    <link rel="stylesheet" href="css/memories.css?v=3" />
+    <link rel="stylesheet" href="css/bestiary_tome.css?v=3" />
+    <link rel="stylesheet" href="css/diary.css?v=1" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=La+Belle+Aurore&family=Pirata+One&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Caveat:wght@400..700&family=La+Belle+Aurore&family=Pirata+One&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -15,227 +19,192 @@
     <div id="lore-activation-toast"></div>
     <div id="lore-story-overlay" onclick="closeLoreStoryOverlay()"></div>
 
-    <div class="lore-nav">
-      <button
-        class="tab-btn active"
-        data-tab="mapa"
-        onclick="openTab('mapa', this)"
-      >
-        Mapa de Sanctuary
-      </button>
-      <button
-        class="tab-btn"
-        data-tab="bestiario"
-        onclick="openTab('bestiario', this)"
-      >
-        Bestiário
-      </button>
-      <button
-        class="tab-btn"
-        data-tab="memorias"
-        onclick="openTab('memorias', this)"
-      >
-        Memórias
-      </button>
-      <button
-        class="tab-btn"
-        data-tab="companheiros"
-        onclick="openTab('companheiros', this)"
-      >
-        Companheiros
-      </button>
-      <button
-        class="tab-btn"
-        data-tab="cronologia"
-        onclick="openTab('cronologia', this)"
-      >
-        Cronologia
-      </button>
-      <button
-        class="tab-btn"
-        data-tab="diario"
-        onclick="openTab('diario', this)"
-      >
-        Diário
-      </button>
-      <button
-        class="tab-btn"
-        data-tab="reliquias"
-        onclick="openTab('reliquias', this)"
-      >
-        Relíquias Falantes
-      </button>
-      <button
-        class="btn btn-secondary"
-        onclick="window.location.href = 'Jogo.html'"
-        style="
-          margin-left: auto;
-          background: linear-gradient(180deg, #0b4a22 0%, #031a0b 100%);
-          border-color: #10b981;
-        "
-      >
-        ▶ Voltar ao Jogo
-      </button>
-      <button
-        class="btn btn-secondary"
-        onclick="window.location.href = 'MenuPrincipal.html'"
-        style="margin-left: 10px"
-      >
-        Menu Principal
-      </button>
-    </div>
+    <nav class="lore-nav">
+      <div class="lore-brand">
+        <span class="lore-brand-diamond"></span>
+        <span>Sanctuary · Lore</span>
+      </div>
 
-    <!-- ABA 1: MAPA -->
+      <div class="lore-tabs-strip">
+        <button class="tab-btn active" data-tab="mapa" onclick="openTab('mapa', this)">Mapa</button>
+        <button class="tab-btn" data-tab="bestiario" onclick="openTab('bestiario', this)">Bestiário</button>
+        <button class="tab-btn" data-tab="memorias" onclick="openTab('memorias', this)">Memórias</button>
+        <button class="tab-btn" data-tab="cronologia" onclick="openTab('cronologia', this)">Cronologia</button>
+        <button class="tab-btn" data-tab="diario" onclick="openTab('diario', this)">Diário</button>
+        <button class="tab-btn" data-tab="reliquias" onclick="openTab('reliquias', this)">Relíquias</button>
+      </div>
+
+      <div class="lore-nav-actions">
+        <div id="hud-audio-slot"></div>
+        <button type="button" class="lore-nav-action action-return" onclick="window.location.href = 'Jogo.html'">
+          Voltar ao Jogo
+        </button>
+        <button type="button" class="lore-nav-action action-menu" onclick="window.location.href = 'MenuPrincipal.html'">
+          Menu
+        </button>
+      </div>
+    </nav>
+
+    <!-- ABA 1: ATLAS CARTOGRÁFICO DE SANCTUARY -->
     <div id="mapa" class="tab-content active">
-      <div class="map-viewport" id="map-container">
-        <div class="map-grid"></div>
-        <div class="map-glow"></div>
-        <div class="fog-of-war"></div>
-
-        <!-- SVG para rotas -->
-        <svg class="map-svg-layer" id="map-routes"></svg>
-
-        <!-- Landmarks serão injetados aqui via JS -->
-        <div id="map-landmarks-layer"></div>
-
-        <div class="map-legend" id="map-legend">
-          <strong>🗺️ Explorador de Sanctuary</strong>
-          <p>
-            Clique nas regiões brilhantes para examinar a lore e identificar os
-            perigos que espreitam nas trevas.
-          </p>
-        </div>
-
-        <!-- Painel Interativo -->
-        <div class="map-side-panel" id="map-side-panel">
-          <button class="panel-close" onclick="closeMapPanel()">✖</button>
-          <h3 id="panel-title">Título da Região</h3>
-          <div
-            style="
-              font-size: 0.85rem;
-              color: #93c5fd;
-              margin-bottom: 15px;
-              background: rgba(59, 130, 246, 0.1);
-              padding: 5px 10px;
-              border-radius: 4px;
-              display: inline-block;
-            "
-            id="panel-level"
-          >
-            Nível de Perigo: Desconhecido
+      <div class="atlas-viewport" id="map-container">
+        <!-- HUD Flutuante Superior -->
+        <div class="atlas-hud-top">
+          <div class="atlas-title-card">
+            <span class="atlas-svg-icon" style="--map-icon:url('/assets/images/icons/scroll.svg');color:#fbbf24;width:24px;height:24px;"></span>
+            <div>
+              <h2>Atlas Cartográfico de Sanctuary</h2>
+              <p>Arraste para explorar · Role o mouse para zoom · Clique em uma região para abrir o Dossiê</p>
+            </div>
           </div>
 
-          <p
-            id="panel-desc"
-            style="
-              font-size: 0.95rem;
-              line-height: 1.6;
-              color: #cbd5e1;
-              font-style: italic;
-              border-left: 3px solid var(--border-dark);
-              padding-left: 10px;
-              margin-bottom: 25px;
-            "
-          >
-            Descrição do local...
-          </p>
-
-          <div
-            style="
-              font-weight: bold;
-              font-size: 1.05rem;
-              border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-              padding-bottom: 5px;
-              margin-bottom: 10px;
-            "
-          >
-            Habitantes Locais (Bestiário)
-          </div>
-          <div class="biome-monster-list" id="panel-monsters">
-            <!-- Cards injetados via JS -->
+          <div class="atlas-stats-bar">
+            <div class="atlas-stat-pill">Regiões <strong id="atlas-stat-regions">1/7</strong></div>
+            <div class="atlas-stat-pill">Progresso <strong id="atlas-stat-floor">Andar 1</strong></div>
+            <div class="atlas-stat-pill">Bestiário <strong id="atlas-stat-bestiary">0/35</strong></div>
           </div>
         </div>
+
+        <!-- Palco Interativo Pan & Zoom -->
+        <div class="atlas-stage" id="atlas-stage">
+          <div class="atlas-canvas">
+            <img
+              src="/assets/images/sanctuary_world_map.jpg"
+              alt="Mapa Cartográfico de Sanctuary"
+              class="atlas-map-img"
+              draggable="false"
+            />
+            <div class="atlas-vignette"></div>
+
+            <!-- Névoa de Guerra Localizada (Territórios Selados) -->
+            <div class="atlas-fog-layer" id="atlas-fog-layer"></div>
+
+            <!-- Rotas Curvas Cartográficas -->
+            <svg
+              class="atlas-svg-layer"
+              id="map-routes"
+              viewBox="0 0 1000 562.5"
+              preserveAspectRatio="none"
+            ></svg>
+
+            <!-- Medalhões Interativos das 7 Regiões -->
+            <div id="map-landmarks-layer"></div>
+          </div>
+        </div>
+
+        <!-- Legenda Cartográfica Inferior Esquerda -->
+        <div class="atlas-legend-bar">
+          <span class="atlas-legend-item"><span class="atlas-dot dot-here"></span> Você está aqui</span>
+          <span class="atlas-legend-item"><span class="atlas-dot dot-open"></span> Região Descoberta</span>
+          <span class="atlas-legend-item"><span class="atlas-dot dot-locked"></span> Território Selado</span>
+        </div>
+
+        <!-- Controles de Zoom & Visão do Cartógrafo -->
+        <div class="atlas-controls-dock">
+          <button type="button" class="atlas-ctrl-btn" onclick="window.atlasZoomBy(-0.2)" title="Afastar Zoom">−</button>
+          <span class="atlas-zoom-readout" id="atlas-zoom-readout">100%</span>
+          <button type="button" class="atlas-ctrl-btn" onclick="window.atlasZoomBy(0.2)" title="Aproximar Zoom">+</button>
+          <button type="button" class="atlas-ctrl-btn" onclick="window.atlasResetView()">Centralizar</button>
+          <button type="button" class="atlas-ctrl-btn" id="atlas-vision-btn" onclick="window.toggleCartographerVision()">Visão do Cartógrafo</button>
+        </div>
+
+        <!-- Dossiê Cartográfico Lateral -->
+        <aside class="atlas-dossier" id="map-side-panel">
+          <div class="atlas-dossier-banner" id="atlas-dossier-banner">
+            <button type="button" class="atlas-dossier-close" onclick="closeMapPanel()" title="Fechar Dossiê">✕</button>
+            <div class="atlas-dossier-tags">
+              <span class="atlas-dossier-tag" id="panel-status-tag">Região Descoberta</span>
+              <span class="atlas-dossier-tag" id="panel-level">Andares 1 – 5</span>
+            </div>
+            <h3 class="atlas-dossier-title" id="panel-title">Catacumbas Sombrias</h3>
+          </div>
+
+          <div class="atlas-dossier-body">
+            <p class="atlas-dossier-desc" id="panel-desc">Descrição da região...</p>
+
+            <div class="atlas-mastery-box">
+              <div class="atlas-mastery-head">
+                <span>Domínio do Bioma</span>
+                <span id="atlas-mastery-text">0/5 catalogadas · 0 abates</span>
+              </div>
+              <div class="atlas-mastery-track">
+                <div class="atlas-mastery-fill" id="atlas-mastery-fill" style="width:0%;"></div>
+              </div>
+            </div>
+
+            <div class="atlas-section-label">Habitantes, Elites &amp; Guardião</div>
+            <div class="atlas-mob-list" id="panel-monsters">
+              <!-- Cards injetados via lore.js -->
+            </div>
+          </div>
+
+          <div class="atlas-dossier-foot">
+            <button type="button" class="atlas-foot-btn" onclick="window.jumpToBestiaryFromAtlas()">Abrir no Bestiário</button>
+          </div>
+        </aside>
       </div>
     </div>
 
-    <!-- ABA 2: BESTIÁRIO (O LIVRO) -->
+    <!-- ABA 2: BESTIÁRIO (TOMO 3D DARK-FANTASY 60 FPS) -->
     <div id="bestiario" class="tab-content">
-      <div
-        id="bestiario-desk"
-        style="
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          min-height: 80vh;
-          background: #3b2f2f url(&quot;assets/images/wood_desk_bg.webp&quot;)
-            center/cover;
-          position: relative;
-        "
-      >
-        <!-- Canvas 3D (WebGL) -->
-        <canvas
-          id="webgl-book-canvas"
-          style="
-            width: 100%;
-            height: 800px;
-            display: block;
-            z-index: 10;
-            position: relative;
-          "
-        ></canvas>
+      <div id="bestiario-desk" class="tome-desk-stage">
+        <!-- CAPA 3D FECHADA -->
+        <div id="tome-closed-wrap" class="tome-closed-wrap">
+          <div class="tome-closed-book" onclick="openRealBook()">
+            <div class="tome-spine-ridges">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
 
-        <!-- Container Offscreen para gerar texturas via html2canvas -->
-        <div
-          id="offscreen-book-render"
-          style="
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            opacity: 0.01;
-            pointer-events: none;
-            z-index: -1;
-          "
-        >
-          <div class="real-book-container" id="real-book-container">
-            <!-- A capa será desenhada via JS, ou o interior do livro -->
+            <div class="tome-cover-sigil">
+              <span class="tome-svg-icon" style="--tome-icon:url('/assets/images/icons/skull.svg');"></span>
+            </div>
+
+            <div>
+              <h2 class="tome-cover-title">Enciclopédia<br />de Sanctuary</h2>
+              <div class="tome-cover-sub" id="tome-cover-count">Bestiário Oficial dos Exilados</div>
+            </div>
+
+            <span class="tome-cover-cta">Clique para Abrir o Tomo</span>
           </div>
         </div>
 
-        <!-- Controles do Livro flutuantes -->
-        <div
-          class="real-book-nav"
-          id="real-book-nav"
-          style="display: none; z-index: 20"
-        >
-          <button class="btn btn-secondary" onclick="closeRealBook()">
-            Fechar Livro
-          </button>
-          <button class="btn" id="btn-real-prev" onclick="turnRealPage(-1)">
-            ◄ Voltar
-          </button>
-          <button class="btn" id="btn-real-next" onclick="turnRealPage(1)">
-            Avançar ►
-          </button>
+        <!-- TOMO 3D ABERTO (DUAS PÁGINAS + FOLHA 3D ANIMADA) -->
+        <div id="tome-open-wrap" class="tome-open-wrap hidden">
+          <!-- Marcadores de Fita por Bioma -->
+          <div id="tome-ribbons-bar" class="tome-ribbons-bar"></div>
+
+          <!-- Encadernação & Páginas -->
+          <div class="tome-book-frame">
+            <div class="tome-spread">
+              <div id="tome-page-left" class="tome-page tome-page-left"></div>
+              <div id="tome-page-right" class="tome-page tome-page-right"></div>
+              <div id="tome-flip-leaf" class="tome-flip-leaf"></div>
+            </div>
+          </div>
+
+          <!-- Navegação Inferior -->
+          <div class="tome-nav-dock" id="real-book-nav">
+            <button type="button" class="tome-nav-btn" onclick="closeRealBook()">Fechar Tomo</button>
+            <button type="button" class="tome-nav-btn" onclick="window.tomeGoToSpread(0)">Índice</button>
+            <button type="button" class="tome-nav-btn" id="btn-real-prev" onclick="turnRealPage(-1)">◄ Anterior</button>
+            <span id="tome-nav-counter" class="tome-nav-counter">Índice</span>
+            <button type="button" class="tome-nav-btn" id="btn-real-next" onclick="turnRealPage(1)">Próxima ►</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- ABA 3: MEMÓRIAS -->
+    <!-- ABA 3: SANTUÁRIO DAS MEMÓRIAS -->
     <div id="memorias" class="tab-content">
-      <div id="memories-header" style="margin-bottom: 16px"></div>
-      <div class="grid-container" id="memories-container"></div>
-    </div>
-
-    <!-- ABA 4: COMPANHEIROS -->
-    <div id="companheiros" class="tab-content">
-      <div class="grid-container" id="companions-container">
-        <!-- Cards injetados pelo JS -->
+      <div class="memories-sanctuary-stage">
+        <div class="memories-inner">
+          <div id="memories-header"></div>
+          <div id="memories-container"></div>
+        </div>
       </div>
     </div>
 
-    <!-- ABA 5: CRONOLOGIA -->
+    <!-- ABA 4: CRONOLOGIA -->
     <div id="cronologia" class="tab-content">
       <div class="constellation-map">
         <div
@@ -660,32 +629,75 @@
         </div>
       </div>
     </div>
-    <!-- ABA 6: DIÁRIO -->
+    <!-- ABA 5: DIÁRIO DE CAMPANHA -->
     <div id="diario" class="tab-content">
-      <div class="diary-wrapper">
-        <div class="diary-parchment">
-          <div class="diary-header">
-            <h2>O Livro de Memórias</h2>
-            <p>Relatos do Herdeiro das Sombras...</p>
-          </div>
+      <div class="diary-desk-stage">
+        <div class="diary-codex-layout">
+          <!-- COLUNA ESQUERDA: PERFIL DO CRONISTA + ESCRIVANINHA -->
+          <aside class="diary-sidebar-col">
+            <section class="diary-glass-card" id="diary-hero-profile">
+              <!-- Perfil do herói injetado via lore.js -->
+            </section>
 
-          <div id="diary-feed" class="diary-feed-container">
-            <!-- Feed entries will be injected here -->
-          </div>
+            <section class="diary-glass-card">
+              <h4 class="diary-composer-title">Escrivaninha do Nephalem</h4>
 
-          <div class="diary-input-section">
-            <textarea
-              id="adventure-diary-input"
-              placeholder="Mergulhe a pena na tinta e escreva..."
-              class="diary-textarea"
-            ></textarea>
-            <div class="diary-seal-container">
-              <button class="diary-seal-btn" onclick="addManualDiaryEntry()">
-                <span class="seal-icon">🩸</span>
-                <span class="seal-text">Assinar com Sangue</span>
-              </button>
+              <div class="diary-mood-pills" id="diary-mood-pills">
+                <button type="button" class="diary-mood-btn active" data-mood="reflexao" onclick="setDiaryMood('reflexao')">Reflexão</button>
+                <button type="button" class="diary-mood-btn" data-mood="estrategia" onclick="setDiaryMood('estrategia')">Estratégia</button>
+                <button type="button" class="diary-mood-btn" data-mood="descoberta" onclick="setDiaryMood('descoberta')">Descoberta</button>
+                <button type="button" class="diary-mood-btn" data-mood="luto" onclick="setDiaryMood('luto')">Luto</button>
+              </div>
+
+              <input
+                type="text"
+                id="diary-title-input"
+                class="diary-input-title"
+                placeholder="Título da crônica (opcional)..."
+                maxlength="90"
+              />
+
+              <textarea
+                id="adventure-diary-input"
+                class="diary-input-body"
+                placeholder="Mergulhe a pena na tinta e registre seus passos, suspeitas ou juramentos..."
+              ></textarea>
+
+              <div class="diary-composer-actions">
+                <button type="button" class="diary-btn-seal" onclick="addManualDiaryEntry()">
+                  Selar no Diário
+                </button>
+                <button type="button" id="diary-btn-reflect" class="diary-btn-reflect" onclick="generateOllamaReflection()">
+                  Escrever Reflexão (Ollama)
+                </button>
+              </div>
+            </section>
+          </aside>
+
+          <!-- COLUNA DIREITA: FILTROS + FLUXO DE CRÔNICAS -->
+          <section class="diary-stream-col">
+            <div class="diary-stream-bar">
+              <div class="diary-filter-tabs" id="diary-filter-tabs">
+                <button type="button" class="diary-filter-btn active" data-filter="all" data-label="Todas" onclick="setDiaryFilter('all')">Todas</button>
+                <button type="button" class="diary-filter-btn" data-filter="milestone" data-label="Marcos" onclick="setDiaryFilter('milestone')">Marcos</button>
+                <button type="button" class="diary-filter-btn" data-filter="combat" data-label="Batalhas" onclick="setDiaryFilter('combat')">Batalhas</button>
+                <button type="button" class="diary-filter-btn" data-filter="personal" data-label="Pessoais" onclick="setDiaryFilter('personal')">Pessoais</button>
+                <button type="button" class="diary-filter-btn" data-filter="pinned" data-label="Favoritas ★" onclick="setDiaryFilter('pinned')">Favoritas ★</button>
+              </div>
+
+              <input
+                type="search"
+                id="diary-search-input"
+                class="diary-search-input"
+                placeholder="Buscar nas crônicas..."
+                oninput="setDiarySearch(this.value)"
+              />
             </div>
-          </div>
+
+            <div id="diary-feed" class="diary-feed-list">
+              <!-- Crônicas injetadas via lore.js -->
+            </div>
+          </section>
         </div>
       </div>
     </div>
